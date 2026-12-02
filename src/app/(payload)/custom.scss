@@ -1,0 +1,152 @@
+@import 'tailwindcss';
+
+:root {
+	--theme-bg: #f6f6f7;
+	--theme-elevation-0: #f6f6f7;
+	--theme-elevation-50: #ffffff;
+	--theme-elevation-100: #ffffff;
+	--theme-elevation-150: #f4f4f5;
+	--theme-border-color: #e4e4e7;
+}
+
+body {
+	background-color: #f6f6f7;
+	color: #18181b;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.template-default {
+	background-color: #f6f6f7;
+}
+
+.template-default__wrap {
+	background-color: #f6f6f7;
+}
+
+/* ==========================================================================
+   Header Navbar Overrides (Sleek, Centered, No Cut-Offs)
+   ========================================================================== */
+
+.app-header {
+	height: 56px !important;
+	min-height: 56px !important;
+	max-height: 56px !important;
+	background-color: #ffffff !important;
+	border-bottom: 1px solid #f0f0f2 !important;
+	box-shadow: none !important;
+	z-index: 40 !important;
+	padding: 0 !important;
+}
+
+.app-header__bg {
+	display: none !important;
+}
+
+.app-header__content {
+	height: 100% !important;
+	padding: 0 1.5rem !important;
+	display: flex !important;
+	align-items: center !important;
+	width: 100% !important;
+}
+
+.app-header__wrapper {
+	height: 100% !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	width: 100% !important;
+	gap: 1rem !important;
+}
+
+.app-header__controls-wrapper {
+	height: 100% !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: space-between !important;
+	flex: 1 !important;
+	width: 100% !important;
+}
+
+.app-header__step-nav-wrapper {
+	height: 100% !important;
+	display: flex !important;
+	align-items: center !important;
+	flex-grow: 0 !important;
+}
+
+/* Fix step-nav & unclip home icon */
+.step-nav {
+	height: 100% !important;
+	display: flex !important;
+	align-items: center !important;
+	overflow: visible !important;
+	gap: 0.5rem !important;
+}
+
+.step-nav::after {
+	display: none !important;
+}
+
+.step-nav__home {
+	width: auto !important;
+	height: auto !important;
+	display: flex !important;
+	align-items: center !important;
+	overflow: visible !important;
+}
+
+.step-nav span {
+	max-width: none !important;
+	overflow: visible !important;
+	display: flex !important;
+	align-items: center !important;
+}
+
+/* Right-side actions & account avatar */
+.app-header__actions-wrapper {
+	display: flex !important;
+	align-items: center !important;
+	margin-right: 0.5rem !important;
+}
+
+.app-header__account {
+	width: 32px !important;
+	height: 32px !important;
+	border-radius: 9999px !important;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	overflow: hidden !important;
+	background-color: #f4f4f5 !important;
+	transition: opacity 0.15s ease !important;
+	margin-left: 0.25rem !important;
+}
+
+.app-header__account:hover {
+	opacity: 0.8 !important;
+}
+
+.app-header__account svg {
+	width: 20px !important;
+	height: 20px !important;
+}
+
+/* Sleek modern scrollbars */
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background: #d4d4d8;
+	border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: #a1a1aa;
+}

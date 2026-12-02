@@ -1,0 +1,78 @@
+import React from 'react'
+import Image from 'next/image'
+import { SITE_INFO } from '@/data/yata-data'
+import { EditorialReveal } from '@/components/frontend/motion/editorial-reveal'
+import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
+
+export const JbcPartnerSection: React.FC = () => {
+	return (
+		<section
+			aria-labelledby='jbc-partner-heading'
+			className='bg-[#FCF7F8] text-[#131A33] py-14 sm:py-20 lg:pt-[62px] lg:pb-[114px]'
+		>
+			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
+				<EditorialReveal>
+					<div className='grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-stretch'>
+						<div className='lg:col-span-5 flex flex-col justify-between gap-6 sm:gap-8 lg:gap-10 max-w-[464px]'>
+							<div>
+								<h2 id='jbc-partner-heading' className='sr-only'>
+									Kemitraan Jakarta Behavior Center
+								</h2>
+								<img
+									src='/images/about/jbc-logo.svg'
+									alt='Jakarta Behavior Center'
+									width={190}
+									height={42}
+									className='block h-[35px] sm:h-[42px] w-auto'
+								/>
+							</div>
+
+							<p className='font-dm-sans font-normal text-[20px] sm:text-[26px] xl:text-[28px] leading-[1.32] tracking-[-0.28px] text-black lg:text-[#131A33] text-pretty'>
+								Kenali <strong className='font-semibold'>Applied Behavior Analysis</strong>{' '}
+								lebih dekat dan temukan bagaimana pendekatan ini mendukung tumbuh kembang
+								anak Anda.
+							</p>
+
+							<div className='hidden lg:block'>
+								<YataPillButton
+									href={SITE_INFO.jbc.url}
+									external
+									label='Kunjungi Kami'
+									variant='navy'
+									size='lg'
+									ariaLabel='Kunjungi situs Jakarta Behavior Center (buka di tab baru)'
+									className='w-full max-w-[464px]'
+								/>
+							</div>
+						</div>
+
+						<div className='lg:col-span-7 flex lg:justify-end'>
+							<div className='relative w-full max-w-[827px] aspect-[353/187] sm:aspect-[827/438] rounded-[16px] lg:rounded-[25px] overflow-hidden bg-[#E7EDF3]'>
+								<Image
+									src='/images/about/jbc-photo.png'
+									alt='Ibu dan anak belajar bersama menggunakan tablet dalam pendampingan Jakarta Behavior Center'
+									fill
+									sizes='(min-width: 1280px) 827px, (min-width: 1024px) 58vw, 100vw'
+									className='object-cover object-center'
+								/>
+							</div>
+						</div>
+					</div>
+
+					<div className='lg:hidden mt-7 sm:mt-8'>
+						<YataPillButton
+							href={SITE_INFO.jbc.url}
+							external
+							label='Kunjungi Kami'
+							variant='navy'
+							size='lg'
+							fullWidthOnMobile
+							ariaLabel='Kunjungi situs Jakarta Behavior Center (buka di tab baru)'
+							className='max-w-[464px]'
+						/>
+					</div>
+				</EditorialReveal>
+			</div>
+		</section>
+	)
+}

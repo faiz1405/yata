@@ -1,0 +1,237 @@
+'use client'
+
+import React, { useState } from 'react'
+import Image from 'next/image'
+import { WHAT_WE_DO_CARDS, type WhatWeDoCardItem } from '@/data/yata-data'
+import {
+	EditorialReveal,
+	StaggerItem,
+	StaggerList,
+} from '@/components/frontend/motion/editorial-reveal'
+
+interface SparkleBulletIconProps {
+	color: string
+}
+
+const SparkleBulletIcon: React.FC<SparkleBulletIconProps> = ({ color }) => (
+	<span
+		aria-hidden='true'
+		className='inline-flex items-center justify-center w-[14px] h-[14px] rounded-full shrink-0 mt-[5px]'
+		style={{ backgroundColor: color }}
+	>
+		<svg viewBox='0 0 12 12' width={8} height={8} fill='none' className='block'>
+			<path
+				d='M6 0.5C6.35 3.15 7.35 4.8 11.5 6C7.35 7.2 6.35 8.85 6 11.5C5.65 8.85 4.65 7.2 0.5 6C4.65 4.8 5.65 3.15 6 0.5Z'
+				fill='#FCF7F8'
+			/>
+		</svg>
+	</span>
+)
+
+interface WhatWeDoProgramCardProps {
+	card: WhatWeDoCardItem
+	mobileTilt?: 'left' | 'right'
+	isTouchPreview: boolean
+	onTogglePreview: (slug: string) => void
+	offsetClass?: string
+}
+
+const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
+	card,
+	mobileTilt,
+	isTouchPreview,
+	onTogglePreview,
+	offsetClass = '',
+}) => {
+	const isSky = card.tone === 'sky'
+	const resolvedMobileTilt = mobileTilt ?? card.tilt
+	const mobileTiltClass = resolvedMobileTilt === 'left' ? '-rotate-3' : 'rotate-3'
+	const desktopTiltClass =
+		card.tilt === 'left' ? 'lg:-rotate-3' : 'lg:rotate-3'
+	const titleFull = `${card.titleLines[0]} ${card.titleLines[1]}`
+
+	const handleToggleClick = () => {
+		onTogglePreview(card.slug)
+	}
+
+	const handleCardKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault()
+			onTogglePreview(card.slug)
+		}
+	}
+
+	return (
+		<article
+			id={card.slug}
+			data-preview={isTouchPreview ? 'open' : 'closed'}
+			className={`group relative w-full max-w-[324px] min-[390px]:max-w-[342px] mx-auto md:max-w-none scroll-mt-28 ${offsetClass}`}
+		>
+			<div
+				className={`relative w-full min-h-[363px] md:min-h-[476px] xl:h-[492px] rounded-[16px] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${mobileTiltClass} ${desktopTiltClass} ${
+					isTouchPreview
+						? 'rotate-0 lg:rotate-0 -translate-y-2'
+						: '[@media(hover:hover)_and_(pointer:fine)]:group-hover:rotate-0 [@media(hover:hover)_and_(pointer:fine)]:lg:group-hover:rotate-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-3 group-focus-within:rotate-0 lg:group-focus-within:rotate-0 group-focus-within:-translate-y-3'
+				} active:scale-[0.98]`}
+			>
+				<div
+					role='button'
+					tabIndex={0}
+					aria-expanded={isTouchPreview}
+					aria-label={`${titleFull} — ${card.description}`}
+					onClick={handleToggleClick}
+					onKeyDown={handleCardKeyDown}
+					className={`block relative size-full min-h-[363px] md:min-h-[476px] xl:h-[492px] rounded-[16px] overflow-hidden cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] focus-visible:ring-offset-4 ${
+						isSky ? 'bg-[#A0E2FA] text-[#131A33]' : 'bg-[#70095D] text-[#FCF7F8]'
+					}`}
+				>
+					{/* Default State Layer */}
+					<div
+						className={`flex flex-col justify-between h-full p-[8px] pb-5 md:p-[14px] md:pb-6 transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+							isTouchPreview
+								? 'opacity-0'
+								: 'opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 group-focus-within:opacity-0'
+						}`}
+					>
+						<div className='relative w-full h-[246px] min-[390px]:h-[254px] md:h-[314px] xl:h-[322px] rounded-[12px] overflow-hidden bg-[#131A33]/10'>
+							<Image
+								src={card.image}
+								alt={card.imageAlt}
+								fill
+								sizes='(min-width: 1280px) 440px, (min-width: 1024px) 30vw, (min-width: 768px) 46vw, 342px'
+								className='object-cover object-center'
+							/>
+						</div>
+
+						<div className='pt-4 md:pt-5 px-3 sm:px-4 flex items-end justify-between gap-4'>
+							<h3 className='font-dm-sans font-medium text-[24px] min-[390px]:text-[28px] md:text-[30px] xl:text-[34px] leading-[1.18] tracking-[-0.01em]'>
+								<span className='block'>{card.titleLines[0]}</span>
+								<span className='block'>{card.titleLines[1]}</span>
+							</h3>
+
+							<img
+								src={card.badgeSrc}
+								alt=''
+								aria-hidden='true'
+								width={40}
+								height={40}
+								className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px] shrink-0 self-start mt-1'
+							/>
+						</div>
+					</div>
+
+					{/* Hover / Focus / Tap Variant2 Navy Overlay Layer */}
+					<div
+						data-lenis-prevent={isTouchPreview ? '' : undefined}
+						className={`absolute inset-0 bg-[#131A33] text-[#FCF7F8] p-5 md:p-7 xl:px-8 xl:py-7 flex flex-col justify-between overflow-y-auto transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+							isTouchPreview
+								? 'opacity-100'
+								: 'opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-focus-within:opacity-100'
+						}`}
+					>
+						<div className='flex flex-col gap-3 md:gap-5'>
+							<div className='flex items-start justify-between gap-3 md:gap-4'>
+								<p className='font-dm-sans font-medium text-[24px] min-[390px]:text-[26px] md:text-[30px] xl:text-[34px] leading-[1.15] tracking-[-0.01em] text-[#FCF7F8]'>
+									<span className='block'>{card.titleLines[0]}</span>
+									<span className='block'>{card.titleLines[1]}</span>
+								</p>
+
+								<img
+									src={card.badgeSrc}
+									alt=''
+									aria-hidden='true'
+									width={40}
+									height={40}
+									className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px] shrink-0 mt-0.5'
+								/>
+							</div>
+
+							<p className='font-dm-sans font-normal text-[14px] min-[390px]:text-[15px] md:text-[17px] leading-[21px] md:leading-[25px] text-[#FCF7F8]/95 text-pretty max-w-[360px]'>
+								{card.description}
+							</p>
+
+							{card.bullets && card.bullets.length > 0 && (
+								<ul className='flex flex-col gap-1 md:gap-1.5 pt-0.5'>
+									{card.bullets.map((item) => (
+										<li
+											key={item}
+											className='flex items-start gap-2.5 font-dm-sans font-normal text-[13px] min-[390px]:text-[14px] md:text-[16px] leading-[21px] md:leading-[24px] text-[#FCF7F8]'
+										>
+											<SparkleBulletIcon color={card.bulletColor ?? '#9C3B7E'} />
+											<span>{item}</span>
+										</li>
+									))}
+								</ul>
+							)}
+						</div>
+					</div>
+				</div>
+			</div>
+		</article>
+	)
+}
+
+export const WhatWeDoProgramsSection: React.FC = () => {
+	const [previewSlug, setPreviewSlug] = useState<string | null>(null)
+
+	const rowOneCards = WHAT_WE_DO_CARDS.filter((card) => card.row === 1)
+	const rowTwoCards = WHAT_WE_DO_CARDS.filter((card) => card.row === 2)
+
+	const handleTogglePreview = (slug: string) => {
+		setPreviewSlug((prev) => (prev === slug ? null : slug))
+	}
+
+	return (
+		<section
+			aria-labelledby='what-we-do-programs-heading'
+			className='bg-[#FCF7F8] text-[#131A33] pt-10 sm:pt-20 lg:pt-[96px] pb-14 sm:pb-24 lg:pb-[132px]'
+		>
+			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
+				<EditorialReveal>
+					<h2
+						id='what-we-do-programs-heading'
+						className='inline-flex items-center justify-center h-[32px] lg:h-[35px] px-[18px] lg:px-5 rounded-[20px] border-[1.25px] border-[#131A33] font-signika font-light text-[14px] lg:text-[16px] leading-none text-[#131A33]'
+					>
+						Program Kami
+					</h2>
+				</EditorialReveal>
+
+				<div className='mt-12 sm:mt-14 lg:mt-[56px] flex flex-col gap-12 lg:gap-16'>
+					<StaggerList
+						staggerDelay={0.06}
+						className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 md:gap-9 lg:gap-6 items-start'
+					>
+						{rowOneCards.map((card, index) => (
+							<StaggerItem key={card.slug}>
+								<WhatWeDoProgramCard
+									card={card}
+									mobileTilt={index % 2 === 0 ? 'left' : 'right'}
+									isTouchPreview={previewSlug === card.slug}
+									onTogglePreview={handleTogglePreview}
+									offsetClass={index === 1 ? 'lg:-mt-8' : ''}
+								/>
+							</StaggerItem>
+						))}
+					</StaggerList>
+
+					<StaggerList
+						staggerDelay={0.06}
+						className='grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-9 lg:gap-7 lg:max-w-[960px] lg:mx-auto w-full items-start'
+					>
+						{rowTwoCards.map((card, index) => (
+							<StaggerItem key={card.slug}>
+								<WhatWeDoProgramCard
+									card={card}
+									mobileTilt={index % 2 === 0 ? 'right' : 'left'}
+									isTouchPreview={previewSlug === card.slug}
+									onTogglePreview={handleTogglePreview}
+									offsetClass={index === 1 ? 'lg:mt-5' : ''}
+								/>
+							</StaggerItem>
+						))}
+					</StaggerList>
+				</div>
+			</div>
+		</section>
+	)
+}
