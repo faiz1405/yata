@@ -3,6 +3,8 @@
 import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useConfig, useNav } from '@payloadcms/ui'
+import { formatAdminURL } from 'payload/shared'
 import { AdminIcon } from './AdminIcon'
 import styles from './yata-admin.module.css'
 
@@ -193,6 +195,22 @@ const NAV_GROUPS: NavGroupConfig[] = [
 
 export const AdminNav: React.FC = () => {
 	const pathname = usePathname()
+	const { config } = useConfig()
+	const { hydrated, navOpen, navRef, shouldAnimate } = useNav()
+
+	const logoutHref = formatAdminURL({
+		adminRoute: config.routes.admin,
+		path: config.admin.routes.logout,
+	})
+
+	const asideClasses = [
+		'nav',
+		navOpen && 'nav--nav-open',
+		shouldAnimate && 'nav--nav-animate',
+		hydrated && 'nav--nav-hydrated',
+	]
+		.filter(Boolean)
+		.join(' ')
 
 	const isItemActive = (href: string): boolean => {
 		if (href === '/admin') {
@@ -202,56 +220,94 @@ export const AdminNav: React.FC = () => {
 	}
 
 	return (
-		<aside className={styles.sidebar} aria-label='Panel Navigasi YATA CMS'>
-			<Link href='/admin' className={styles.sidebarBrandCard}>
-				<AdminIcon />
-				<div className={styles.logoTextWrap}>
-					<span className={styles.logoTitle}>YATA CMS</span>
-					<span className={styles.logoSubtitle}>Panel Konten Resmi</span>
-				</div>
-			</Link>
+		<aside
+			className={asideClasses}
+			inert={!navOpen ? true : undefined}
+			aria-label='Panel Navigasi YATA CMS'
+		>
+			<div className='nav__scroll' ref={navRef}>
+				<div className={styles.sidebarInner}>
+					<Link href='/admin' className={styles.sidebarBrandCard}>
+						<AdminIcon />
+						<div className={styles.logoTextWrap}>
+							<span className={styles.logoTitle}>YATA CMS</span>
+							<span className={styles.logoSubtitle}>Panel Konten Resmi</span>
+						</div>
+					</Link>
 
-			<nav className={styles.navScroll} aria-label='Navigasi koleksi dan pengaturan YATA'>
-				{NAV_GROUPS.map((group, groupIndex) => (
-					<div key={group.groupTitle || `group-${groupIndex}`} className={styles.navGroup}>
-						{group.groupTitle && (
-							<span className={styles.navGroupTitle}>{group.groupTitle}</span>
-						)}
+					<nav
+						className={styles.navScroll}
+						aria-label='Navigasi koleksi dan pengaturan YATA'
+					>
+						{NAV_GROUPS.map((group, groupIndex) => (
+							<div
+								key={group.groupTitle || `group-${groupIndex}`}
+								className={styles.navGroup}
+							>
+								{group.groupTitle && (
+									<span className={styles.navGroupTitle}>{group.groupTitle}</span>
+								)}
 
-						<ul className={styles.navList}>
-							{group.items.map((item) => {
-								const active = isItemActive(item.href)
-								return (
-									<li key={item.href}>
-										<Link
-											href={item.href}
-											tabIndex={0}
-											aria-current={active ? 'page' : undefined}
-											className={`${styles.navLink} ${
-												active ? styles.navLinkActive : ''
-											}`}
-										>
-											{item.icon}
-											<span>{item.title}</span>
-										</Link>
-									</li>
-								)
-							})}
-						</ul>
+								<ul className={styles.navList}>
+									{group.items.map((item) => {
+										const active = isItemActive(item.href)
+										return (
+											<li key={item.href}>
+												<Link
+													href={item.href}
+													tabIndex={0}
+													aria-current={active ? 'page' : undefined}
+													className={`${styles.navLink} ${
+														active ? styles.navLinkActive : ''
+													}`}
+												>
+													{item.icon}
+													<span>{item.title}</span>
+												</Link>
+											</li>
+										)
+									})}
+								</ul>
+							</div>
+						))}
+					</nav>
+
+					<div className={styles.sidebarFooter}>
+						<Link
+							href='/'
+							target='_blank'
+							rel='noopener noreferrer'
+							className={styles.sidebarSiteLink}
+						>
+							<span>Buka Situs Publik</span>
+							<span aria-hidden='true'>↗</span>
+						</Link>
+
+						<Link
+							href={logoutHref}
+							prefetch={false}
+							aria-label='Keluar dari YATA CMS'
+							className={styles.sidebarLogoutLink}
+						>
+							<span>Keluar Akun</span>
+							<svg
+								width={15}
+								height={15}
+								viewBox='0 0 24 24'
+								fill='none'
+								stroke='currentColor'
+								strokeWidth={2}
+								strokeLinecap='round'
+								strokeLinejoin='round'
+								aria-hidden='true'
+							>
+								<path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4' />
+								<polyline points='16 17 21 12 16 7' />
+								<line x1='21' y1='12' x2='9' y2='12' />
+							</svg>
+						</Link>
 					</div>
-				))}
-			</nav>
-
-			<div className={styles.sidebarFooter}>
-				<Link
-					href='/'
-					target='_blank'
-					rel='noopener noreferrer'
-					className={styles.sidebarSiteLink}
-				>
-					<span>Buka Situs Publik</span>
-					<span aria-hidden='true'>↗</span>
-				</Link>
+				</div>
 			</div>
 		</aside>
 	)

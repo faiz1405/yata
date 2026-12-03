@@ -93,18 +93,44 @@
 	outline-offset: 2px;
 }
 
+.logoutLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 13px;
+	border-radius: 9999px;
+	background: #f9eef6;
+	border: 1px solid rgba(112, 9, 93, 0.22);
+	color: #70095d;
+	font-size: 12.5px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.logoutLink:hover {
+	background: #70095d;
+	border-color: #70095d;
+	color: #fcf7f8;
+}
+
+.logoutLink:focus-visible {
+	outline: 2px solid #25639a;
+	outline-offset: 2px;
+}
+
 /* Sidebar */
-.sidebar {
-	width: 264px;
-	min-width: 264px;
+.sidebarInner {
+	width: 100%;
+	min-height: 100%;
 	background: #f5eff2;
 	border-right: 1px solid rgba(19, 26, 51, 0.08);
-	min-height: 100vh;
 	padding: 18px 14px 20px;
 	display: flex;
 	flex-direction: column;
 	gap: 22px;
-	flex-shrink: 0;
+	box-sizing: border-box;
 }
 
 .sidebarBrandCard {
@@ -201,6 +227,9 @@
 .sidebarFooter {
 	padding-top: 12px;
 	border-top: 1px solid rgba(19, 26, 51, 0.08);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
 }
 
 .sidebarSiteLink {
@@ -222,6 +251,38 @@
 .sidebarSiteLink:hover {
 	background: #eef8fe;
 	border-color: rgba(37, 99, 154, 0.25);
+}
+
+.sidebarSiteLink:focus-visible {
+	outline: 2px solid #25639a;
+	outline-offset: 2px;
+}
+
+.sidebarLogoutLink {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 40px;
+	padding: 8px 12px;
+	border-radius: 12px;
+	background: #ffffff;
+	border: 1px solid rgba(112, 9, 93, 0.18);
+	font-size: 13px;
+	font-weight: 600;
+	color: #70095d;
+	text-decoration: none;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebarLogoutLink:hover {
+	background: #70095d;
+	border-color: #70095d;
+	color: #fcf7f8;
+}
+
+.sidebarLogoutLink:focus-visible {
+	outline: 2px solid #25639a;
+	outline-offset: 2px;
 }
 
 /* Dashboard View */

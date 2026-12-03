@@ -41,4 +41,12 @@ test.describe('Admin Panel', () => {
     const editViewArtifact = page.locator('input[name="email"]')
     await expect(editViewArtifact).toBeVisible()
   })
+
+  test('can log out cleanly from admin panel', async () => {
+    await page.goto('http://localhost:3000/admin')
+    const logoutLink = page.getByRole('link', { name: 'Keluar dari YATA CMS' }).first()
+    await expect(logoutLink).toBeVisible()
+    await logoutLink.click()
+    await expect(page).toHaveURL(/\/admin\/(logout|login)/)
+  })
 })
