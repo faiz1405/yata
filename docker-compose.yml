@@ -3,9 +3,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
     restart: unless-stopped
     ports:
-      - '3000:3000'
+      - '${APP_BIND_HOST:-127.0.0.1}:${APP_PORT:-3000}:3000'
     depends_on:
       postgres:
         condition: service_healthy
@@ -13,6 +15,7 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-yata}:${POSTGRES_PASSWORD:-yatapass}@postgres:5432/${POSTGRES_DB:-yata}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
       PAYLOAD_AUTO_MIGRATE: ${PAYLOAD_AUTO_MIGRATE:-true}
     volumes:
       - media_uploads:/app/media

@@ -26,7 +26,15 @@ export const seedInitialYataDataAction = async (): Promise<SeedActionResult> => 
 		}
 
 		const result = await seedYataDatabase(payload)
-		safeRevalidatePaths(['/admin', '/', '/about', '/what-we-do', '/news-stories', '/sitemap.xml'])
+		safeRevalidatePaths([
+			'/admin',
+			'/',
+			'/about',
+			'/what-we-do',
+			'/news-stories',
+			'/contact',
+			'/sitemap.xml',
+		])
 
 		return {
 			ok: true,
