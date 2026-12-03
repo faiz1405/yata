@@ -1,7 +1,18 @@
 import type { MetadataRoute } from 'next'
-import { SITE_URL } from '@/lib/seo'
+import { isIndexingEnabled, SITE_URL } from '@/lib/seo'
 
 const robots = (): MetadataRoute.Robots => {
+	if (!isIndexingEnabled()) {
+		return {
+			rules: [
+				{
+					userAgent: '*',
+					disallow: '/',
+				},
+			],
+		}
+	}
+
 	return {
 		rules: [
 			{

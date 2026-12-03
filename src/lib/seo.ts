@@ -17,6 +17,36 @@ const resolveSiteUrl = (): string => {
 
 export const SITE_URL = resolveSiteUrl()
 
+export const isIndexingEnabled = (): boolean => {
+	return process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true'
+}
+
+export const getRobotsMetadata = (): NonNullable<Metadata['robots']> => {
+	if (isIndexingEnabled()) {
+		return {
+			index: true,
+			follow: true,
+		}
+	}
+
+	return {
+		index: false,
+		follow: false,
+		nocache: true,
+		noarchive: true,
+		nosnippet: true,
+		noimageindex: true,
+		googleBot: {
+			index: false,
+			follow: false,
+			nocache: true,
+			noarchive: true,
+			nosnippet: true,
+			noimageindex: true,
+		},
+	}
+}
+
 export const DEFAULT_OG_IMAGE = '/images/home/hero-kv.png'
 
 export const toAbsoluteUrl = (path: string): string => {
@@ -56,6 +86,7 @@ export const buildPageMetadata = ({
 		alternates: {
 			canonical: canonicalPath,
 		},
+		robots: getRobotsMetadata(),
 		openGraph: {
 			type,
 			locale: 'id_ID',

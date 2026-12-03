@@ -1,8 +1,12 @@
 import type { MetadataRoute } from 'next'
 import { getPublishedStories } from '@/lib/payload-queries'
-import { SITE_URL } from '@/lib/seo'
+import { isIndexingEnabled, SITE_URL } from '@/lib/seo'
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
+	if (!isIndexingEnabled()) {
+		return []
+	}
+
 	const now = new Date()
 	const stories = await getPublishedStories()
 

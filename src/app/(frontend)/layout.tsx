@@ -7,7 +7,7 @@ import { ReadingProgressBar } from '@/components/frontend/motion/reading-progres
 import { SiteHeader } from '@/components/frontend/layout/site-header'
 import { SiteFooter } from '@/components/frontend/layout/site-footer'
 import { JsonLd } from '@/components/frontend/ui/json-ld'
-import { buildOrganizationGraph, DEFAULT_OG_IMAGE, SITE_URL } from '@/lib/seo'
+import { buildOrganizationGraph, DEFAULT_OG_IMAGE, getRobotsMetadata, SITE_URL } from '@/lib/seo'
 import './styles.css'
 
 const signika = Signika({
@@ -54,10 +54,7 @@ export const metadata: Metadata = {
 	twitter: {
 		card: 'summary_large_image',
 	},
-	robots: {
-		index: true,
-		follow: true,
-	},
+	robots: getRobotsMetadata(),
 }
 
 export interface RootLayoutProps {
