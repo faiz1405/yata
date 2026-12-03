@@ -74,6 +74,15 @@ export const HomeProgramSection: React.FC = () => {
 		setPreviewSlug((prev) => (prev === slug ? null : slug))
 	}
 
+	const handleCardKeyDown = (
+		event: React.KeyboardEvent<HTMLButtonElement>,
+		isPreviewOpen: boolean
+	) => {
+		if (event.key !== 'Escape' || !isPreviewOpen) return
+		event.preventDefault()
+		setPreviewSlug(null)
+	}
+
 	return (
 		<section
 			aria-labelledby='home-programs-heading'
@@ -111,17 +120,18 @@ export const HomeProgramSection: React.FC = () => {
 							const isLeftTilt = card.tiltDirection === 'left'
 							const isPreviewOpen = previewSlug === card.slug
 							const titleFull = `${card.titleLines[0]} ${card.titleLines[1]}`
+							const panelId = `home-program-panel-${card.slug}`
 
 							return (
 								<StaggerItem
 									key={card.slug}
-									className={`shrink-0 md:snap-start w-full max-w-[324px] min-[390px]:max-w-[342px] md:max-w-none md:w-[360px] lg:w-[424px] aspect-[342/362] md:aspect-auto md:h-[420px] lg:h-[449px] ${
+									className={`min-w-0 shrink-0 md:snap-start w-full max-w-[324px] min-[390px]:max-w-[342px] md:max-w-none md:w-[360px] lg:w-[424px] aspect-[342/362] md:aspect-auto md:h-[420px] lg:h-[449px] ${
 										isLeftTilt ? 'md:mt-[31px]' : 'md:mt-0'
 									}`}
 								>
 									<article
 										data-preview={isPreviewOpen ? 'open' : 'closed'}
-										className='group relative size-full'
+										className='group relative size-full min-w-0'
 									>
 										<div
 											className={`relative size-full rounded-[16px] shadow-[9px_12px_0px_0px_#A0E2FA] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
@@ -129,35 +139,28 @@ export const HomeProgramSection: React.FC = () => {
 											} ${
 												isPreviewOpen
 													? 'rotate-0 -translate-y-4'
-													: '[@media(hover:hover)_and_(pointer:fine)]:group-hover:rotate-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-6 group-focus-within:rotate-0 group-focus-within:-translate-y-6'
+													: '[@media(hover:hover)_and_(pointer:fine)]:group-hover:rotate-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-6'
 											} active:scale-[0.98]`}
 										>
-											<button
-												type='button'
-												onClick={() => handleToggleCardPreview(card.slug)}
-												tabIndex={0}
-												aria-expanded={isPreviewOpen}
-												aria-label={`${titleFull} — ${card.description}`}
-												className='block text-left relative size-full rounded-[16px] overflow-hidden cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] focus-visible:ring-offset-4'
-											>
+											<div className='relative size-full rounded-[16px] overflow-hidden'>
 												<Image
 													src={card.image}
 													alt={card.imageAlt}
 													fill
 													sizes='(min-width: 1024px) 424px, (min-width: 768px) 360px, 342px'
-													className={`object-cover ${card.imagePositionClass ?? 'object-center'}`}
+													className={`object-cover pointer-events-none select-none ${card.imagePositionClass ?? 'object-center'}`}
 												/>
 												<div
 													aria-hidden='true'
-													className='absolute inset-0 bg-gradient-to-b from-black/10 via-black/15 to-black/55'
+													className='pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-black/15 to-black/55'
 												/>
 
 												<div
 													aria-hidden='true'
-													className={`absolute inset-0 bg-[#131A33] transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+													className={`pointer-events-none absolute inset-0 bg-[#131A33] transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
 														isPreviewOpen
 															? 'opacity-100'
-															: 'opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-focus-within:opacity-100'
+															: 'opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100'
 													}`}
 												>
 													<img
@@ -171,7 +174,7 @@ export const HomeProgramSection: React.FC = () => {
 
 												<span
 													aria-hidden='true'
-													className='absolute top-6 right-6 md:top-7 md:right-7 w-[32px] h-[32px] md:w-[40px] md:h-[40px] pointer-events-none'
+													className='pointer-events-none absolute top-6 right-6 md:top-7 md:right-7 w-[32px] h-[32px] md:w-[40px] md:h-[40px]'
 												>
 													<img
 														src='/images/home/program-badge-default.svg'
@@ -181,7 +184,7 @@ export const HomeProgramSection: React.FC = () => {
 														className={`absolute inset-0 block size-full transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
 															isPreviewOpen
 																? 'opacity-0'
-																: 'opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 group-focus-within:opacity-0'
+																: 'opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0'
 														}`}
 													/>
 													<img
@@ -192,16 +195,17 @@ export const HomeProgramSection: React.FC = () => {
 														className={`absolute inset-0 block size-full transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
 															isPreviewOpen
 																? 'opacity-100'
-																: 'opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-focus-within:opacity-100'
+																: 'opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100'
 														}`}
 													/>
 												</span>
 
 												<div
-													className={`absolute inset-x-5 sm:inset-x-6 md:inset-x-8 bottom-6 md:bottom-8 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
+													aria-hidden={isPreviewOpen || undefined}
+													className={`pointer-events-none min-w-0 absolute inset-x-5 sm:inset-x-6 md:inset-x-8 bottom-6 md:bottom-8 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
 														isPreviewOpen
 															? 'opacity-0 -translate-y-2'
-															: 'opacity-100 translate-y-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-2 group-focus-within:opacity-0 group-focus-within:-translate-y-2'
+															: 'opacity-100 translate-y-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-2'
 													}`}
 												>
 													<h3 className='font-dm-sans font-medium text-[28px] min-[390px]:text-[32px] lg:text-[36px] leading-[1.24] text-[#FCF7F8]'>
@@ -211,11 +215,12 @@ export const HomeProgramSection: React.FC = () => {
 												</div>
 
 												<div
+													id={panelId}
 													aria-hidden={!isPreviewOpen}
-													className={`absolute inset-x-5 sm:inset-x-6 md:inset-x-8 bottom-6 md:bottom-10 flex flex-col gap-3 md:gap-4 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
+													className={`pointer-events-none min-w-0 absolute inset-x-5 sm:inset-x-6 md:inset-x-8 bottom-6 md:bottom-10 flex flex-col gap-3 md:gap-4 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
 														isPreviewOpen
 															? 'opacity-100 translate-y-0'
-															: 'opacity-0 translate-y-2 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0'
+															: 'opacity-0 translate-y-2 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0'
 													}`}
 												>
 													<p className='font-dm-sans font-medium text-[28px] min-[390px]:text-[32px] lg:text-[36px] leading-[1.24] text-[#FCF7F8]'>
@@ -226,7 +231,18 @@ export const HomeProgramSection: React.FC = () => {
 														{card.description}
 													</p>
 												</div>
-											</button>
+											</div>
+
+											<button
+												type='button'
+												onClick={() => handleToggleCardPreview(card.slug)}
+												onKeyDown={(event) => handleCardKeyDown(event, isPreviewOpen)}
+												tabIndex={0}
+												aria-expanded={isPreviewOpen}
+												aria-controls={panelId}
+												aria-label={`${titleFull} — lihat rincian program`}
+												className='absolute inset-0 z-20 size-full rounded-[16px] cursor-pointer bg-transparent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] focus-visible:ring-offset-4'
+											/>
 										</div>
 									</article>
 								</StaggerItem>

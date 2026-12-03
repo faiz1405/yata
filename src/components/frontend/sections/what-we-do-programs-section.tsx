@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import Image from 'next/image'
 import { WHAT_WE_DO_CARDS, type WhatWeDoCardItem } from '@/data/yata-data'
 import {
@@ -33,6 +33,7 @@ interface WhatWeDoProgramCardProps {
 	mobileTilt?: 'left' | 'right'
 	isTouchPreview: boolean
 	onTogglePreview: (slug: string) => void
+	onClosePreview: () => void
 	offsetClass?: string
 }
 
@@ -41,56 +42,60 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 	mobileTilt,
 	isTouchPreview,
 	onTogglePreview,
+	onClosePreview,
 	offsetClass = '',
 }) => {
+	const triggerButtonRef = useRef<HTMLButtonElement | null>(null)
 	const isSky = card.tone === 'sky'
 	const resolvedMobileTilt = mobileTilt ?? card.tilt
 	const mobileTiltClass = resolvedMobileTilt === 'left' ? '-rotate-3' : 'rotate-3'
 	const desktopTiltClass =
 		card.tilt === 'left' ? 'lg:-rotate-3' : 'lg:rotate-3'
 	const titleFull = `${card.titleLines[0]} ${card.titleLines[1]}`
+	const panelId = `what-we-do-panel-${card.slug}`
 
 	const handleToggleClick = () => {
 		onTogglePreview(card.slug)
 	}
 
-	const handleCardKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-		if (event.key === 'Enter' || event.key === ' ') {
-			event.preventDefault()
-			onTogglePreview(card.slug)
-		}
+	const handleCloseWithFocus = () => {
+		onClosePreview()
+		window.requestAnimationFrame(() => triggerButtonRef.current?.focus())
+	}
+
+	const handleButtonKeyDown = (
+		event: React.KeyboardEvent<HTMLButtonElement | HTMLDivElement>
+	) => {
+		if (event.key !== 'Escape' || !isTouchPreview) return
+		event.preventDefault()
+		handleCloseWithFocus()
 	}
 
 	return (
 		<article
 			id={card.slug}
 			data-preview={isTouchPreview ? 'open' : 'closed'}
-			className={`group relative w-full max-w-[324px] min-[390px]:max-w-[342px] mx-auto md:max-w-none scroll-mt-28 ${offsetClass}`}
+			className={`group relative min-w-0 w-full max-w-[324px] min-[390px]:max-w-[342px] mx-auto md:max-w-none scroll-mt-28 ${offsetClass}`}
 		>
 			<div
 				className={`relative w-full min-h-[363px] md:min-h-[476px] xl:h-[492px] rounded-[16px] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${mobileTiltClass} ${desktopTiltClass} ${
 					isTouchPreview
 						? 'rotate-0 lg:rotate-0 -translate-y-2'
-						: '[@media(hover:hover)_and_(pointer:fine)]:group-hover:rotate-0 [@media(hover:hover)_and_(pointer:fine)]:lg:group-hover:rotate-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-3 group-focus-within:rotate-0 lg:group-focus-within:rotate-0 group-focus-within:-translate-y-3'
+						: '[@media(hover:hover)_and_(pointer:fine)]:group-hover:rotate-0 [@media(hover:hover)_and_(pointer:fine)]:lg:group-hover:rotate-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-3'
 				} active:scale-[0.98]`}
 			>
 				<div
-					role='button'
-					tabIndex={0}
-					aria-expanded={isTouchPreview}
-					aria-label={`${titleFull} — ${card.description}`}
-					onClick={handleToggleClick}
-					onKeyDown={handleCardKeyDown}
-					className={`block relative size-full min-h-[363px] md:min-h-[476px] xl:h-[492px] rounded-[16px] overflow-hidden cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] focus-visible:ring-offset-4 ${
+					className={`relative size-full min-h-[363px] md:min-h-[476px] xl:h-[492px] rounded-[16px] overflow-hidden ${
 						isSky ? 'bg-[#A0E2FA] text-[#131A33]' : 'bg-[#70095D] text-[#FCF7F8]'
 					}`}
 				>
 					{/* Default State Layer */}
 					<div
-						className={`flex flex-col justify-between h-full p-[8px] pb-5 md:p-[14px] md:pb-6 transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+						aria-hidden={isTouchPreview || undefined}
+						className={`pointer-events-none select-none min-w-0 flex flex-col justify-between h-full p-[8px] pb-5 md:p-[14px] md:pb-6 transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
 							isTouchPreview
 								? 'opacity-0'
-								: 'opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 group-focus-within:opacity-0'
+								: 'opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0'
 						}`}
 					>
 						<div className='relative w-full h-[246px] min-[390px]:h-[254px] md:h-[314px] xl:h-[322px] rounded-[12px] overflow-hidden bg-[#131A33]/10'>
@@ -103,8 +108,8 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 							/>
 						</div>
 
-						<div className='pt-4 md:pt-5 px-3 sm:px-4 flex items-end justify-between gap-4'>
-							<h3 className='font-dm-sans font-medium text-[24px] min-[390px]:text-[28px] md:text-[30px] xl:text-[34px] leading-[1.18] tracking-[-0.01em]'>
+						<div className='min-w-0 pt-4 md:pt-5 px-3 sm:px-4 flex items-end justify-between gap-4'>
+							<h3 className='min-w-0 font-dm-sans font-medium text-[24px] min-[390px]:text-[28px] md:text-[30px] xl:text-[34px] leading-[1.18] tracking-[-0.01em]'>
 								<span className='block'>{card.titleLines[0]}</span>
 								<span className='block'>{card.titleLines[1]}</span>
 							</h3>
@@ -120,30 +125,51 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 						</div>
 					</div>
 
-					{/* Hover / Focus / Tap Variant2 Navy Overlay Layer */}
+					{/* Hover / Tap Variant2 Navy Overlay Layer */}
 					<div
+						id={panelId}
+						aria-hidden={!isTouchPreview}
 						data-lenis-prevent={isTouchPreview ? '' : undefined}
-						className={`absolute inset-0 bg-[#131A33] text-[#FCF7F8] p-5 md:p-7 xl:px-8 xl:py-7 flex flex-col justify-between overflow-y-auto transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+						onKeyDown={handleButtonKeyDown}
+						className={`absolute inset-0 min-w-0 bg-[#131A33] text-[#FCF7F8] p-5 md:p-7 xl:px-8 xl:py-7 flex flex-col justify-between overflow-y-auto transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
 							isTouchPreview
-								? 'opacity-100'
-								: 'opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-focus-within:opacity-100'
+								? 'pointer-events-auto z-30 opacity-100'
+								: 'pointer-events-none select-none opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100'
 						}`}
 					>
-						<div className='flex flex-col gap-3 md:gap-5'>
-							<div className='flex items-start justify-between gap-3 md:gap-4'>
-								<p className='font-dm-sans font-medium text-[24px] min-[390px]:text-[26px] md:text-[30px] xl:text-[34px] leading-[1.15] tracking-[-0.01em] text-[#FCF7F8]'>
+						<div className='min-w-0 flex flex-col gap-3 md:gap-5'>
+							<div className='min-w-0 flex items-start justify-between gap-3 md:gap-4'>
+								<p className='min-w-0 font-dm-sans font-medium text-[24px] min-[390px]:text-[26px] md:text-[30px] xl:text-[34px] leading-[1.15] tracking-[-0.01em] text-[#FCF7F8]'>
 									<span className='block'>{card.titleLines[0]}</span>
 									<span className='block'>{card.titleLines[1]}</span>
 								</p>
 
-								<img
-									src={card.badgeSrc}
-									alt=''
-									aria-hidden='true'
-									width={40}
-									height={40}
-									className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px] shrink-0 mt-0.5'
-								/>
+								{isTouchPreview ? (
+									<button
+										type='button'
+										onClick={handleCloseWithFocus}
+										aria-label={`Tutup rincian ${titleFull}`}
+										className='inline-flex items-center justify-center min-h-11 min-w-11 -m-1.5 rounded-full shrink-0 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] active:scale-95 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]'
+									>
+										<img
+											src={card.badgeSrc}
+											alt=''
+											aria-hidden='true'
+											width={40}
+											height={40}
+											className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px]'
+										/>
+									</button>
+								) : (
+									<img
+										src={card.badgeSrc}
+										alt=''
+										aria-hidden='true'
+										width={40}
+										height={40}
+										className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px] shrink-0 mt-0.5'
+									/>
+								)}
 							</div>
 
 							<p className='font-dm-sans font-normal text-[14px] min-[390px]:text-[15px] md:text-[17px] leading-[21px] md:leading-[25px] text-[#FCF7F8]/95 text-pretty max-w-[360px]'>
@@ -158,7 +184,7 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 											className='flex items-start gap-2.5 font-dm-sans font-normal text-[13px] min-[390px]:text-[14px] md:text-[16px] leading-[21px] md:leading-[24px] text-[#FCF7F8]'
 										>
 											<SparkleBulletIcon color={card.bulletColor ?? '#9C3B7E'} />
-											<span>{item}</span>
+											<span className='min-w-0'>{item}</span>
 										</li>
 									))}
 								</ul>
@@ -166,6 +192,18 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 						</div>
 					</div>
 				</div>
+
+				<button
+					ref={triggerButtonRef}
+					type='button'
+					onClick={handleToggleClick}
+					onKeyDown={handleButtonKeyDown}
+					tabIndex={0}
+					aria-expanded={isTouchPreview}
+					aria-controls={panelId}
+					aria-label={`${titleFull} — lihat rincian program`}
+					className='absolute inset-0 z-20 size-full rounded-[16px] cursor-pointer bg-transparent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] focus-visible:ring-offset-4'
+				/>
 			</div>
 		</article>
 	)
@@ -179,6 +217,10 @@ export const WhatWeDoProgramsSection: React.FC = () => {
 
 	const handleTogglePreview = (slug: string) => {
 		setPreviewSlug((prev) => (prev === slug ? null : slug))
+	}
+
+	const handleClosePreview = () => {
+		setPreviewSlug(null)
 	}
 
 	return (
@@ -202,12 +244,13 @@ export const WhatWeDoProgramsSection: React.FC = () => {
 						className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 md:gap-9 lg:gap-6 items-start'
 					>
 						{rowOneCards.map((card, index) => (
-							<StaggerItem key={card.slug}>
+							<StaggerItem key={card.slug} className='min-w-0'>
 								<WhatWeDoProgramCard
 									card={card}
 									mobileTilt={index % 2 === 0 ? 'left' : 'right'}
 									isTouchPreview={previewSlug === card.slug}
 									onTogglePreview={handleTogglePreview}
+									onClosePreview={handleClosePreview}
 									offsetClass={index === 1 ? 'lg:-mt-8' : ''}
 								/>
 							</StaggerItem>
@@ -219,12 +262,13 @@ export const WhatWeDoProgramsSection: React.FC = () => {
 						className='grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-9 lg:gap-7 lg:max-w-[960px] lg:mx-auto w-full items-start'
 					>
 						{rowTwoCards.map((card, index) => (
-							<StaggerItem key={card.slug}>
+							<StaggerItem key={card.slug} className='min-w-0'>
 								<WhatWeDoProgramCard
 									card={card}
 									mobileTilt={index % 2 === 0 ? 'right' : 'left'}
 									isTouchPreview={previewSlug === card.slug}
 									onTogglePreview={handleTogglePreview}
+									onClosePreview={handleClosePreview}
 									offsetClass={index === 1 ? 'lg:mt-5' : ''}
 								/>
 							</StaggerItem>

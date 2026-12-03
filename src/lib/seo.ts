@@ -5,9 +5,17 @@ import {
 	type StoryItem,
 } from '@/data/yata-data'
 
-export const SITE_URL = (
-	process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-).replace(/\/$/, '')
+const resolveSiteUrl = (): string => {
+	const rawUrl =
+		process.env.NEXT_PUBLIC_SITE_URL ||
+		process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+		process.env.VERCEL_URL ||
+		'http://localhost:3000'
+	const withProtocol = rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`
+	return withProtocol.replace(/\/$/, '')
+}
+
+export const SITE_URL = resolveSiteUrl()
 
 export const DEFAULT_OG_IMAGE = '/images/home/hero-kv.png'
 
@@ -21,6 +29,7 @@ export const toAbsoluteUrl = (path: string): string => {
 
 export interface PageMetadataInput {
 	title: string
+	absoluteTitle?: boolean
 	description: string
 	path: string
 	ogImage?: string
@@ -31,6 +40,7 @@ export interface PageMetadataInput {
 
 export const buildPageMetadata = ({
 	title,
+	absoluteTitle = false,
 	description,
 	path,
 	ogImage = DEFAULT_OG_IMAGE,
@@ -41,7 +51,7 @@ export const buildPageMetadata = ({
 	const canonicalPath = path === '/' ? '/' : path
 
 	return {
-		title,
+		title: absoluteTitle ? { absolute: title } : title,
 		description,
 		alternates: {
 			canonical: canonicalPath,
@@ -94,17 +104,17 @@ export const buildOrganizationGraph = (): Record<string, unknown> => ({
 			name: SITE_INFO.legalName,
 			alternateName: SITE_INFO.name,
 			url: SITE_URL,
-			email: 'hello@jakartabehaviorcenter.com',
-			telephone: '+62-21-2271-7746',
+			email: SITE_INFO.email,
+			telephone: SITE_INFO.phone,
 			address: {
 				'@type': 'PostalAddress',
-				streetAddress: 'Jl. Kemang Dalam X No. E2A',
+				streetAddress: SITE_INFO.addressLine1,
 				addressLocality: 'Jakarta Selatan',
 				addressRegion: 'DKI Jakarta',
 				postalCode: '12730',
 				addressCountry: 'ID',
 			},
-			sameAs: SITE_INFO.socials.map((social) => social.href),
+			sameAs: [SITE_INFO.jbc.url],
 		},
 		{
 			'@type': 'WebSite',
@@ -270,8 +280,16 @@ export const buildContactPageSchema = (): Record<string, unknown> => ({
 				contactPoint: [
 					{
 						'@type': 'ContactPoint',
-						telephone: '+62-21-2271-7746',
-						email: 'hello@jakartabehaviorcenter.com',
+						telephone: SITE_INFO.phone,
+						email: SITE_INFO.email,
+						contactType: 'customer support',
+						areaServed: 'ID',
+						availableLanguage: ['Indonesian', 'English'],
+					},
+					{
+						'@type': 'ContactPoint',
+						telephone: '+62-813-8968-5847',
+						email: SITE_INFO.email,
 						contactType: 'customer support',
 						areaServed: 'ID',
 						availableLanguage: ['Indonesian', 'English'],

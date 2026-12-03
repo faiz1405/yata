@@ -13,7 +13,7 @@ export const JbcPartnerSection: React.FC = () => {
 			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
 				<EditorialReveal>
 					<div className='grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-stretch'>
-						<div className='lg:col-span-5 flex flex-col justify-between gap-6 sm:gap-8 lg:gap-10 max-w-[464px]'>
+						<div className='lg:col-span-5 min-w-0 flex flex-col justify-between gap-6 sm:gap-8 lg:gap-10 max-w-[464px]'>
 							<div>
 								<h2 id='jbc-partner-heading' className='sr-only'>
 									Kemitraan Jakarta Behavior Center
@@ -33,20 +33,21 @@ export const JbcPartnerSection: React.FC = () => {
 								anak Anda.
 							</p>
 
-							<div className='hidden lg:block'>
+							<div className='hidden lg:block min-w-0'>
 								<YataPillButton
 									href={SITE_INFO.jbc.url}
 									external
 									label='Kunjungi Kami'
 									variant='navy'
 									size='lg'
+									pillClassName='flex-1 min-w-0 max-w-[420px]'
 									ariaLabel='Kunjungi situs Jakarta Behavior Center (buka di tab baru)'
 									className='w-full max-w-[464px]'
 								/>
 							</div>
 						</div>
 
-						<div className='lg:col-span-7 flex lg:justify-end'>
+						<div className='lg:col-span-7 min-w-0 flex lg:justify-end'>
 							<div className='relative w-full max-w-[827px] aspect-[353/187] sm:aspect-[827/438] rounded-[16px] lg:rounded-[25px] overflow-hidden bg-[#E7EDF3]'>
 								<Image
 									src='/images/about/jbc-photo.png'

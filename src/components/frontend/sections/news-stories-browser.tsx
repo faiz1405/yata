@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import type { StoryItem } from '@/data/yata-data'
 import {
 	EditorialReveal,
@@ -47,6 +47,7 @@ const getPaginationSlots = (currentPage: number, totalPages: number): Pagination
 export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories }) => {
 	const [activeTab, setActiveTab] = useState<NewsFilterTab>('Semua')
 	const [currentPage, setCurrentPage] = useState<number>(1)
+	const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
 	const filteredStories = useMemo(
 		() => stories.filter((story) => matchesFilterTab(story, activeTab)),
@@ -71,6 +72,28 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 		setCurrentPage(1)
 	}
 
+	const handleTabKeyDown = (
+		event: React.KeyboardEvent<HTMLButtonElement>,
+		index: number
+	) => {
+		let nextIndex: number | null = null
+		if (event.key === 'ArrowRight') {
+			nextIndex = (index + 1) % FILTER_TABS.length
+		} else if (event.key === 'ArrowLeft') {
+			nextIndex = (index - 1 + FILTER_TABS.length) % FILTER_TABS.length
+		} else if (event.key === 'Home') {
+			nextIndex = 0
+		} else if (event.key === 'End') {
+			nextIndex = FILTER_TABS.length - 1
+		}
+
+		if (nextIndex === null) return
+
+		event.preventDefault()
+		handleSelectTab(FILTER_TABS[nextIndex])
+		tabRefs.current[nextIndex]?.focus()
+	}
+
 	const handleSelectPage = (page: number) => {
 		setCurrentPage(page)
 	}
@@ -91,18 +114,24 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 						aria-label='Filter kategori Kabar & Inspirasi'
 						className='grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-5'
 					>
-						{FILTER_TABS.map((tab) => {
+						{FILTER_TABS.map((tab, index) => {
 							const isSelected = activeTab === tab
 
 							return (
 								<button
 									key={tab}
+									ref={(node) => {
+										tabRefs.current[index] = node
+									}}
+									id={`news-tab-${tab}`}
 									type='button'
 									role='tab'
 									aria-selected={isSelected}
-									tabIndex={0}
+									aria-controls='news-stories-tabpanel'
+									tabIndex={isSelected ? 0 : -1}
 									onClick={() => handleSelectTab(tab)}
-									className={`inline-flex items-center justify-center w-full sm:w-auto sm:min-w-[101px] min-h-[38px] px-3 sm:px-5 rounded-[20px] border-[1.25px] border-[#131A33] font-signika font-light text-[14px] sm:text-[16px] leading-none transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] focus-visible:ring-offset-2 ${
+									onKeyDown={(event) => handleTabKeyDown(event, index)}
+									className={`inline-flex items-center justify-center w-full sm:w-auto sm:min-w-[101px] min-h-11 px-3 sm:px-5 rounded-[22px] border-[1.25px] border-[#131A33] font-signika font-light text-[14px] sm:text-[16px] leading-none transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transform-none cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] focus-visible:ring-offset-2 ${
 										isSelected
 											? 'bg-[#131A33] text-[#FCF7F8]'
 											: 'bg-transparent text-[#131A33] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#131A33]/8'
@@ -115,14 +144,19 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 					</div>
 				</EditorialReveal>
 
-				{paginatedStories.length === 0 ? (
-					<div className='mt-8 sm:mt-16 rounded-[16px] border border-[#131A33]/15 bg-white/60 px-6 py-14 text-center'>
-						<p className='font-dm-sans text-[18px] text-[#131A33]/80'>
-							Belum ada publikasi pada kategori ini.
-						</p>
-					</div>
-				) : (
-					<div role='tabpanel' aria-label={`Daftar ${activeTab}`}>
+				<div
+					id='news-stories-tabpanel'
+					role='tabpanel'
+					tabIndex={paginatedStories.length === 0 ? 0 : undefined}
+					aria-labelledby={`news-tab-${activeTab}`}
+				>
+					{paginatedStories.length === 0 ? (
+						<div className='mt-8 sm:mt-16 rounded-[16px] border border-[#131A33]/15 bg-white/60 px-6 py-14 text-center'>
+							<p className='font-dm-sans text-[18px] text-[#131A33]/80'>
+								Belum ada publikasi pada kategori ini.
+							</p>
+						</div>
+					) : (
 						<StaggerList
 							key={`${activeTab}-${safeCurrentPage}`}
 							staggerDelay={0.045}
@@ -134,8 +168,8 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 								</StaggerItem>
 							))}
 						</StaggerList>
-					</div>
-				)}
+					)}
+				</div>
 
 				{totalPages > 1 && (
 					<nav
@@ -170,8 +204,8 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 									<span
 										className={`inline-flex items-center justify-center w-[27px] h-[27px] sm:w-[39px] sm:h-[39px] rounded-full font-dm-sans font-semibold text-[14px] sm:text-[18px] leading-none transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
 											isCurrent
-												? 'bg-[#5398D3] text-[#FCF7F8]'
-												: 'bg-[#D9D9D9] text-[#FCF7F8] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#131A33]/70'
+												? 'bg-[#25639A] text-[#FCF7F8]'
+												: 'bg-[#D9D9D9] text-[#131A33] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#131A33] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#FCF7F8]'
 										}`}
 									>
 										{slot}

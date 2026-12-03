@@ -1,36 +1,9 @@
-export interface NavLinkItem {
-	label: string
-	href: string
-}
-
-export interface ImpactMetric {
-	id: string
-	value: string
-	label: string
-	context: string
-}
-
-export interface HistoryMilestone {
-	year: string
-	title: string
-	summary: string
-}
-
-export interface ValuePillar {
-	indexLabel: string
-	title: string
-	description: string
-}
-
-export interface OrganizationMember {
-	id: string
-	name: string
-	role: string
-	division: string
-	bio: string
-	initials: string
-	tone: 'sage' | 'terracotta' | 'oat'
-}
+export type ProgramSlug =
+	| 'parent-family-education'
+	| 'community-awareness'
+	| 'professional-teacher-program'
+	| 'family-support-program'
+	| 'children-youth-programs'
 
 export interface AboutValueCard {
 	id: string
@@ -55,7 +28,7 @@ export interface AboutTeamMember {
 }
 
 export interface WhatWeDoCardItem {
-	slug: ProgramItem['slug']
+	slug: ProgramSlug
 	titleLines: [string, string]
 	tone: 'sky' | 'plum'
 	tilt: 'left' | 'right'
@@ -66,31 +39,6 @@ export interface WhatWeDoCardItem {
 	description: string
 	bullets?: string[]
 	bulletColor?: string
-}
-
-export interface ProgramActivity {
-	title: string
-	detail: string
-}
-
-export interface ProgramItem {
-	slug:
-		| 'parent-family-education'
-		| 'community-awareness'
-		| 'professional-teacher-program'
-		| 'family-support-program'
-		| 'children-youth-programs'
-	indexLabel: string
-	title: string
-	tagline: string
-	audience: string
-	scheduleFormat: string
-	heroImage: string
-	heroAlt: string
-	shortSummary: string
-	overview: string[]
-	keyActivities: ProgramActivity[]
-	outcomes: string[]
 }
 
 export type StoryCategory = 'News' | 'Stories' | 'Insights' | 'Podcast'
@@ -131,7 +79,7 @@ export interface StoryItem {
 	excerpt: string
 	date: string
 	shortDate?: string
-	isoDate?: string
+	isoDate: string
 	durationOrReadTime: string
 	image: string
 	imageAlt: string
@@ -148,30 +96,15 @@ export interface StoryItem {
 	isFeatured?: boolean
 }
 
-export type ContactPathwayId = 'collab' | 'sponsor' | 'join'
-
-export interface ContactPathway {
-	id: ContactPathwayId
-	label: string
-	eyebrow: string
-	headline: string
-	description: string
-	email: string
-	responseTime: string
-	highlights: string[]
-	subjectPlaceholder: string
-	messagePlaceholder: string
-}
-
 export const SITE_INFO = {
 	name: 'YATA',
 	legalName: 'Yayasan Aswana Tumbuh Ananda',
 	tagline: 'Inclusive Education, Family Care & Community Roots.',
-	addressLine1: 'Jl. Kemang Timur Raya No. 48, Bangka',
-	addressLine2: 'Mampang Prapatan, Jakarta Selatan 12730',
+	addressLine1: 'Jl. Kemang Dalam X No. E2A',
+	addressLine2: 'Jakarta Selatan, DKI Jakarta 12730',
 	officeHours: 'Mon – Fri, 08:30 – 17:00 WIB',
-	email: 'hello@yatafoundation.org',
-	phone: '+62 21 719 4820',
+	email: 'hello@jakartabehaviorcenter.com',
+	phone: '+62-21-2271-7746',
 	registrationNote: 'Registered Indonesian Non-Profit Foundation — Kemenkumham RI AHU-0018492.AH.01.04',
 	jbc: {
 		name: 'Jakarta Behavior Center',
@@ -188,106 +121,6 @@ export const SITE_INFO = {
 		{ label: 'LinkedIn', href: 'https://linkedin.com' },
 	],
 } as const
-
-export const NAV_LINKS: NavLinkItem[] = [
-	{ label: 'Home', href: '/' },
-	{ label: 'About Us', href: '/about' },
-	{ label: 'What We Do', href: '/what-we-do' },
-	{ label: 'News & Stories', href: '/news-stories' },
-	{ label: 'Contact Us', href: '/contact' },
-]
-
-export const IMPACT_METRICS: ImpactMetric[] = [
-	{
-		id: 'families',
-		value: '1,400+',
-		label: 'Families Supported',
-		context: 'Parents and caregivers equipped through monthly workshops and peer circles.',
-	},
-	{
-		id: 'educators',
-		value: '320',
-		label: 'Teachers Trained',
-		context: 'Classroom educators across Greater Jakarta practicing sensory-aware instruction.',
-	},
-	{
-		id: 'sessions',
-		value: '86',
-		label: 'Community Circles',
-		context: 'Open neighborhood dialogues, screenings, and inclusive play mornings.',
-	},
-	{
-		id: 'schools',
-		value: '28',
-		label: 'Partner Schools',
-		context: 'Primary and secondary campuses building calmer learning spaces.',
-	},
-]
-
-export const YATA_HISTORY: HistoryMilestone[] = [
-	{
-		year: '2019',
-		title: 'Kitchen-Table Parent Circles',
-		summary:
-			'Four Jakarta mothers and developmental educators began gathering monthly in Kemang to share honest, practical guidance for raising neurodivergent children without stigma.',
-	},
-	{
-		year: '2021',
-		title: 'Formal Foundation & Clinical Bridge',
-		summary:
-			'Established Yayasan YATA Indonesia alongside clinical ally Jakarta Behavior Center (JBC) so behavioral insights could reach ordinary households and public classrooms.',
-	},
-	{
-		year: '2023',
-		title: 'Teacher Fellowships & Bilingual Resources',
-		summary:
-			'Launched structured cohorts for Indonesian classroom teachers and began publishing Bahasa Indonesia and English family guides, toolkits, and podcast conversations.',
-	},
-	{
-		year: '2025 – Now',
-		title: 'Five Integrated Community Programs',
-		summary:
-			'Expanded into a year-round ecosystem bridging home, school, clinic, and youth spaces across five dedicated pillars—always grounded in dignity and measurable care.',
-	},
-]
-
-export const YATA_VALUES: ValuePillar[] = [
-	{
-		indexLabel: '01',
-		title: 'Dignity Before Diagnosis',
-		description:
-			'Every child and family enters our space as a whole person with strengths, curiosity, and belonging—never reduced to a checklist of deficits.',
-	},
-	{
-		indexLabel: '02',
-		title: 'Evidence With Warmth',
-		description:
-			'We pair clinical rigor from partners like JBC with unhurried, culturally grounded Indonesian hospitality so guidance feels doable at home.',
-	},
-	{
-		indexLabel: '03',
-		title: 'The Shared Village',
-		description:
-			'Supporting a child means supporting their grandparents, siblings, classroom teachers, and neighborhood spaces together.',
-	},
-	{
-		indexLabel: '04',
-		title: 'Practical Open Access',
-		description:
-			'Knowledge should not remain behind clinic walls. We subsidize cohorts, publish open playbooks, and host free community forums.',
-	},
-]
-
-export const VISION_MISSION = {
-	vision:
-		'An Indonesian society where neurodivergent children, young people, and their families learn, gather, and belong in calm, understanding communities.',
-	missions: [
-		'Equip parents and extended families with practical, compassionate everyday strategies grounded in developmental science.',
-		'Partner with schools and teachers to turn inclusion policy into sensory-respectful classroom habits.',
-		'Provide affordable peer support, guided navigation, and youth spaces that honor diverse communication styles.',
-		'Bridge grassroots neighborhood empathy with clinical standards alongside Jakarta Behavior Center and regional practitioners.',
-	],
-}
 
 export const ABOUT_VALUE_CARDS: AboutValueCard[] = [
 	{
@@ -458,281 +291,6 @@ export const WHAT_WE_DO_CARDS: WhatWeDoCardItem[] = [
 		badgeSrc: '/images/what-we-do/badge-plum.svg',
 		description:
 			'Program yang berfokus pada keterampilan, partisipasi sosial, komunikasi, dan kemandirian anak sesuai kebutuhan masing-masing.',
-	},
-]
-
-export const ORGANIZATION_MEMBERS: OrganizationMember[] = [
-	{
-		id: 'ratna-kusuma',
-		name: 'Ratna Kusumawardhani',
-		role: 'Executive Director',
-		division: 'Foundation Leadership',
-		bio: 'Former inclusive school principal with 14 years shaping family-centered learning programs across Jakarta and Bandung.',
-		initials: 'RK',
-		tone: 'sage',
-	},
-	{
-		id: 'dimas-prakoso',
-		name: 'Dr. Dimas Prakoso',
-		role: 'Head of Education & Curriculum',
-		division: 'Academic & Teacher Track',
-		bio: 'Developmental specialist designing practical classroom accommodation guides for Indonesian primary and preschool educators.',
-		initials: 'DP',
-		tone: 'terracotta',
-	},
-	{
-		id: 'nadia-halim',
-		name: 'Nadia Halim, M.Psi.',
-		role: 'Family Support Lead',
-		division: 'Caregiver Navigation',
-		bio: 'Child and family psychologist guiding YATA listening circles, sibling workshops, and parent resilience cohorts.',
-		initials: 'NH',
-		tone: 'oat',
-	},
-	{
-		id: 'bagas-santoso',
-		name: 'Bagas Santoso',
-		role: 'Community & Youth Director',
-		division: 'Public Engagement',
-		bio: 'Leads neighborhood awareness mornings, accessible arts studios, and youth mentorship across partner community hubs.',
-		initials: 'BS',
-		tone: 'sage',
-	},
-	{
-		id: 'clara-wijaya',
-		name: 'Clara Wijaya',
-		role: 'Clinical Liaison (JBC Partner)',
-		division: 'Standards & Research',
-		bio: 'Coordinates evidence-based referral pathways and joint workshops between YATA facilitators and Jakarta Behavior Center.',
-		initials: 'CW',
-		tone: 'terracotta',
-	},
-	{
-		id: 'farhan-alamsyah',
-		name: 'Farhan Alamsyah',
-		role: 'Partnerships & Operations',
-		division: 'Sponsorship & Governance',
-		bio: 'Oversees foundation transparency, scholarship allocations, and collaborative grants with corporate and civic allies.',
-		initials: 'FA',
-		tone: 'oat',
-	},
-]
-
-export const PROGRAMS: ProgramItem[] = [
-	{
-		slug: 'parent-family-education',
-		indexLabel: '01',
-		title: 'Parent & Family Education',
-		tagline: 'Practical workshops translating developmental science into calm home routines.',
-		audience: 'Parents, grandparents & household caregivers',
-		scheduleFormat: 'Bi-weekly Saturday cohorts · Hybrid Jakarta & Online',
-		heroImage: '/images/program-parent-education.jpg',
-		heroAlt: 'Indonesian parents gathered around a warm wooden table sharing notes during a family education workshop',
-		shortSummary:
-			'Structured workshops helping parents, grandparents, and caregivers build confident, compassionate communication and daily routines at home.',
-		overview: [
-			'Raising a neurodivergent child often arrives with conflicting advice, medical jargon, and quiet exhaustion. Our Parent & Family Education track clears away the noise through small-group, jargon-free conversations led by seasoned facilitators and clinical advisors.',
-			'Rather than abstract theory, every session focuses on real household moments: morning transitions, sensory regulation during family meals, sibling inclusion, and communicating boundaries gently with extended family members.',
-		],
-		keyActivities: [
-			{
-				title: 'Foundations of Sensory & Emotional Regulation',
-				detail:
-					'Four-week guided series helping parents recognize sensory triggers and co-regulate calmly before overwhelm escalates.',
-			},
-			{
-				title: 'Grandparents & Caregiver Table',
-				detail:
-					'Culturally sensitive Indonesian-language sessions welcoming extended family and household nannies into shared care habits.',
-			},
-			{
-				title: 'Everyday Visual Routines Workshop',
-				detail:
-					'Hands-on studio session where families craft customized visual schedules and choice boards they take home the same day.',
-			},
-			{
-				title: 'JBC Clinical Q&A Evenings',
-				detail:
-					'Monthly open floor with supervised practitioners from Jakarta Behavior Center answering developmental questions honestly.',
-			},
-		],
-		outcomes: [
-			'Clearer shared language across mothers, fathers, and extended household caregivers.',
-			'Take-home visual communication kits tailored to each child’s pace and interests.',
-			'Reduced caregiver isolation through small, ongoing peer cohorts.',
-		],
-	},
-	{
-		slug: 'community-awareness',
-		indexLabel: '02',
-		title: 'Community Awareness',
-		tagline: 'Neighborhood dialogues, open gardens, and cultural storytelling that dissolve stigma.',
-		audience: 'General public, local neighborhoods & civic spaces',
-		scheduleFormat: 'Monthly open community mornings & public forums',
-		heroImage: '/images/program-community-awareness.jpg',
-		heroAlt: 'Indonesian neighborhood families, elders, and children sharing a calm inclusive morning in a shaded tropical garden',
-		shortSummary:
-			'Public gatherings, neighborhood dialogues, and bilingual publications making public spaces warmer and more welcoming for diverse minds.',
-		overview: [
-			'A supportive home cannot thrive if the surrounding neighborhood remains unfamiliar or judgmental. Our Community Awareness program invites local residents, cafe owners, librarians, and families into shared experiences where inclusion feels natural rather than clinical.',
-			'From shaded garden picnics and sensory-friendly storytelling hours to clear Indonesian media toolkits, we normalize neurodiversity in everyday civic life.',
-		],
-		keyActivities: [
-			{
-				title: 'Courtyard Open Mornings',
-				detail:
-					'Unrushed weekend gatherings combining inclusive play tables, shared tea, and informal conversations between neighbors.',
-			},
-			{
-				title: 'Sensory-Friendly Space Audits',
-				detail:
-					'Practical guidance for bookstores, museums, and community cafes looking to introduce quiet hours and clear wayfinding.',
-			},
-			{
-				title: 'YATA Field Notes & Podcasts',
-				detail:
-					'Bilingual essays, short documentary reels, and YouTube podcast episodes spotlighting lived Indonesian family voices.',
-			},
-			{
-				title: 'Campus & Civic Townhalls',
-				detail:
-					'Interactive talks demystifying autism, ADHD, and speech differences for university students and community leaders.',
-			},
-		],
-		outcomes: [
-			'Measurably warmer neighborhood literacy around invisible disabilities and sensory needs.',
-			'Growing directory of sensory-considerate local venues across South Jakarta.',
-			'Accessible bilingual open-access materials downloaded by families nationwide.',
-		],
-	},
-	{
-		slug: 'professional-teacher-program',
-		indexLabel: '03',
-		title: 'Professional & Teacher Program',
-		tagline: 'Equipping classroom educators and early practitioners with inclusive teaching craft.',
-		audience: 'Preschool & K–12 teachers, shadow teachers & school counselors',
-		scheduleFormat: '6-week term fellowships & on-campus coaching',
-		heroImage: '/images/program-teacher.jpg',
-		heroAlt: 'Editorial illustration of calm architectural classroom space, study folios, and wooden learning blocks',
-		shortSummary:
-			'Hands-on training fellowships and school coaching helping teachers adapt classrooms, lesson pacing, and peer culture for diverse learners.',
-		overview: [
-			'Teachers want their classrooms to feel inclusive, yet few receive practical preparation for sensory differences, executive-function support, or collaborative Individualized Education Plans (IEPs).',
-			'Through our Professional & Teacher Program, educators move beyond generic awareness seminars into real classroom practice—co-designing calmer seating layouts, multi-modal instructions, and respectful peer routines.',
-		],
-		keyActivities: [
-			{
-				title: 'Inclusive Classroom Design Studio',
-				detail:
-					'Auditing classroom acoustics, lighting, visual clutter, and transition cues using low-cost, realistic school materials.',
-			},
-			{
-				title: 'Behavior-Informed Empathy Practicum',
-				detail:
-					'Joint workshops with Jakarta Behavior Center teaching educators how to read behavior as communication rather than defiance.',
-			},
-			{
-				title: 'Shadow Teacher Mentorship Circle',
-				detail:
-					'Reflective bi-weekly peer supervision empowering learning support aides with boundaries, fading prompts, and student autonomy.',
-			},
-			{
-				title: 'School Leadership Inclusion Charter',
-				detail:
-					'Advisory partnership with principals and admissions teams to build dignified intake and parent-teacher review workflows.',
-			},
-		],
-		outcomes: [
-			'Teachers leave with ready-to-use lesson adaptation templates for Indonesian curricula.',
-			'Stronger trust and transparent communication between parents and classroom educators.',
-			'Reduced classroom burnout and higher student engagement in partner schools.',
-		],
-	},
-	{
-		slug: 'family-support-program',
-		indexLabel: '04',
-		title: 'Family Support Program',
-		tagline: 'Confidential listening circles, care navigation, and subsidized family assistance.',
-		audience: 'Newly navigating families, single caregivers & siblings',
-		scheduleFormat: 'Weekly drop-in circles & scheduled 1-on-1 navigation',
-		heroImage: '/images/program-family-support.jpg',
-		heroAlt: 'Editorial illustration of two sheltering warm terracotta arches and ceramic tea vessels representing family support',
-		shortSummary:
-			'Peer support circles, emotional respite, and guided care navigation for households facing early questions or financial barriers.',
-		overview: [
-			'The months following a child’s first developmental evaluation can feel disorienting. Our Family Support Program ensures no household walks that stretch alone—offering grounded emotional solidarity alongside practical pathway navigation.',
-			'For families facing financial strain, YATA administers donor-backed micro-grants that subsidize initial developmental screenings, transport, and essential learning tools through trusted partner clinics.',
-		],
-		keyActivities: [
-			{
-				title: 'Guided Parent Listening Circles',
-				detail:
-					'Small confidential groups held over tea where caregivers speak candidly without unsolicited judgment or comparison.',
-			},
-			{
-				title: 'Care Pathway Navigation Desk',
-				detail:
-					'One-on-one orientation helping families understand assessment steps, school options, and realistic therapy goals.',
-			},
-			{
-				title: 'Sibling Belonging Mornings',
-				detail:
-					'Creative play and honest conversation groups designed specifically for brothers and sisters of neurodivergent children.',
-			},
-			{
-				title: 'Care Access Scholarship Fund',
-				detail:
-					'Targeted financial subsidies funded by sponsors to cover developmental consultations and community workshop fees.',
-			},
-		],
-		outcomes: [
-			'Faster, clearer transition from initial parent worry to informed community or clinical support.',
-			'Sustained emotional wellbeing for primary caregivers and siblings.',
-			'Equitable access for underserved households regardless of income.',
-		],
-	},
-	{
-		slug: 'children-youth-programs',
-		indexLabel: '05',
-		title: 'Children & Youth Programs',
-		tagline: 'Sensory-calm creative studios, interest clubs, and peer mentoring for ages 5–19.',
-		audience: 'Neurodivergent & inclusive peer groups (Children & Teens)',
-		scheduleFormat: 'Weekday afternoons & Saturday creative studios',
-		heroImage: '/images/program-children-youth.jpg',
-		heroAlt: 'Editorial illustration of balanced natural wooden Montessori arches, tactile blocks, and calm botanical light',
-		shortSummary:
-			'Low-pressure art, woodwork, gardening, and teen interest studios where young people explore strengths and build real friendships at their own pace.',
-		overview: [
-			'Children and teenagers deserve spaces created purely for joy, curiosity, and genuine friendship—not endless remediation. Every Children & Youth studio at YATA is intentionally designed with soft natural light, predictable visual flow, and low sensory overload.',
-			'Young participants join based on shared interests—botanical sketching, gentle ceramics, storytelling, or teen board-game clubs—guided by patient mentors who honor different ways of listening, moving, and expressing ideas.',
-		],
-		keyActivities: [
-			{
-				title: 'Little Builders & Sensory Art Lab (Ages 5–9)',
-				detail:
-					'Tactile clay, timber block architecture, and nature collage tables encouraging calm focus and parallel-to-shared play.',
-			},
-			{
-				title: 'Curiosity & Nature Courtyard Club (Ages 9–13)',
-				detail:
-					'Guided herb gardening, photography walks, and collaborative tabletop storytelling in small groups of six.',
-			},
-			{
-				title: 'Youth Transition & Life-Craft Studio (Ages 14–19)',
-				detail:
-					'Practical communication, self-advocacy, digital creativity, and independent daily-living confidence workshops for teens.',
-			},
-			{
-				title: 'Inclusive Buddy Mentorship',
-				detail:
-					'Trained university mentors partnering alongside youth participants to foster natural social reciprocity without forced masking.',
-			},
-		],
-		outcomes: [
-			'Authentic peer friendships anchored around shared hobbies and mutual respect.',
-			'Growth in self-advocacy, creative confidence, and comfortable group participation.',
-			'Safe weekend respite time for parents while children thrive nearby.',
-		],
 	},
 ]
 
@@ -1094,67 +652,6 @@ export const NEWS_STORIES: StoryItem[] = [
 		],
 	},
 ]
-
-export const CONTACT_PATHWAYS: ContactPathway[] = [
-	{
-		id: 'collab',
-		label: 'Collab',
-		eyebrow: '01 · Partnerships & Schools',
-		headline: 'Build a workshop, campus cohort, or community dialogue together.',
-		description:
-			'We partner with schools, pediatric practices, bookstores, civic spaces, researchers, and media platforms to bring sensory-aware education directly to local neighborhoods.',
-		email: 'collab@yatafoundation.org',
-		responseTime: 'Typically replies within 2 business days',
-		highlights: [
-			'Co-host Parent & Family Education workshops at your school or workplace',
-			'Invite YATA & JBC speakers for teacher training or campus townhalls',
-			'Joint bilingual publications, documentary storytelling, or podcast features',
-		],
-		subjectPlaceholder: 'e.g. Teacher Workshop Proposal — SD Harapan Kemang',
-		messagePlaceholder:
-			'Tell us about your school, community space, or organization, preferred dates, and the audience you hope to reach.',
-	},
-	{
-		id: 'sponsor',
-		label: 'Sponsor',
-		eyebrow: '02 · Grants & Family Scholarships',
-		headline: 'Underwrite direct family care access and subsidized teacher fellowships.',
-		description:
-			'Every sponsorship fuels tangible impact: free family counseling circles, subsidized assessments with partner clinics, open-access Bahasa Indonesia toolkits, and full teacher cohorts.',
-		email: 'sponsor@yatafoundation.org',
-		responseTime: 'Dedicated stewardship reply within 24–48 hours',
-		highlights: [
-			'Sponsor a full Family Support scholarship cycle for underserved households',
-			'Fund an entire school’s participation in our 6-week Teacher Fellowship',
-			'CSR & philanthropic grants with transparent quarterly impact reporting',
-		],
-		subjectPlaceholder: 'e.g. Sponsoring Teacher Cohort or Family Access Fund',
-		messagePlaceholder:
-			'Share whether you are exploring individual patronage, corporate CSR, or program-specific grants so our operations lead can send our stewardship brief.',
-	},
-	{
-		id: 'join',
-		label: 'Join',
-		eyebrow: '03 · Volunteers, Facilitators & Families',
-		headline: 'Lend your time as a mentor, facilitator, or join our next circle.',
-		description:
-			'Whether you are a parent looking for your first listening table, a university student hoping to mentor in our Youth Studios, or an educator ready to volunteer, there is a place for you here.',
-		email: 'join@yatafoundation.org',
-		responseTime: 'Volunteer & family intakes reviewed every Tuesday',
-		highlights: [
-			'Apply as a weekend studio mentor in Children & Youth Programs',
-			'Contribute bilingual writing, translation, or creative event documentation',
-			'Register your household for upcoming Parent & Family Support cohorts',
-		],
-		subjectPlaceholder: 'e.g. Weekend Youth Studio Volunteer / Joining Parent Circle',
-		messagePlaceholder:
-			'Tell us a little about your background, availability, or which YATA program feels closest to what you are looking for.',
-	},
-]
-
-export const getProgramBySlug = (slug: string): ProgramItem | undefined => {
-	return PROGRAMS.find((program) => program.slug === slug)
-}
 
 export const getStoryBySlug = (slug: string): StoryItem | undefined => {
 	return NEWS_STORIES.find((story) => story.slug === slug)

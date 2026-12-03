@@ -34,8 +34,8 @@ export const ContactHeroSection: React.FC = () => {
 
 			<div className='relative z-10 max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 pt-[124px] sm:pt-[127px] pb-5 sm:pb-16 lg:pb-[35px] min-h-[743px] sm:min-h-0 lg:min-h-[816px] flex flex-col justify-between lg:justify-end'>
 				<div className='flex-1 lg:flex-none flex flex-col justify-between gap-7 sm:gap-10 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-stretch'>
-					<div className='lg:col-span-6 xl:col-span-7 flex flex-col gap-4 sm:gap-6 lg:justify-between lg:gap-12 lg:min-h-[654px]'>
-						<HeroEntrance delay={0.04}>
+					<div className='lg:col-span-6 xl:col-span-7 min-w-0 flex flex-col gap-4 sm:gap-6 lg:justify-between lg:gap-12 lg:min-h-[654px]'>
+						<HeroEntrance delay={0.04} className='min-w-0'>
 							<h1
 								id='contact-hero-heading'
 								className='pt-0 sm:pt-2 lg:pt-[61px] font-signika font-light text-[56px] sm:text-[84px] lg:text-[100px] xl:text-[116px] leading-[1.14] sm:leading-[1.07] tracking-[-0.01em] text-[#131A33]'
@@ -44,8 +44,8 @@ export const ContactHeroSection: React.FC = () => {
 							</h1>
 						</HeroEntrance>
 
-						<HeroEntrance delay={0.11} yOffset={14}>
-							<address className='not-italic max-w-[253px] sm:max-w-[379px] lg:pb-3 flex flex-col gap-6 font-dm-sans text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#131A33]'>
+						<HeroEntrance delay={0.11} yOffset={14} className='min-w-0'>
+							<address className='not-italic w-full max-w-[253px] sm:max-w-[379px] min-w-0 lg:pb-3 flex flex-col gap-6 font-dm-sans text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#131A33]'>
 								<div>
 									<p className='font-bold sm:font-semibold'>Operational Office</p>
 									<p className='font-normal text-pretty'>
@@ -55,19 +55,19 @@ export const ContactHeroSection: React.FC = () => {
 
 								<div>
 									<p className='font-bold sm:font-semibold'>Phone</p>
-									<p className='font-normal'>
+									<p className='font-normal flex flex-wrap items-center gap-x-1.5'>
 										<a
 											href='tel:+622122717746'
 											tabIndex={0}
-											className='hover:underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
+											className='inline-flex items-center min-h-11 hover:underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
 										>
 											(021) 2271 7746
 										</a>
-										<span> / </span>
+										<span aria-hidden='true'>/</span>
 										<a
 											href='tel:+6281389685847'
 											tabIndex={0}
-											className='hover:underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
+											className='inline-flex items-center min-h-11 hover:underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
 										>
 											0813 8968 5847
 										</a>
@@ -80,7 +80,7 @@ export const ContactHeroSection: React.FC = () => {
 										<a
 											href='mailto:hello@jakartabehaviorcenter.com'
 											tabIndex={0}
-											className='hover:underline underline-offset-4 break-words focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
+											className='inline-flex items-center min-h-11 max-w-full min-w-0 hover:underline underline-offset-4 break-all focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
 										>
 											hello@jakartabehaviorcenter.com
 										</a>

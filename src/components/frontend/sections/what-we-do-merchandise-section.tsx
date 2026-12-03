@@ -92,7 +92,7 @@ export const WhatWeDoMerchandiseSection: React.FC = () => {
 
 						<div className='hidden lg:flex justify-end'>
 							<YataPillButton
-								href='/contact?type=sponsor'
+								href='/contact?type=merchandise'
 								label='Hubungi Kami'
 								variant='sky-light'
 								size='md'
@@ -106,7 +106,7 @@ export const WhatWeDoMerchandiseSection: React.FC = () => {
 
 			<div className='lg:hidden mt-5 w-full max-w-[353px] sm:max-w-[440px] mx-auto flex justify-center'>
 				<YataPillButton
-					href='/contact?type=sponsor'
+					href='/contact?type=merchandise'
 					label='Hubungi Kami'
 					variant='sky-navy'
 					size='md'

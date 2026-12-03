@@ -20,7 +20,7 @@ export const AboutHistorySection: React.FC = () => {
 							</h2>
 						</div>
 
-						<div className='lg:col-span-6 flex flex-col gap-7 font-dm-sans font-normal text-[20px] sm:text-[22px] lg:text-[24px] leading-[28px] sm:leading-[1.5] text-[#131A33] text-pretty'>
+						<div className='lg:col-span-6 min-w-0 flex flex-col gap-7 font-dm-sans font-normal text-[20px] sm:text-[22px] lg:text-[24px] leading-[28px] sm:leading-[1.5] text-[#131A33] text-pretty'>
 							<p>
 								YATA merupakan yayasan yang berfokus pada pendampingan keluarga dengan anak
 								berkebutuhan khusus melalui penyediaan informasi, edukasi, dan panduan yang
@@ -42,17 +42,17 @@ export const AboutHistorySection: React.FC = () => {
 								src='/images/about/history-1.png'
 								alt='Pendamping bersama anak membuka buku aktivitas belajar di meja'
 								fill
-								sizes='(min-width: 1024px) 24vw, (min-width: 768px) 25vw, 100vw'
+								sizes='(min-width: 1024px) 24vw, (min-width: 768px) 25vw, 262px'
 								className='object-cover object-[86%_center]'
 							/>
 						</div>
 
-						<div className='shrink-0 snap-start w-[539px] md:w-auto md:col-span-6 relative h-[261px] md:h-[300px] lg:h-[342px] rounded-[16px] overflow-hidden bg-[#E9E4E6]'>
+						<div className='shrink-0 snap-start w-[88vw] max-w-[539px] md:w-auto md:max-w-none md:col-span-6 relative h-[261px] md:h-[300px] lg:h-[342px] rounded-[16px] overflow-hidden bg-[#E9E4E6]'>
 							<Image
 								src='/images/about/history-2.png'
 								alt='Pendidik mendampingi anak menggambar dan berkomunikasi dengan hangat'
 								fill
-								sizes='(min-width: 1024px) 49vw, (min-width: 768px) 50vw, 100vw'
+								sizes='(min-width: 1024px) 49vw, (min-width: 768px) 50vw, 88vw'
 								className='object-cover object-center'
 							/>
 						</div>
@@ -62,7 +62,7 @@ export const AboutHistorySection: React.FC = () => {
 								src='/images/about/history-3.png'
 								alt='Aktivitas motorik halus anak menyusun balok warna-warni bersama pendamping'
 								fill
-								sizes='(min-width: 1024px) 24vw, (min-width: 768px) 25vw, 100vw'
+								sizes='(min-width: 1024px) 24vw, (min-width: 768px) 25vw, 263px'
 								className='object-cover object-center'
 							/>
 						</div>

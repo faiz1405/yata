@@ -61,7 +61,7 @@ export const AboutValuesSection: React.FC = () => {
 						as='ul'
 						staggerDelay={0.05}
 						ariaLabel='Daftar nilai inti Yayasan Aswana Tumbuh Ananda'
-						className='flex items-start gap-7 sm:gap-10 lg:gap-[46px] pt-6 sm:pt-8 pb-10 sm:pb-14 pr-6 sm:pr-10 w-max'
+						className='flex items-start gap-7 sm:gap-10 lg:gap-[46px] pt-6 sm:pt-8 pb-12 sm:pb-16 lg:pb-20 pr-6 sm:pr-10 w-max'
 					>
 						{ABOUT_VALUE_CARDS.map((card) => {
 							const isPlum = card.tone === 'plum'
@@ -78,7 +78,7 @@ export const AboutValuesSection: React.FC = () => {
 										className={`relative size-full rounded-[16px] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
 											isPlum
 												? '-rotate-3 bg-[#9C3B7E] shadow-[9px_12px_0px_0px_#70095D]'
-												: 'rotate-3 bg-[#5398D3] shadow-[9px_12px_0px_0px_#A0E2FA]'
+												: 'rotate-3 bg-[#25639A] shadow-[9px_12px_0px_0px_#A0E2FA]'
 										} [@media(hover:hover)_and_(pointer:fine)]:hover:rotate-0 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-2`}
 									>
 										<div className='relative size-full rounded-[16px] overflow-hidden'>

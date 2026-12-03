@@ -74,7 +74,7 @@ const RootLayout: React.FC<RootLayoutProps> = ({ children }) => {
 						<a
 							href='#main-content'
 							tabIndex={0}
-							className='sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-[#5398D3] focus:text-white focus:text-sm focus:font-medium focus:shadow-lg'
+							className='sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-[#131A33] focus:text-[#FCF7F8] focus:text-sm focus:font-medium focus:shadow-lg'
 						>
 							Langsung ke konten utama
 						</a>

@@ -45,7 +45,7 @@ export const AboutTeamSection: React.FC = () => {
 						<StaggerItem
 							as='li'
 							key={member.id}
-							className='bg-[#A0E2FA] rounded-[12px] p-2 sm:p-[15px] flex flex-col gap-3 sm:gap-5'
+							className='min-w-0 bg-[#A0E2FA] rounded-[12px] p-2 sm:p-[15px] flex flex-col gap-3 sm:gap-5'
 						>
 							<div className='relative w-full aspect-[154/153] sm:aspect-[314/311] rounded-[10px] sm:rounded-[12px] overflow-hidden bg-[#FCF7F8]'>
 								<Image
@@ -61,7 +61,7 @@ export const AboutTeamSection: React.FC = () => {
 								/>
 							</div>
 
-							<div className='px-0.5 pb-1 sm:pb-1.5 flex flex-col gap-0.5 sm:gap-1'>
+							<div className='min-w-0 px-0.5 pb-1 sm:pb-1.5 flex flex-col gap-0.5 sm:gap-1'>
 								<p className='font-signika font-normal text-[12px] sm:text-[14px] leading-normal text-[#131A33]'>
 									{member.role}
 								</p>

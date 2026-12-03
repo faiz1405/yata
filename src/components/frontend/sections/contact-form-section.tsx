@@ -172,6 +172,8 @@ export const ContactFormSection: React.FC = () => {
 									autoComplete='name'
 									value={formState.name}
 									onChange={handleChange}
+									aria-invalid={Boolean(formError && !formState.name.trim()) || undefined}
+									aria-describedby={formError ? 'contact-form-error' : undefined}
 									placeholder='Nama*'
 									className={INPUT_BASE_CLASS}
 								/>
@@ -189,6 +191,15 @@ export const ContactFormSection: React.FC = () => {
 									autoComplete='email'
 									value={formState.email}
 									onChange={handleChange}
+									aria-invalid={
+										Boolean(
+											formError &&
+												(!formState.email.trim() ||
+													!formState.email.includes('@') ||
+													!formState.email.includes('.'))
+										) || undefined
+									}
+									aria-describedby={formError ? 'contact-form-error' : undefined}
 									placeholder='Email*'
 									className={INPUT_BASE_CLASS}
 								/>
@@ -208,6 +219,8 @@ export const ContactFormSection: React.FC = () => {
 									autoComplete='tel'
 									value={formState.phone}
 									onChange={handleChange}
+									aria-invalid={Boolean(formError && !formState.phone.trim()) || undefined}
+									aria-describedby={formError ? 'contact-form-error' : undefined}
 									placeholder='No. HP*'
 									className={INPUT_BASE_CLASS}
 								/>
@@ -224,6 +237,8 @@ export const ContactFormSection: React.FC = () => {
 									required
 									value={formState.subject}
 									onChange={handleChange}
+									aria-invalid={Boolean(formError && !formState.subject.trim()) || undefined}
+									aria-describedby={formError ? 'contact-form-error' : undefined}
 									placeholder='Subjek*'
 									className={INPUT_BASE_CLASS}
 								/>
@@ -247,6 +262,7 @@ export const ContactFormSection: React.FC = () => {
 
 						{formError && (
 							<p
+								id='contact-form-error'
 								role='alert'
 								className='rounded-[16px] bg-[#131A33]/75 border border-[#A0E2FA]/60 px-5 py-3 font-dm-sans text-[14px] sm:text-[15px] text-[#FCF7F8]'
 							>

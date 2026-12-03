@@ -21,10 +21,10 @@ export const HomeHeroSection: React.FC = () => {
 			</div>
 
 			<div className='relative z-10 max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 pb-9 sm:pb-12 lg:pb-[44px] pt-28 flex flex-col lg:flex-row lg:items-end justify-between gap-8 sm:gap-5 lg:gap-10'>
-				<HeroEntrance delay={0.04}>
+				<HeroEntrance delay={0.04} className='min-w-0'>
 					<h1
 						id='home-hero-heading'
-						className='font-signika font-light text-[clamp(3.75rem,22vw,5.5rem)] sm:text-[64px] lg:text-[78px] xl:text-[102px] 2xl:text-[116px] leading-[1] lg:leading-[0.98] tracking-[-0.01em] text-[#FCF7F8] lg:whitespace-nowrap'
+						className='min-w-0 font-signika font-light text-[clamp(3.25rem,14vw,4rem)] sm:text-[64px] lg:text-[78px] xl:text-[102px] 2xl:text-[116px] leading-[1] lg:leading-[0.98] tracking-[-0.01em] text-[#FCF7F8]'
 					>
 						Ruang untuk Semua
 					</h1>

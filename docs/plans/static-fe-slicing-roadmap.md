@@ -67,7 +67,7 @@
 - [x] `[Neon]` Baseline What We Do & 5 Program Sub-pages (`src/app/(frontend)/what-we-do/**`)
 - [x] `[Neon]` Baseline News & Stories + Detail pages (`src/app/(frontend)/news-stories/**`)
 - [x] `[Neon]` Baseline Contact Us (`src/app/(frontend)/contact/page.tsx`) with `<Suspense>`-wrapped `Collab` / `Sponsor` / `Join` pathways (no `<SupportCta />`)
-- [ ] `[Neon]` Refactor all 7 pages to compose new `src/components/frontend/ui/` primitives (eliminate repeated button/header/badge markup)
+- [x] `[Neon]` Refactor all active public routes (`/` , `/about`, `/what-we-do`, `/news-stories`, `/news-stories/[slug]`, `/contact`) to compose reusable `src/components/frontend/ui/`, `layout/`, `sections/`, and `motion/` primitives
 - [x] `[Neon]` Slice Figma Homepage (`node-id=1:19`) + Program Kami & News Card (`node-id=1:1374`): `HomeHeroSection`, `HomeAboutSection`, `HomeProgramSection` (5 tilted interactive cards + Variant2 navy hover overlay), `HomeNewsSection` (3 plum-to-sky interactive cards), and local assets in `public/images/home/`
 - [x] `[Neon]` Slice Figma About Us (`node-id=1:109`): `AboutHeroSection`, `AboutHistorySection`, `AboutValuesSection` (6 tilted value cards + `YataScrollArrowButton`), `AboutMissionSection` (composite banner + 3 mission columns), `AboutTeamSection` (4 member cards), updated `JbcPartnerSection` (`Kunjungi Kami` navy CTA + JBC logo), and 16 local assets in `public/images/about/`
 - [x] `[Neon]` Slice Figma What We Do (`node-id=1:349` & `1:1519`): `WhatWeDoHeroSection` (`#70095D` + masked ribbon SVG), `WhatWeDoProgramsSection` (3+2 tilted cards with navy Variant2 hover details & sparkle bullets), `WhatWeDoMerchandiseSection` (interactive `#9C3B7E -> #5398D3` banner + synced `YataPillButton`), and 14 local assets in `public/images/what-we-do/`
@@ -91,11 +91,12 @@
 - [x] `[Hydrogen]` Verify `h-dvh overflow-y-auto` + `data-lenis-prevent` on mobile drawer in `SiteHeader`
 
 ### Phase 5 — Verification, Build & E2E QA (`yata-qa-verify`)
-- [x] `[Neon]` Update `tests/e2e/frontend.e2e.spec.ts` to assert YATA routes, non-redirecting program cards, mobile drawer, news filters, contact form, and zero horizontal overflow across `375px`, `430px`, `768px`, and `1440px`
+- [x] `[Neon]` Update `tests/e2e/frontend.e2e.spec.ts` to assert YATA routes, non-redirecting program cards + `Escape` close, mobile drawer, WAI-ARIA `ArrowRight` tab nav, contact form validation, and zero horizontal overflow across `375px`, `430px`, `768px`, `1024px`, and `1440px`
 - [x] `[Hydrogen]` Run `npx tsc --noEmit` (exited `0`)
-- [x] `[Hydrogen]` Run `npm run build` in network-enabled environment (all 14 static/SSG routes + `/icon.svg` compiled cleanly)
-- [ ] `[Hydrogen]` Run Playwright E2E `npm run test:e2e` against `npm run dev` and parallel QA audit (`qa_audit_workflow.py`)
-- [ ] `[Carbon]` Review final QA verdict, close any high-severity findings, and prepare commit/PR
+- [x] `[Hydrogen]` Run `npm run build` (`14/14` static/SSG routes + `/icon.svg`, `/robots.txt`, `/sitemap.xml` compiled cleanly)
+- [x] `[Hydrogen]` Run Playwright E2E (`frontend.e2e.spec.ts` `4/4 passed` + `admin.e2e.spec.ts` `3/3 passed`)
+- [x] `[Carbon]` Resolve confirmed QA findings (Vercel `SITE_URL` fallback & homepage title, WAI-ARIA Tabs & program card triggers, dialog focus trap & `inert`, WCAG AA contrast `#25639A`/`#131A33`/`#5A5C60`, contact `aria-invalid`, Merchandise CTA query param, dead-code cleanup)
+- [ ] `[Carbon]` Connect Vercel account via `vercel-plugin` and run production deployment to Vercel
 
 ---
 
@@ -103,19 +104,18 @@
 
 | Route | 375×812 (Mobile S) | 430×932 (Mobile L) | 768×1024 (Tablet) | 1440×900 (Desktop) |
 | :--- | :---: | :---: | :---: | :---: |
-| `/` (Homepage) | [ ] | [ ] | [ ] | [ ] |
-| `/about` (About Us) | [ ] | [ ] | [ ] | [ ] |
-| `/what-we-do` (What We Do) | [ ] | [ ] | [ ] | [ ] |
-| `/what-we-do/[slug]` (5 Sub-pages) | [ ] | [ ] | [ ] | [ ] |
-| `/news-stories` & `/news-stories/[slug]` | [ ] | [ ] | [ ] | [ ] |
-| `/contact` (Contact Us) | [ ] | [ ] | [ ] | [ ] |
+| `/` (Homepage) | [x] | [x] | [x] | [x] |
+| `/about` (About Us) | [x] | [x] | [x] | [x] |
+| `/what-we-do` (What We Do) | [x] | [x] | [x] | [x] |
+| `/news-stories` & `/news-stories/[slug]` | [x] | [x] | [x] | [x] |
+| `/contact` (Contact Us) | [x] | [x] | [x] | [x] |
 
 ---
 
 ## 5. Definition of Done
 
-- [ ] All roadmap phases checked off (or Figma-blocked items explicitly deferred)
-- [ ] `npx tsc --noEmit` exits `0`
-- [ ] `npm run build` succeeds with zero warnings/errors on all `(frontend)` static routes
-- [ ] Playwright multi-viewport check confirms zero horizontal overflow across `375px`, `768px`, and `1440px`
-- [ ] `src/app/(payload)/` remains untouched and isolated from frontend CSS
+- [x] Static FE phases (Phase 0–5 UX/SEO/A11y/build/E2E) verified; Phase 6 CMS wiring & Vercel deploy tracked next
+- [x] `npx tsc --noEmit` exits `0`
+- [x] `npm run build` succeeds with zero warnings/errors on all `(frontend)` static routes
+- [x] Playwright multi-viewport check confirms zero horizontal overflow across `375px`, `430px`, `768px`, `1024px`, and `1440px`
+- [x] Core `(payload)` generated admin routes remain untouched (pre-existing starter `custom.scss` & `src/components/admin/` scoped for Phase 6 CMS)

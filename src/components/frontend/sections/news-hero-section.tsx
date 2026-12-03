@@ -32,13 +32,13 @@ export const NewsHeroSection: React.FC = () => {
 
 			<div className='relative z-10 max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 pt-[124px] sm:pt-[127px] pb-5 sm:pb-12 lg:pb-[35px] min-h-[743px] sm:min-h-0 lg:min-h-[816px] flex flex-col justify-between lg:justify-end'>
 				<div className='flex-1 lg:flex-none flex flex-col justify-between gap-8 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-stretch'>
-					<div className='lg:col-span-6 xl:col-span-7 flex flex-col gap-5 sm:gap-6 lg:justify-between lg:gap-10 lg:min-h-[654px]'>
-						<HeroEntrance delay={0.04}>
+					<div className='lg:col-span-6 xl:col-span-7 min-w-0 flex flex-col gap-5 sm:gap-6 lg:justify-between lg:gap-10 lg:min-h-[654px]'>
+						<HeroEntrance delay={0.04} className='min-w-0'>
 							<h1
 								id='news-hero-heading'
 								className='pt-0 sm:pt-2 lg:pt-[61px] font-signika font-light text-[56px] sm:text-[84px] lg:text-[100px] xl:text-[116px] leading-[1.14] sm:leading-[1.07] tracking-[-0.01em] text-[#FCF7F8]'
 							>
-								<span className='block'>Kabar</span>
+								<span className='block'>Kabar </span>
 								<span className='block'>&amp; Inspirasi</span>
 							</h1>
 						</HeroEntrance>

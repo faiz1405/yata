@@ -9,6 +9,7 @@ import { buildPageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = buildPageMetadata({
 	title: 'Yayasan Aswana Tumbuh Ananda (YATA) — Ruang untuk Semua',
+	absoluteTitle: true,
 	description:
 		'Yayasan Aswana Tumbuh Ananda hadir untuk mendukung kesejahteraan anak dan keluarga, khususnya keluarga yang memiliki anak berkebutuhan khusus.',
 	path: '/',

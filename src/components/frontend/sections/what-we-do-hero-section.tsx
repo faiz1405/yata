@@ -25,8 +25,8 @@ export const WhatWeDoHeroSection: React.FC = () => {
 
 			<div className='relative z-10 max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 pt-[124px] sm:pt-[127px] pb-5 sm:pb-12 lg:pb-[35px] min-h-[743px] sm:min-h-0 lg:min-h-[816px] flex flex-col justify-between lg:justify-end'>
 				<div className='grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-stretch'>
-					<div className='lg:col-span-6 xl:col-span-7 flex flex-col justify-between gap-8 sm:gap-10 lg:min-h-[654px]'>
-						<HeroEntrance delay={0.04}>
+					<div className='lg:col-span-6 xl:col-span-7 min-w-0 flex flex-col justify-between gap-8 sm:gap-10 lg:min-h-[654px]'>
+						<HeroEntrance delay={0.04} className='min-w-0'>
 							<h1
 								id='what-we-do-hero-heading'
 								className='pt-0 sm:pt-2 lg:pt-[61px] font-signika font-light text-[56px] sm:text-[84px] lg:text-[100px] xl:text-[116px] leading-[1.1] lg:leading-[1.07] tracking-[-0.01em] text-[#FCF7F8]'

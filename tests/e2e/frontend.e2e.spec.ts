@@ -18,6 +18,7 @@ const OVERFLOW_VIEWPORTS = [
 	{ name: 'Mobile S', width: 375, height: 812 },
 	{ name: 'Mobile L', width: 430, height: 932 },
 	{ name: 'Tablet', width: 768, height: 1024 },
+	{ name: 'Laptop S', width: 1024, height: 768 },
 	{ name: 'Desktop', width: 1440, height: 900 },
 ] as const
 
@@ -29,6 +30,10 @@ test.describe('YATA Static Frontend', () => {
 			})
 			expect(response?.status()).toBe(200)
 			await expect(page).toHaveTitle(/YATA/)
+			if (route.path === '/') {
+				const homeTitle = await page.title()
+				expect(homeTitle).not.toMatch(/\| YATA$/)
+			}
 
 			const heading = page.locator('h1').first()
 			await expect(heading).toBeVisible()
@@ -40,7 +45,7 @@ test.describe('YATA Static Frontend', () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 })
-		await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' })
 
 		await expect(page.locator('button[aria-label*="Geser daftar program"]')).toHaveCount(0)
 
@@ -50,11 +55,12 @@ test.describe('YATA Static Frontend', () => {
 			.first()
 		const firstCardButton = firstCardArticle.locator('button[type="button"]')
 
+		await expect(firstCardButton).toBeEnabled()
 		await firstCardButton.click()
 		await expect(page).toHaveURL(`${BASE_URL}/`)
 		await expect(firstCardArticle).toHaveAttribute('data-preview', 'open')
 
-		await firstCardButton.click()
+		await firstCardButton.press('Escape')
 		await expect(firstCardArticle).toHaveAttribute('data-preview', 'closed')
 	})
 
@@ -62,7 +68,7 @@ test.describe('YATA Static Frontend', () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 375, height: 812 })
-		await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' })
 
 		const openDrawerButton = page.getByRole('button', { name: 'Buka menu navigasi' })
 		await openDrawerButton.click()
@@ -72,14 +78,19 @@ test.describe('YATA Static Frontend', () => {
 		await closeDrawerButton.click()
 		await expect(page.locator('#mobile-navigation-drawer')).toBeHidden()
 
-		await page.goto(`${BASE_URL}/news-stories`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${BASE_URL}/news-stories`, { waitUntil: 'networkidle' })
+		const allTab = page.getByRole('tab', { name: 'Semua' })
 		const artikelTab = page.getByRole('tab', { name: 'Artikel' })
-		await artikelTab.click()
+		await allTab.focus()
+		await allTab.press('ArrowRight')
 		await expect(artikelTab).toHaveAttribute('aria-selected', 'true')
+		await expect(page.locator('#news-stories-tabpanel')).toBeVisible()
 
-		await page.goto(`${BASE_URL}/contact`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${BASE_URL}/contact`, { waitUntil: 'networkidle' })
 		await page.getByRole('button', { name: 'Kirim formulir kontak' }).click()
-		await expect(page.getByRole('alert')).toBeVisible()
+		await expect(
+			page.getByRole('alert').filter({ hasText: 'Mohon lengkapi' })
+		).toBeVisible()
 
 		await page.getByLabel('Nama (wajib diisi)').fill('Sari Wulandari')
 		await page.getByLabel('Email (wajib diisi)').fill('sari@example.com')

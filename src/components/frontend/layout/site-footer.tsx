@@ -76,7 +76,7 @@ export const SiteFooter: React.FC = () => {
 							aria-label='Navigasi footer'
 							className='order-2 lg:order-1 grid grid-cols-2 gap-x-8 sm:gap-x-12 items-start'
 						>
-							<ul className='flex flex-col gap-5 sm:gap-6'>
+							<ul className='flex flex-col gap-1 sm:gap-2'>
 								{FOOTER_COLUMN_LEFT.map((item) => {
 									const active = isLinkActive(item.href)
 									return (
@@ -85,7 +85,7 @@ export const SiteFooter: React.FC = () => {
 												href={item.href}
 												tabIndex={0}
 												aria-current={active ? 'page' : undefined}
-												className={`inline-flex items-center min-h-7 font-dm-sans text-[18px] font-normal leading-normal transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] rounded ${
+												className={`inline-flex items-center min-h-11 font-dm-sans text-[18px] font-normal leading-normal transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] rounded ${
 													active
 														? 'text-[#A0E2FA]'
 														: 'text-[#FEFFFE] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#A0E2FA]'
@@ -98,7 +98,7 @@ export const SiteFooter: React.FC = () => {
 								})}
 							</ul>
 
-							<ul className='flex flex-col gap-5 sm:gap-6'>
+							<ul className='flex flex-col gap-1 sm:gap-2'>
 								{FOOTER_COLUMN_RIGHT.map((item) => {
 									const active = isLinkActive(item.href)
 									return (
@@ -107,7 +107,7 @@ export const SiteFooter: React.FC = () => {
 												href={item.href}
 												tabIndex={0}
 												aria-current={active ? 'page' : undefined}
-												className={`inline-flex items-center min-h-7 font-dm-sans text-[18px] font-normal leading-normal transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] rounded ${
+												className={`inline-flex items-center min-h-11 font-dm-sans text-[18px] font-normal leading-normal transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] rounded ${
 													active
 														? 'text-[#A0E2FA]'
 														: 'text-[#FEFFFE] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#A0E2FA]'
@@ -136,7 +136,7 @@ export const SiteFooter: React.FC = () => {
 						href='/'
 						tabIndex={0}
 						aria-label='Beranda Yayasan Aswana Tumbuh Ananda'
-						className='inline-flex items-center shrink-0 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] transition-opacity duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90'
+						className='inline-flex items-center min-h-11 shrink-0 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] transition-opacity duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90'
 					>
 						<YataLogo variant='white' />
 					</Link>

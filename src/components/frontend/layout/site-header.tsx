@@ -44,9 +44,9 @@ const HeaderContactButton: React.FC<HeaderContactButtonProps> = ({
 			onClick={onNavigate}
 			tabIndex={0}
 			aria-label='Hubungi Kami'
-			className='group relative inline-flex items-center rounded-[20px] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#FCF7F8] active:scale-[0.97] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none'
+			className='group relative inline-flex items-center rounded-[22px] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#FCF7F8] active:scale-[0.97] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none'
 		>
-			<span className='inline-flex items-center justify-center min-h-[40px] px-[22px] rounded-[20px] bg-[#5398D3] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#4688C2] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] text-white font-signika text-[18px] font-normal leading-none whitespace-nowrap'>
+			<span className='inline-flex items-center justify-center min-h-11 px-[22px] rounded-[22px] bg-[#25639A] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#1E5382] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] text-[#FCF7F8] font-signika text-[18px] font-normal leading-none whitespace-nowrap'>
 				Hubungi Kami
 			</span>
 
@@ -136,6 +136,7 @@ export const SiteHeader: React.FC = () => {
 	const [isMenuExiting, setIsMenuExiting] = useState<boolean>(false)
 	const [hasScrolled, setHasScrolled] = useState<boolean>(false)
 	const triggerButtonRef = useRef<HTMLButtonElement | null>(null)
+	const drawerRef = useRef<HTMLDivElement | null>(null)
 	const isMenuOpenRef = useRef<boolean>(false)
 
 	useEffect(() => {
@@ -166,13 +167,65 @@ export const SiteHeader: React.FC = () => {
 		const previousOverflow = document.body.style.overflow
 		document.body.style.overflow = 'hidden'
 
+		const backgroundNodes = Array.from(
+			document.querySelectorAll<HTMLElement>("main, footer, a[href='#main-content']")
+		)
+		const previousStates = backgroundNodes.map((node) => ({
+			node,
+			hadInert: node.hasAttribute('inert'),
+			prevAriaHidden: node.getAttribute('aria-hidden'),
+		}))
+
+		backgroundNodes.forEach((node) => {
+			node.setAttribute('inert', '')
+			node.setAttribute('aria-hidden', 'true')
+		})
+
+		const focusFrame = window.requestAnimationFrame(() => {
+			const firstNavLink = drawerRef.current?.querySelector<HTMLElement>('nav a[href]')
+			firstNavLink?.focus()
+		})
+
 		const desktopMediaQuery = window.matchMedia('(min-width: 1024px)')
 
 		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape') return
-			setIsMenuOpen(false)
-			setIsMenuExiting(true)
-			triggerButtonRef.current?.focus()
+			if (event.key === 'Escape') {
+				event.preventDefault()
+				setIsMenuOpen(false)
+				setIsMenuExiting(true)
+				window.requestAnimationFrame(() => triggerButtonRef.current?.focus())
+				return
+			}
+
+			if (event.key !== 'Tab') return
+
+			const drawerFocusables = Array.from(
+				drawerRef.current?.querySelectorAll<HTMLElement>(
+					'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+				) ?? []
+			)
+			const focusables = [
+				...(triggerButtonRef.current ? [triggerButtonRef.current] : []),
+				...drawerFocusables,
+			]
+			if (focusables.length === 0) return
+
+			const first = focusables[0]
+			const last = focusables[focusables.length - 1]
+			const activeElement = document.activeElement as HTMLElement | null
+
+			if (event.shiftKey) {
+				if (!activeElement || activeElement === first || !focusables.includes(activeElement)) {
+					event.preventDefault()
+					last.focus()
+				}
+				return
+			}
+
+			if (!activeElement || activeElement === last || !focusables.includes(activeElement)) {
+				event.preventDefault()
+				first.focus()
+			}
 		}
 
 		const handleBreakpointChange = (event: MediaQueryListEvent) => {
@@ -185,7 +238,18 @@ export const SiteHeader: React.FC = () => {
 		desktopMediaQuery.addEventListener('change', handleBreakpointChange)
 
 		return () => {
+			window.cancelAnimationFrame(focusFrame)
 			document.body.style.overflow = previousOverflow
+			previousStates.forEach(({ node, hadInert, prevAriaHidden }) => {
+				if (!hadInert) {
+					node.removeAttribute('inert')
+				}
+				if (prevAriaHidden === null) {
+					node.removeAttribute('aria-hidden')
+				} else {
+					node.setAttribute('aria-hidden', prevAriaHidden)
+				}
+			})
 			window.removeEventListener('keydown', handleKeyDown)
 			desktopMediaQuery.removeEventListener('change', handleBreakpointChange)
 		}
@@ -235,6 +299,13 @@ export const SiteHeader: React.FC = () => {
 		setIsMenuOpen(false)
 	}
 
+	const handleCloseMenuWithFocus = () => {
+		if (!isMenuOpen) return
+		setIsMenuExiting(true)
+		setIsMenuOpen(false)
+		window.requestAnimationFrame(() => triggerButtonRef.current?.focus())
+	}
+
 	const handleOverlayExitComplete = () => {
 		setIsMenuExiting(false)
 	}
@@ -248,7 +319,8 @@ export const SiteHeader: React.FC = () => {
 					<Link
 						href='/'
 						onClick={isMenuOpen ? handleCloseMenu : undefined}
-						tabIndex={0}
+						tabIndex={isMenuOpen ? -1 : 0}
+						aria-hidden={isMenuOpen || undefined}
 						aria-label='Beranda Yayasan Aswana Tumbuh Ananda'
 						className={`inline-flex items-center shrink-0 rounded-lg focus:outline-hidden focus-visible:ring-2 transition-opacity duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 ${
 							useDarkInkHeader
@@ -271,7 +343,7 @@ export const SiteHeader: React.FC = () => {
 									href={item.href}
 									tabIndex={0}
 									aria-current={active ? 'page' : undefined}
-									className={`group relative py-2 font-signika text-[18px] font-normal leading-normal whitespace-nowrap focus:outline-hidden focus-visible:ring-2 rounded transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+									className={`group relative inline-flex items-center min-h-11 font-signika text-[18px] font-normal leading-normal whitespace-nowrap focus:outline-hidden focus-visible:ring-2 rounded transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
 										useDarkInkHeader
 											? 'text-[#131A33] focus-visible:ring-[#131A33]'
 											: 'text-[#FCF7F8] focus-visible:ring-[#FCF7F8]'
@@ -312,6 +384,7 @@ export const SiteHeader: React.FC = () => {
 			<AnimatePresence onExitComplete={handleOverlayExitComplete}>
 				{isMenuOpen && (
 					<motion.div
+						ref={drawerRef}
 						key='mobile-navigation-overlay'
 						id='mobile-navigation-drawer'
 						data-lenis-prevent
@@ -355,7 +428,15 @@ export const SiteHeader: React.FC = () => {
 						}
 						className='fixed inset-0 z-40 lg:hidden h-dvh bg-[#131A33] text-[#FCF7F8] flex flex-col justify-between px-5 pt-[92px] pb-7 overflow-y-auto'
 					>
-						<div aria-hidden='true' className='h-4 shrink-0' />
+						<div className='flex items-center justify-end h-4 shrink-0'>
+							<button
+								type='button'
+								onClick={handleCloseMenuWithFocus}
+								className='sr-only focus:not-sr-only focus:min-h-11 focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#FCF7F8] focus:text-[#131A33] focus:font-signika focus:text-sm focus:font-medium'
+							>
+								Keluar dari menu navigasi
+							</button>
+						</div>
 
 						<nav
 							aria-label='Navigasi mobile'
@@ -429,15 +510,15 @@ export const SiteHeader: React.FC = () => {
 							<p className='font-dm-sans text-[12px] font-normal leading-normal text-[#FCF7F8]'>
 								Copyright 2026
 							</p>
-							<p
-								aria-label='Bahasa Indonesia aktif'
-								className='font-signika text-[18px] font-normal leading-[24px] tracking-wide text-[#A0E2FA]'
-							>
-								<span>IN</span>
+							<p className='font-signika text-[18px] font-normal leading-[24px] tracking-wide text-[#A0E2FA]'>
+								<span className='sr-only'>Bahasa Indonesia aktif</span>
+								<span aria-hidden='true'>IN</span>
 								<span aria-hidden='true' className='mx-2 text-[#A0E2FA]/60'>
 									/
 								</span>
-								<span className='text-[#A0E2FA]/60'>EN</span>
+								<span aria-hidden='true' className='text-[#A0E2FA]/60'>
+									EN
+								</span>
 							</p>
 						</motion.div>
 					</motion.div>

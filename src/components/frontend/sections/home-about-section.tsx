@@ -52,7 +52,7 @@ export const HomeAboutSection: React.FC = () => {
 
 					<EditorialReveal
 						delay={0.08}
-						className='lg:col-span-5 flex flex-col gap-10 lg:gap-11 sm:max-w-[464px]'
+						className='lg:col-span-5 min-w-0 flex flex-col gap-10 lg:gap-11 sm:max-w-[464px]'
 					>
 						<div className='flex flex-col gap-6 font-dm-sans font-normal text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#FCF7F8]'>
 							<p>

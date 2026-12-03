@@ -29,7 +29,7 @@ interface VariantStyleConfig {
 const VARIANT_CONFIG: Record<YataPillButtonVariant, VariantStyleConfig> = {
 	plum: {
 		surfaceBg:
-			'bg-[#9C3B7E] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#5398D3] group-focus-visible:bg-[#5398D3]',
+			'bg-[#9C3B7E] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#25639A] group-focus-visible:bg-[#25639A]',
 		textColor: 'text-[#FCF7F8]',
 		focusRing: 'focus-visible:ring-[#A0E2FA]',
 	},
@@ -55,7 +55,7 @@ const VARIANT_CONFIG: Record<YataPillButtonVariant, VariantStyleConfig> = {
 	},
 	navy: {
 		surfaceBg:
-			'bg-[#131A33] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#5398D3] group-focus-visible:bg-[#5398D3]',
+			'bg-[#131A33] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#25639A] group-focus-visible:bg-[#25639A]',
 		textColor: 'text-[#FCF7F8]',
 		focusRing: 'focus-visible:ring-[#131A33]',
 	},
@@ -64,13 +64,13 @@ const VARIANT_CONFIG: Record<YataPillButtonVariant, VariantStyleConfig> = {
 const FULL_WIDTH_MOBILE_PILL_CLASSES: Record<YataPillButtonSize, string> = {
 	sm: 'flex-1 min-w-0 sm:flex-none sm:min-w-[182px]',
 	md: 'flex-1 min-w-0 sm:flex-none sm:min-w-[303px]',
-	lg: 'flex-1 min-w-0 sm:min-w-[360px] lg:min-w-[424px]',
+	lg: 'flex-1 min-w-0 sm:min-w-[300px] lg:min-w-0 xl:min-w-[420px]',
 }
 
 const SIZE_PILL_CLASSES: Record<YataPillButtonSize, string> = {
 	sm: 'min-w-[182px]',
 	md: 'min-w-[230px] sm:min-w-[303px]',
-	lg: 'flex-1 min-w-[220px] sm:min-w-[360px] lg:min-w-[424px]',
+	lg: 'flex-1 min-w-[220px] sm:min-w-[300px] lg:min-w-0 xl:min-w-[420px]',
 }
 
 const SparkleIcon: React.FC = () => (
@@ -120,13 +120,13 @@ export const YataPillButton: React.FC<YataPillButtonProps> = ({
 	const innerContent = (
 		<>
 			<span
-				className={`inline-flex items-center justify-center min-h-[40px] px-7 rounded-[25px] font-signika font-normal leading-none whitespace-nowrap transition-[background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${textSizeClass} ${styles.surfaceBg} ${styles.textColor} ${surfaceClassName} ${resolvedPillWidth}`}
+				className={`inline-flex items-center justify-center min-h-11 px-7 rounded-[25px] font-signika font-normal leading-none whitespace-nowrap transition-[background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${textSizeClass} ${styles.surfaceBg} ${styles.textColor} ${surfaceClassName} ${resolvedPillWidth}`}
 			>
 				{label}
 			</span>
 			<span
 				aria-hidden='true'
-				className={`relative inline-flex items-center justify-center w-[40px] h-[40px] rounded-full shrink-0 transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-reduce:transform-none ${styles.surfaceBg} ${styles.textColor} ${surfaceClassName}`}
+				className={`relative inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0 transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-reduce:transform-none ${styles.surfaceBg} ${styles.textColor} ${surfaceClassName}`}
 			>
 				<SparkleIcon />
 			</span>

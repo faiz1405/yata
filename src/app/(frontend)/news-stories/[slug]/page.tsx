@@ -91,7 +91,7 @@ const renderRichSpans = (spans: RichTextSpan[], keyPrefix: string) => {
 					target='_blank'
 					rel='noopener noreferrer'
 					tabIndex={0}
-					className='font-semibold text-[#5398D3] underline underline-offset-2 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#70095D] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
+					className='font-semibold break-words text-[#25639A] underline underline-offset-2 [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#70095D] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
 				>
 					{span.value}
 				</a>
@@ -118,7 +118,7 @@ const renderStoryBlock = (block: StoryBlock, key: string) => {
 		return (
 			<h3
 				key={key}
-				className='pt-2 sm:pt-5 font-dm-sans font-semibold text-[18px] sm:text-[24px] leading-[1.2] tracking-[0.09px] sm:tracking-[0.12px] text-[#131A33]/50'
+				className='pt-2 sm:pt-5 font-dm-sans font-semibold text-[18px] sm:text-[24px] leading-[1.2] tracking-[0.09px] sm:tracking-[0.12px] text-[#131A33]/75'
 			>
 				{block.text}
 			</h3>
@@ -166,7 +166,7 @@ const renderStoryBlock = (block: StoryBlock, key: string) => {
 					className='object-cover object-center'
 				/>
 			</div>
-			<figcaption className='font-dm-sans italic text-[12px] sm:text-[14px] leading-[1.48] tracking-[0.06px] sm:tracking-[0.07px] text-[#808285] text-pretty'>
+			<figcaption className='font-dm-sans italic text-[12px] sm:text-[14px] leading-[1.48] tracking-[0.06px] sm:tracking-[0.07px] text-[#5A5C60] text-pretty'>
 				{block.caption}
 			</figcaption>
 		</figure>
@@ -231,7 +231,7 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 							</div>
 						</HeroEntrance>
 
-						<div className='contents lg:flex lg:order-2 lg:col-span-7 xl:col-span-6 xl:col-start-7 lg:flex-col lg:justify-between lg:gap-10 lg:min-h-[654px] lg:pt-[52px]'>
+						<div className='contents lg:flex lg:order-2 lg:col-span-7 xl:col-span-6 xl:col-start-7 min-w-0 lg:flex-col lg:justify-between lg:gap-10 lg:min-h-[654px] lg:pt-[52px]'>
 							<HeroEntrance
 								delay={0.04}
 								className='order-1 lg:order-none flex flex-col items-center lg:items-start gap-5 sm:gap-8 lg:gap-[72px]'
@@ -292,7 +292,7 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 						/>
 					</aside>
 
-					<div className='lg:col-span-6 lg:col-start-4 w-full max-w-[706px] lg:pt-[56px] flex flex-col gap-11 sm:gap-16'>
+					<div className='lg:col-span-6 lg:col-start-4 min-w-0 w-full max-w-[706px] lg:pt-[56px] flex flex-col gap-11 sm:gap-16'>
 						{hasRichContent ? (
 							<>
 								{story.introBlocks && story.introBlocks.length > 0 && (
@@ -355,7 +355,7 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 														target='_blank'
 														rel='noopener noreferrer'
 														tabIndex={0}
-														className='text-[#5398D3] underline underline-offset-2 break-all [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#70095D] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded self-start'
+														className='text-[#25639A] underline underline-offset-2 break-all [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#70095D] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded self-start'
 													>
 														{ref.url}
 													</a>

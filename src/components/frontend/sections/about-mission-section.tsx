@@ -49,7 +49,7 @@ export const AboutMissionSection: React.FC = () => {
 						<StaggerItem
 							as='li'
 							key={mission.id}
-							className={`flex flex-col gap-5 lg:gap-6 ${
+							className={`min-w-0 flex flex-col gap-5 lg:gap-6 ${
 								index === 0
 									? 'pb-6 lg:py-2 lg:pr-8 xl:pr-12'
 									: index === 1
