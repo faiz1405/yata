@@ -1,10 +1,10 @@
 import React from 'react'
 import type { Metadata } from 'next'
-import { NEWS_STORIES } from '@/data/yata-data'
 import { HomeHeroSection } from '@/components/frontend/sections/home-hero-section'
 import { HomeAboutSection } from '@/components/frontend/sections/home-about-section'
 import { HomeProgramSection } from '@/components/frontend/sections/home-program-section'
 import { HomeNewsSection } from '@/components/frontend/sections/home-news-section'
+import { getHomePrograms, getPublishedStories } from '@/lib/payload-queries'
 import { buildPageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = buildPageMetadata({
@@ -17,8 +17,12 @@ export const metadata: Metadata = buildPageMetadata({
 	ogImageAlt: 'Anak bermain ceria di ruang inklusif Yayasan Aswana Tumbuh Ananda',
 })
 
-const HomePage: React.FC = () => {
-	const featuredHomeStories = NEWS_STORIES.slice(0, 3)
+const HomePage: React.FC = async () => {
+	const [programs, stories] = await Promise.all([
+		getHomePrograms(),
+		getPublishedStories(),
+	])
+	const featuredHomeStories = stories.slice(0, 3)
 
 	return (
 		<>
@@ -26,7 +30,7 @@ const HomePage: React.FC = () => {
 			<HomeAboutSection />
 
 			<div className='relative overflow-hidden bg-[#FCF7F8]'>
-				<HomeProgramSection />
+				<HomeProgramSection cards={programs} />
 				<HomeNewsSection stories={featuredHomeStories} />
 			</div>
 		</>

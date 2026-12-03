@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useTransition } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { submitContactInquiry } from '@/app/(frontend)/contact/actions'
 import { EditorialReveal } from '@/components/frontend/motion/editorial-reveal'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
@@ -41,6 +42,7 @@ export const ContactFormSection: React.FC = () => {
 	}))
 	const [formError, setFormError] = useState<string>('')
 	const [isSubmitted, setIsSubmitted] = useState<boolean>(false)
+	const [isPending, startTransition] = useTransition()
 
 	useEffect(() => {
 		if (!queryType || !SUBJECT_PRESETS[queryType]) return
@@ -82,7 +84,23 @@ export const ContactFormSection: React.FC = () => {
 		}
 
 		setFormError('')
-		setIsSubmitted(true)
+
+		startTransition(async () => {
+			const result = await submitContactInquiry({
+				...formState,
+				inquiryType: queryType,
+			})
+
+			if (!result.ok) {
+				setFormError(
+					result.error ||
+						'Terjadi kendala saat mengirim pesan. Silakan coba kembali.'
+				)
+				return
+			}
+
+			setIsSubmitted(true)
+		})
 	}
 
 	const handleReset = () => {
@@ -273,7 +291,8 @@ export const ContactFormSection: React.FC = () => {
 						<div className='pt-2 sm:pt-4 flex sm:justify-end'>
 							<YataPillButton
 								type='submit'
-								label='Kirim'
+								disabled={isPending}
+								label={isPending ? 'Mengirim...' : 'Kirim'}
 								variant='sky-navy'
 								size='sm'
 								fullWidthOnMobile

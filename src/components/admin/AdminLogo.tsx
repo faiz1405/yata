@@ -1,4 +1,6 @@
 import React from 'react'
+import { AdminIcon } from './AdminIcon'
+import styles from './yata-admin.module.css'
 
 export interface AdminLogoProps {
 	className?: string
@@ -7,17 +9,13 @@ export interface AdminLogoProps {
 export const AdminLogo: React.FC<AdminLogoProps> = ({ className = '' }) => {
 	return (
 		<div
-			className={`flex items-center gap-3 select-none ${className}`}
-			aria-label='Haus Kayu Logo'
+			className={`${styles.logoWrap} ${className}`}
+			aria-label='Logo YATA CMS'
 		>
-			<div className='w-8 h-8 bg-zinc-900 text-white rounded-lg flex items-center justify-center font-bold tracking-tighter shadow-xs'>
-				<span className='text-sm leading-none font-black'>//</span>
-			</div>
-			<div className='flex flex-col text-left'>
-				<span className='text-sm font-bold text-zinc-900 leading-tight'>Haus Kayu</span>
-				<span className='text-[11px] text-zinc-400 font-medium leading-none mt-0.5'>
-					hauskayu.id · hauskayu.com
-				</span>
+			<AdminIcon />
+			<div className={styles.logoTextWrap}>
+				<span className={styles.logoTitle}>YATA CMS</span>
+				<span className={styles.logoSubtitle}>Yayasan Aswana Tumbuh Ananda</span>
 			</div>
 		</div>
 	)

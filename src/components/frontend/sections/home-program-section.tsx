@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import Image from 'next/image'
+import { HOME_PROGRAM_CARDS, type HomeProgramCardItem } from '@/data/yata-data'
 import {
 	EditorialReveal,
 	StaggerItem,
@@ -9,65 +10,13 @@ import {
 } from '@/components/frontend/motion/editorial-reveal'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
-export interface HomeProgramCardItem {
-	slug: string
-	titleLines: [string, string]
-	description: string
-	image: string
-	imageAlt: string
-	tiltDirection: 'left' | 'right'
-	imagePositionClass?: string
+export interface HomeProgramSectionProps {
+	cards?: HomeProgramCardItem[]
 }
 
-const HOME_PROGRAM_CARDS: HomeProgramCardItem[] = [
-	{
-		slug: 'parent-family-education',
-		titleLines: ['Parent &', 'Family Education'],
-		description: 'Seminar, workshop, discussion group, dan edukasi untuk orang tua.',
-		image: '/images/home/program-1.png',
-		imageAlt: 'Orang tua mendampingi anak belajar permainan edukatif di rumah',
-		tiltDirection: 'left',
-	},
-	{
-		slug: 'community-awareness',
-		titleLines: ['Community', 'Awareness'],
-		description:
-			'Kegiatan untuk meningkatkan pemahaman masyarakat mengenai anak berkebutuhan khusus.',
-		image: '/images/home/program-2.png',
-		imageAlt: 'Ibu dan anak-anak berdiskusi hangat bersama di ruang keluarga',
-		tiltDirection: 'right',
-	},
-	{
-		slug: 'professional-teacher-program',
-		titleLines: ['Professional &', 'Teacher Education'],
-		description:
-			'Program untuk guru, caregiver, sekolah, dan profesional yang bekerja bersama anak.',
-		image: '/images/home/program-3.png',
-		imageAlt: 'Pendidik dan profesional berdiskusi dalam sesi pelatihan guru inklusif',
-		tiltDirection: 'left',
-	},
-	{
-		slug: 'family-support-program',
-		titleLines: ['Family', 'Support Program'],
-		description:
-			'Dukungan bagi keluarga yang sedang menghadapi tantangan dalam perjalanan tumbuh kembang anak.',
-		image: '/images/home/program-4.png',
-		imageAlt: 'Orang tua mengangkat anak dengan penuh keceriaan di taman terbuka',
-		tiltDirection: 'right',
-		imagePositionClass: 'object-[50%_20%]',
-	},
-	{
-		slug: 'children-youth-programs',
-		titleLines: ['Children &', 'Youth Programs'],
-		description:
-			'Program yang berfokus pada keterampilan, partisipasi sosial, komunikasi, dan kemandirian anak sesuai kebutuhan masing-masing.',
-		image: '/images/home/program-5.png',
-		imageAlt: 'Dua anak bermain balok kayu bersama dalam program keterampilan sosial',
-		tiltDirection: 'left',
-	},
-]
-
-export const HomeProgramSection: React.FC = () => {
+export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
+	cards = HOME_PROGRAM_CARDS,
+}) => {
 	const [previewSlug, setPreviewSlug] = useState<string | null>(null)
 
 	const handleToggleCardPreview = (slug: string) => {
@@ -116,7 +65,7 @@ export const HomeProgramSection: React.FC = () => {
 						staggerDelay={0.055}
 						className='flex flex-col items-center gap-12 pt-2 pb-4 md:flex-row md:items-start md:gap-10 lg:gap-[42px] md:pt-10 md:pb-14 md:pr-10 md:w-max'
 					>
-						{HOME_PROGRAM_CARDS.map((card) => {
+						{cards.map((card) => {
 							const isLeftTilt = card.tiltDirection === 'left'
 							const isPreviewOpen = previewSlug === card.slug
 							const titleFull = `${card.titleLines[0]} ${card.titleLines[1]}`

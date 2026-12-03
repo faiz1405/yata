@@ -7,6 +7,7 @@ import { AboutMissionSection } from '@/components/frontend/sections/about-missio
 import { AboutTeamSection } from '@/components/frontend/sections/about-team-section'
 import { JbcPartnerSection } from '@/components/frontend/layout/jbc-partner-section'
 import { JsonLd } from '@/components/frontend/ui/json-ld'
+import { getSiteSettings, getTeamMembers } from '@/lib/payload-queries'
 import { buildAboutPageSchema, buildPageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = buildPageMetadata({
@@ -18,7 +19,12 @@ export const metadata: Metadata = buildPageMetadata({
 	ogImageAlt: 'Tentang Yayasan Aswana Tumbuh Ananda (YATA)',
 })
 
-const AboutPage: React.FC = () => {
+const AboutPage: React.FC = async () => {
+	const [members, siteSettings] = await Promise.all([
+		getTeamMembers(),
+		getSiteSettings(),
+	])
+
 	return (
 		<div className='bg-[#FCF7F8] text-[#131A33] overflow-x-clip'>
 			<JsonLd data={buildAboutPageSchema()} />
@@ -26,8 +32,8 @@ const AboutPage: React.FC = () => {
 			<AboutHistorySection />
 			<AboutValuesSection />
 			<AboutMissionSection />
-			<AboutTeamSection />
-			<JbcPartnerSection />
+			<AboutTeamSection members={members} />
+			<JbcPartnerSection settings={siteSettings} />
 		</div>
 	)
 }

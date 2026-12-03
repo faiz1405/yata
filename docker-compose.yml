@@ -1,43 +1,37 @@
-version: '3'
-
 services:
-  payload:
-    image: node:22.23.4-alpine
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
     ports:
       - '3000:3000'
-    volumes:
-      - .:/home/node/app
-      - node_modules:/home/node/app/node_modules
-    working_dir: /home/node/app/
-    command: sh -c "corepack enable && corepack prepare pnpm@latest --activate && pnpm install && pnpm dev"
     depends_on:
-      - mongo
-      # - postgres
+      postgres:
+        condition: service_healthy
     env_file:
       - .env
-
-  # Ensure your DATABASE_URL uses 'mongo' as the hostname ie. mongodb://mongo/my-db-name
-  mongo:
-    image: mongo:latest
-    ports:
-      - '27017:27017'
-    command:
-      - --storageEngine=wiredTiger
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-yata}:${POSTGRES_PASSWORD:-yatapass}@postgres:5432/${POSTGRES_DB:-yata}
+      PAYLOAD_AUTO_MIGRATE: ${PAYLOAD_AUTO_MIGRATE:-true}
     volumes:
-      - data:/data/db
-    logging:
-      driver: none
+      - media_uploads:/app/media
 
-  # Uncomment the following to use postgres
-  # postgres:
-  #   restart: always
-  #   image: postgres:latest
-  #   volumes:
-  #     - pgdata:/var/lib/postgresql/data
-  #   ports:
-  #     - "5432:5432"
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-yata}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yatapass}
+      POSTGRES_DB: ${POSTGRES_DB:-yata}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-yata} -d ${POSTGRES_DB:-yata}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
-  data:
-  # pgdata:
-  node_modules:
+  pgdata:
+  media_uploads:

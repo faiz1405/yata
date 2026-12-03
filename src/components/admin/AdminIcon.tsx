@@ -1,16 +1,25 @@
 import React from 'react'
+import styles from './yata-admin.module.css'
 
 export interface AdminIconProps {
 	className?: string
 }
 
-export const AdminIcon: React.FC<AdminIconProps> = ({ className = 'w-7 h-7' }) => {
+export const AdminIcon: React.FC<AdminIconProps> = ({ className = '' }) => {
 	return (
-		<div
-			className={`bg-zinc-900 text-white rounded-lg flex items-center justify-center font-black tracking-tighter select-none shadow-xs shrink-0 ${className}`}
-			aria-label='Haus Kayu Icon'
-		>
-			<span className='text-xs leading-none font-black'>//</span>
+		<div className={`${styles.iconFrame} ${className}`} aria-label='Emblem YATA'>
+			<svg
+				width={18}
+				height={18}
+				viewBox='0 0 24 24'
+				fill='none'
+				aria-hidden='true'
+			>
+				<path
+					d='M12 2C12.7 7.1 14.9 9.3 22 12C14.9 14.7 12.7 16.9 12 22C11.3 16.9 9.1 14.7 2 12C9.1 9.3 11.3 7.1 12 2Z'
+					fill='#A0E2FA'
+				/>
+			</svg>
 		</div>
 	)
 }

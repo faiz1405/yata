@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next'
-import { NEWS_STORIES } from '@/data/yata-data'
+import { getPublishedStories } from '@/lib/payload-queries'
 import { SITE_URL } from '@/lib/seo'
 
-const sitemap = (): MetadataRoute.Sitemap => {
+const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
 	const now = new Date()
+	const stories = await getPublishedStories()
 
 	const staticRoutes: MetadataRoute.Sitemap = [
 		{
@@ -38,7 +39,7 @@ const sitemap = (): MetadataRoute.Sitemap => {
 		},
 	]
 
-	const storyRoutes: MetadataRoute.Sitemap = NEWS_STORIES.map((story) => ({
+	const storyRoutes: MetadataRoute.Sitemap = stories.map((story) => ({
 		url: `${SITE_URL}/news-stories/${story.slug}`,
 		lastModified: story.isoDate ? new Date(story.isoDate) : now,
 		changeFrequency: 'monthly',

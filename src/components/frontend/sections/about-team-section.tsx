@@ -1,13 +1,19 @@
 import React from 'react'
 import Image from 'next/image'
-import { ABOUT_TEAM_MEMBERS } from '@/data/yata-data'
+import { ABOUT_TEAM_MEMBERS, type AboutTeamMember } from '@/data/yata-data'
 import {
 	EditorialReveal,
 	StaggerItem,
 	StaggerList,
 } from '@/components/frontend/motion/editorial-reveal'
 
-export const AboutTeamSection: React.FC = () => {
+export interface AboutTeamSectionProps {
+	members?: AboutTeamMember[]
+}
+
+export const AboutTeamSection: React.FC<AboutTeamSectionProps> = ({
+	members = ABOUT_TEAM_MEMBERS,
+}) => {
 	return (
 		<section
 			aria-labelledby='about-team-heading'
@@ -41,7 +47,7 @@ export const AboutTeamSection: React.FC = () => {
 					ariaLabel='Daftar pengurus Yayasan Aswana Tumbuh Ananda'
 					className='mt-10 sm:mt-16 lg:mt-[96px] grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-5'
 				>
-					{ABOUT_TEAM_MEMBERS.map((member) => (
+					{members.map((member) => (
 						<StaggerItem
 							as='li'
 							key={member.id}

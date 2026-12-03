@@ -1,8 +1,22 @@
 import React from 'react'
 import Image from 'next/image'
+import { DEFAULT_SITE_SETTINGS, type SiteSettingsData } from '@/data/yata-data'
 import { HeroEntrance } from '@/components/frontend/motion/editorial-reveal'
 
-export const ContactHeroSection: React.FC = () => {
+export interface ContactHeroSectionProps {
+	settings?: SiteSettingsData
+}
+
+const toTelHref = (rawPhone: string): string => {
+	const digits = rawPhone.replace(/[^\d+]/g, '')
+	if (digits.startsWith('+')) return `tel:${digits}`
+	if (digits.startsWith('0')) return `tel:+62${digits.slice(1)}`
+	return `tel:${digits}`
+}
+
+export const ContactHeroSection: React.FC<ContactHeroSectionProps> = ({
+	settings = DEFAULT_SITE_SETTINGS,
+}) => {
 	return (
 		<section
 			aria-labelledby='contact-hero-heading'
@@ -49,7 +63,7 @@ export const ContactHeroSection: React.FC = () => {
 								<div>
 									<p className='font-bold sm:font-semibold'>Operational Office</p>
 									<p className='font-normal text-pretty'>
-										Jl. Kemang Dalam X No. E2A, South Jakarta, 12730
+										{settings.operationalAddress}, {settings.addressCity}
 									</p>
 								</div>
 
@@ -57,19 +71,19 @@ export const ContactHeroSection: React.FC = () => {
 									<p className='font-bold sm:font-semibold'>Phone</p>
 									<p className='font-normal flex flex-wrap items-center gap-x-1.5'>
 										<a
-											href='tel:+622122717746'
+											href={toTelHref(settings.primaryPhone)}
 											tabIndex={0}
 											className='inline-flex items-center min-h-11 hover:underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
 										>
-											(021) 2271 7746
+											{settings.primaryPhone}
 										</a>
 										<span aria-hidden='true'>/</span>
 										<a
-											href='tel:+6281389685847'
+											href={toTelHref(settings.secondaryPhone)}
 											tabIndex={0}
 											className='inline-flex items-center min-h-11 hover:underline underline-offset-4 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
 										>
-											0813 8968 5847
+											{settings.secondaryPhone}
 										</a>
 									</p>
 								</div>
@@ -78,11 +92,11 @@ export const ContactHeroSection: React.FC = () => {
 									<p className='font-bold sm:font-semibold'>Email</p>
 									<p className='font-normal'>
 										<a
-											href='mailto:hello@jakartabehaviorcenter.com'
+											href={`mailto:${settings.contactEmail}`}
 											tabIndex={0}
 											className='inline-flex items-center min-h-11 max-w-full min-w-0 hover:underline underline-offset-4 break-all focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded'
 										>
-											hello@jakartabehaviorcenter.com
+											{settings.contactEmail}
 										</a>
 									</p>
 								</div>

@@ -1,38 +1,45 @@
-@import 'tailwindcss';
+/* YATA CMS Admin Skin — Scoped cleanly without global Tailwind Preflight reset */
 
 :root {
-	--theme-bg: #f6f6f7;
-	--theme-elevation-0: #f6f6f7;
-	--theme-elevation-50: #ffffff;
-	--theme-elevation-100: #ffffff;
-	--theme-elevation-150: #f4f4f5;
-	--theme-border-color: #e4e4e7;
+	--yata-navy: #131a33;
+	--yata-navy-soft: #1d2647;
+	--yata-plum: #70095d;
+	--yata-plum-soft: #9c3b7e;
+	--yata-sky: #a0e2fa;
+	--yata-cerulean: #25639a;
+	--yata-canvas: #fcf7f8;
+	--yata-sidebar: #f5eff2;
+	--yata-surface: #ffffff;
+	--yata-border: rgba(19, 26, 51, 0.09);
+
+	--theme-bg: var(--yata-canvas);
+	--theme-elevation-0: var(--yata-canvas);
+	--theme-elevation-50: var(--yata-surface);
+	--theme-elevation-100: var(--yata-surface);
+	--theme-elevation-150: #f3edf0;
+	--theme-border-color: var(--yata-border);
+	--theme-text: var(--yata-navy);
 }
 
+html,
 body {
-	background-color: #f6f6f7;
-	color: #18181b;
-	font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	background-color: var(--yata-canvas);
+	color: var(--yata-navy);
 }
 
-.template-default {
-	background-color: #f6f6f7;
-}
-
+.template-default,
 .template-default__wrap {
-	background-color: #f6f6f7;
+	background-color: var(--yata-canvas);
 }
 
-/* ==========================================================================
-   Header Navbar Overrides (Sleek, Centered, No Cut-Offs)
-   ========================================================================== */
-
+/* Top Admin Header */
 .app-header {
-	height: 56px !important;
-	min-height: 56px !important;
-	max-height: 56px !important;
-	background-color: #ffffff !important;
-	border-bottom: 1px solid #f0f0f2 !important;
+	height: 58px !important;
+	min-height: 58px !important;
+	max-height: 58px !important;
+	background-color: rgba(255, 255, 255, 0.94) !important;
+	backdrop-filter: blur(8px);
+	border-bottom: 1px solid var(--yata-border) !important;
 	box-shadow: none !important;
 	z-index: 40 !important;
 	padding: 0 !important;
@@ -75,13 +82,14 @@ body {
 	flex-grow: 0 !important;
 }
 
-/* Fix step-nav & unclip home icon */
 .step-nav {
 	height: 100% !important;
 	display: flex !important;
 	align-items: center !important;
 	overflow: visible !important;
 	gap: 0.5rem !important;
+	font-weight: 500;
+	color: var(--yata-navy);
 }
 
 .step-nav::after {
@@ -103,36 +111,56 @@ body {
 	align-items: center !important;
 }
 
-/* Right-side actions & account avatar */
 .app-header__actions-wrapper {
 	display: flex !important;
 	align-items: center !important;
-	margin-right: 0.5rem !important;
+	gap: 0.75rem !important;
+	margin-right: 0.25rem !important;
 }
 
 .app-header__account {
-	width: 32px !important;
-	height: 32px !important;
+	width: 34px !important;
+	height: 34px !important;
 	border-radius: 9999px !important;
 	display: flex !important;
 	align-items: center !important;
 	justify-content: center !important;
 	overflow: hidden !important;
-	background-color: #f4f4f5 !important;
-	transition: opacity 0.15s ease !important;
+	background-color: var(--yata-sidebar) !important;
+	border: 1px solid var(--yata-border) !important;
+	color: var(--yata-navy) !important;
+	transition: transform 0.15s ease, background-color 0.15s ease !important;
 	margin-left: 0.25rem !important;
 }
 
 .app-header__account:hover {
-	opacity: 0.8 !important;
+	background-color: #e7f6fd !important;
 }
 
 .app-header__account svg {
-	width: 20px !important;
-	height: 20px !important;
+	width: 18px !important;
+	height: 18px !important;
 }
 
-/* Sleek modern scrollbars */
+/* Native Payload Buttons & Interactive Polish */
+.btn--style-primary {
+	background-color: var(--yata-plum) !important;
+	color: #fcf7f8 !important;
+	border-radius: 9999px !important;
+	font-weight: 600 !important;
+	transition: background-color 0.16s ease, transform 0.12s ease !important;
+}
+
+.btn--style-primary:hover:not(:disabled) {
+	background-color: var(--yata-plum-soft) !important;
+}
+
+.btn--style-secondary {
+	border-radius: 9999px !important;
+	border-color: var(--yata-border) !important;
+}
+
+/* Sleek Scrollbar */
 ::-webkit-scrollbar {
 	width: 6px;
 	height: 6px;
@@ -143,10 +171,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-	background: #d4d4d8;
+	background: rgba(19, 26, 51, 0.18);
 	border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-	background: #a1a1aa;
+	background: rgba(19, 26, 51, 0.34);
 }

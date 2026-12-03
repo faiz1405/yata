@@ -2,9 +2,8 @@ import React from 'react'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
+import { RichText } from '@payloadcms/richtext-lexical/react'
 import {
-	getStoryBySlug,
-	NEWS_STORIES,
 	type RichTextSpan,
 	type StoryBlock,
 	type StoryCategory,
@@ -12,12 +11,12 @@ import {
 import { HeroEntrance } from '@/components/frontend/motion/editorial-reveal'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 import { JsonLd } from '@/components/frontend/ui/json-ld'
+import { getPublishedStories, getStoryBySlugFromCms } from '@/lib/payload-queries'
 import { buildPageMetadata, buildStorySchema } from '@/lib/seo'
 
-export const dynamicParams = false
-
-export const generateStaticParams = () => {
-	return NEWS_STORIES.map((story) => ({
+export const generateStaticParams = async () => {
+	const stories = await getPublishedStories()
+	return stories.map((story) => ({
 		slug: story.slug,
 	}))
 }
@@ -35,7 +34,7 @@ const getCategoryBadgeLabel = (category: StoryCategory): string => {
 
 export const generateMetadata = async ({ params }: StoryDetailPageProps): Promise<Metadata> => {
 	const { slug } = await params
-	const story = getStoryBySlug(slug)
+	const story = await getStoryBySlugFromCms(slug)
 
 	if (!story) {
 		return {
@@ -175,7 +174,7 @@ const renderStoryBlock = (block: StoryBlock, key: string) => {
 
 const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 	const { slug } = await params
-	const story = getStoryBySlug(slug)
+	const story = await getStoryBySlugFromCms(slug)
 
 	if (!story) {
 		notFound()
@@ -183,6 +182,7 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 
 	const badgeLabel = getCategoryBadgeLabel(story.category)
 	const isPodcast = story.category === 'Podcast'
+	const hasLexicalContent = Boolean(story.lexicalContent?.root?.children?.length)
 	const hasRichContent = Boolean(story.richSections && story.richSections.length > 0)
 
 	return (
@@ -293,7 +293,58 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 					</aside>
 
 					<div className='lg:col-span-6 lg:col-start-4 min-w-0 w-full max-w-[706px] lg:pt-[56px] flex flex-col gap-11 sm:gap-16'>
-						{hasRichContent ? (
+						{hasLexicalContent && story.lexicalContent ? (
+							<>
+								<div className='font-dm-sans text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#131A33] flex flex-col gap-5 [&_h2]:font-signika [&_h2]:font-normal [&_h2]:text-[32px] [&_h2]:sm:text-[36px] [&_h2]:leading-[1.2] [&_h2]:text-[#70095D] [&_h2]:pt-6 [&_h3]:font-dm-sans [&_h3]:font-semibold [&_h3]:text-[18px] [&_h3]:sm:text-[24px] [&_h3]:text-[#131A33]/75 [&_h3]:pt-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:font-semibold [&_a]:text-[#25639A] [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-[#70095D] [&_strong]:font-bold'>
+									<RichText
+										data={
+											story.lexicalContent as Parameters<typeof RichText>[0]['data']
+										}
+									/>
+								</div>
+
+								{story.references && story.references.length > 0 && (
+									<section
+										aria-labelledby='section-references'
+										className='border-t border-[#131A33]/20 pt-9 sm:pt-12 flex flex-col gap-7 sm:gap-10'
+									>
+										<h2
+											id='section-references'
+											className='font-signika font-normal text-[32px] sm:text-[36px] leading-[1.2] tracking-[0.16px] sm:tracking-[0.18px] text-[#70095D]'
+										>
+											References
+										</h2>
+
+										<ul className='flex flex-col gap-6 font-dm-sans text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] tracking-[0.08px] sm:tracking-normal text-[#131A33]'>
+											{story.references.map((ref) => (
+												<li key={ref.id} className='flex flex-col text-pretty'>
+													<span>{ref.citationPrefix}</span>
+													<span>
+														<em className='italic'>{ref.italicTitle}</em>
+														{ref.journalBold && (
+															<>
+																{' '}
+																<strong className='font-bold'>{ref.journalBold}</strong>
+															</>
+														)}
+														{ref.journalSuffix}
+													</span>
+													<a
+														href={ref.url}
+														target='_blank'
+														rel='noopener noreferrer'
+														tabIndex={0}
+														className='text-[#25639A] underline underline-offset-2 break-all [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#70095D] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] rounded self-start'
+													>
+														{ref.url}
+													</a>
+												</li>
+											))}
+										</ul>
+									</section>
+								)}
+							</>
+						) : hasRichContent ? (
 							<>
 								{story.introBlocks && story.introBlocks.length > 0 && (
 									<div className='flex flex-col gap-6'>

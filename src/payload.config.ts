@@ -5,8 +5,14 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
-import { Users } from './collections/Users'
+import { ContactSubmissions } from './collections/ContactSubmissions'
 import { Media } from './collections/Media'
+import { Programs } from './collections/Programs'
+import { Stories } from './collections/Stories'
+import { TeamMembers } from './collections/TeamMembers'
+import { Users } from './collections/Users'
+import { SiteSettings } from './globals/SiteSettings'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -14,6 +20,9 @@ const dirname = path.dirname(filename)
 export default buildConfig({
 	admin: {
 		user: Users.slug,
+		meta: {
+			titleSuffix: '— YATA CMS',
+		},
 		importMap: {
 			baseDir: path.resolve(dirname),
 		},
@@ -31,7 +40,8 @@ export default buildConfig({
 			},
 		},
 	},
-	collections: [Users, Media],
+	collections: [Stories, Programs, TeamMembers, ContactSubmissions, Media, Users],
+	globals: [SiteSettings],
 	editor: lexicalEditor(),
 	secret: process.env.PAYLOAD_SECRET || '',
 	typescript: {
@@ -41,6 +51,9 @@ export default buildConfig({
 		pool: {
 			connectionString: process.env.DATABASE_URL || '',
 		},
+		migrationDir: path.resolve(dirname, 'migrations'),
+		prodMigrations:
+			process.env.PAYLOAD_AUTO_MIGRATE === 'true' ? migrations : undefined,
 	}),
 	sharp,
 	plugins: [],

@@ -209,11 +209,17 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 	)
 }
 
-export const WhatWeDoProgramsSection: React.FC = () => {
+export interface WhatWeDoProgramsSectionProps {
+	cards?: WhatWeDoCardItem[]
+}
+
+export const WhatWeDoProgramsSection: React.FC<WhatWeDoProgramsSectionProps> = ({
+	cards = WHAT_WE_DO_CARDS,
+}) => {
 	const [previewSlug, setPreviewSlug] = useState<string | null>(null)
 
-	const rowOneCards = WHAT_WE_DO_CARDS.filter((card) => card.row === 1)
-	const rowTwoCards = WHAT_WE_DO_CARDS.filter((card) => card.row === 2)
+	const rowOneCards = cards.filter((card) => card.row === 1)
+	const rowTwoCards = cards.filter((card) => card.row === 2)
 
 	const handleTogglePreview = (slug: string) => {
 		setPreviewSlug((prev) => (prev === slug ? null : slug))

@@ -23,6 +23,9 @@ test.describe('Admin Panel', () => {
     await expect(page).toHaveURL('http://localhost:3000/admin')
     const dashboardArtifact = page.locator('span[title="Dashboard"]').first()
     await expect(dashboardArtifact).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Halo,/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Kabar & Inspirasi' }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Pesan Kontak' }).first()).toBeVisible()
   })
 
   test('can navigate to list view', async () => {

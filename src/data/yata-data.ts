@@ -1,3 +1,5 @@
+import type { Story } from '@/payload-types'
+
 export type ProgramSlug =
 	| 'parent-family-education'
 	| 'community-awareness'
@@ -28,7 +30,7 @@ export interface AboutTeamMember {
 }
 
 export interface WhatWeDoCardItem {
-	slug: ProgramSlug
+	slug: string
 	titleLines: [string, string]
 	tone: 'sky' | 'plum'
 	tilt: 'left' | 'right'
@@ -39,6 +41,30 @@ export interface WhatWeDoCardItem {
 	description: string
 	bullets?: string[]
 	bulletColor?: string
+}
+
+export interface HomeProgramCardItem {
+	slug: string
+	titleLines: [string, string]
+	description: string
+	image: string
+	imageAlt: string
+	tiltDirection: 'left' | 'right'
+	imagePositionClass?: string
+}
+
+export interface SiteSettingsData {
+	organizationName: string
+	legalName: string
+	tagline: string
+	operationalAddress: string
+	addressCity: string
+	primaryPhone: string
+	secondaryPhone: string
+	contactEmail: string
+	jbcName: string
+	jbcUrl: string
+	jbcDescription: string
 }
 
 export type StoryCategory = 'News' | 'Stories' | 'Insights' | 'Podcast'
@@ -90,6 +116,7 @@ export interface StoryItem {
 	guestName?: string
 	keyTakeaways?: string[]
 	contentParagraphs: string[]
+	lexicalContent?: Story['content'] | null
 	introBlocks?: StoryBlock[]
 	richSections?: StoryRichSection[]
 	references?: StoryReference[]
@@ -293,6 +320,69 @@ export const WHAT_WE_DO_CARDS: WhatWeDoCardItem[] = [
 			'Program yang berfokus pada keterampilan, partisipasi sosial, komunikasi, dan kemandirian anak sesuai kebutuhan masing-masing.',
 	},
 ]
+
+export const HOME_PROGRAM_CARDS: HomeProgramCardItem[] = [
+	{
+		slug: 'parent-family-education',
+		titleLines: ['Parent &', 'Family Education'],
+		description: 'Seminar, workshop, discussion group, dan edukasi untuk orang tua.',
+		image: '/images/home/program-1.png',
+		imageAlt: 'Orang tua mendampingi anak belajar permainan edukatif di rumah',
+		tiltDirection: 'left',
+	},
+	{
+		slug: 'community-awareness',
+		titleLines: ['Community', 'Awareness'],
+		description:
+			'Kegiatan untuk meningkatkan pemahaman masyarakat mengenai anak berkebutuhan khusus.',
+		image: '/images/home/program-2.png',
+		imageAlt: 'Ibu dan anak-anak berdiskusi hangat bersama di ruang keluarga',
+		tiltDirection: 'right',
+	},
+	{
+		slug: 'professional-teacher-program',
+		titleLines: ['Professional &', 'Teacher Education'],
+		description:
+			'Program untuk guru, caregiver, sekolah, dan profesional yang bekerja bersama anak.',
+		image: '/images/home/program-3.png',
+		imageAlt: 'Pendidik dan profesional berdiskusi dalam sesi pelatihan guru inklusif',
+		tiltDirection: 'left',
+	},
+	{
+		slug: 'family-support-program',
+		titleLines: ['Family', 'Support Program'],
+		description:
+			'Dukungan bagi keluarga yang sedang menghadapi tantangan dalam perjalanan tumbuh kembang anak.',
+		image: '/images/home/program-4.png',
+		imageAlt: 'Orang tua mengangkat anak dengan penuh keceriaan di taman terbuka',
+		tiltDirection: 'right',
+		imagePositionClass: 'object-[50%_20%]',
+	},
+	{
+		slug: 'children-youth-programs',
+		titleLines: ['Children &', 'Youth Programs'],
+		description:
+			'Program yang berfokus pada keterampilan, partisipasi sosial, komunikasi, dan kemandirian anak sesuai kebutuhan masing-masing.',
+		image: '/images/home/program-5.png',
+		imageAlt: 'Dua anak bermain balok kayu bersama dalam program keterampilan sosial',
+		tiltDirection: 'left',
+	},
+]
+
+export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
+	organizationName: SITE_INFO.name,
+	legalName: SITE_INFO.legalName,
+	tagline: SITE_INFO.tagline,
+	operationalAddress: SITE_INFO.addressLine1,
+	addressCity: SITE_INFO.addressLine2,
+	primaryPhone: '(021) 2271 7746',
+	secondaryPhone: '0813 8968 5847',
+	contactEmail: SITE_INFO.email,
+	jbcName: SITE_INFO.jbc.name,
+	jbcUrl: SITE_INFO.jbc.url,
+	jbcDescription:
+		'Kenali Applied Behavior Analysis lebih dekat dan temukan bagaimana pendekatan ini mendukung tumbuh kembang anak Anda.',
+}
 
 export const NEWS_STORIES: StoryItem[] = [
 	{
