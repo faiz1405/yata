@@ -1,12 +1,13 @@
 .iconFrame {
-	width: 32px;
-	height: 32px;
+	width: 34px;
+	height: 34px;
 	border-radius: 10px;
-	background: linear-gradient(135deg, #131a33 0%, #70095d 100%);
+	background: #fcf7f8;
+	border: 1px solid rgba(19, 26, 51, 0.1);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	box-shadow: 0 2px 6px rgba(19, 26, 51, 0.14);
+	box-shadow: 0 2px 6px rgba(19, 26, 51, 0.06);
 	flex-shrink: 0;
 }
 
