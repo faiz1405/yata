@@ -52,6 +52,6 @@ jobs:
           # NEXT_PUBLIC_* is inlined into the client bundle at build time, so it must be
           # set here, not only in the VPS .env. Override via repo Settings → Variables → Actions.
           build-args: |
-            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://yata.donisuhendar.my.id' }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://yata.preview-staging.my.id' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
