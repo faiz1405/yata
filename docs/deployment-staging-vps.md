@@ -1,6 +1,6 @@
 # Panduan Deployment Staging VPS — YATA Website & Payload CMS
 
-Runbook untuk staging `https://yata.donisuhendar.my.id`, sesuai `docker-compose.yml` dan `.github/workflows/docker-image.yml` saat ini.
+Runbook untuk staging `https://yata.preview-staging.my.id`, sesuai `docker-compose.yml` dan `.github/workflows/docker-image.yml` saat ini.
 
 ## Ringkasan alur
 
@@ -64,14 +64,14 @@ mkdir -p media && chown -R 1001:1001 media   # uid/gid user nextjs di Dockerfile
 ```dotenv
 DATABASE_URL=postgresql://<user>:<password>@<container-postgres>:5432/<db>
 PAYLOAD_SECRET=<openssl rand -hex 32>
-NEXT_PUBLIC_SITE_URL=https://yata.donisuhendar.my.id
+NEXT_PUBLIC_SITE_URL=https://yata.preview-staging.my.id
 APP_PORT=3000
 PAYLOAD_AUTO_MIGRATE=true
 # YATA_IMAGE=ghcr.io/faiz1405/yata:staging   # isi tag staging-<sha> untuk rollback
 ```
 
 - `DATABASE_URL` memakai **nama container Postgres**, bukan `127.0.0.1` (di dalam container, `127.0.0.1` adalah container itu sendiri).
-- `NEXT_PUBLIC_SITE_URL` di `.env` dipakai saat runtime (canonical, Open Graph, `sitemap.xml`). Nilai untuk bundle client di-bake saat build di GitHub Actions: dari repo variable `NEXT_PUBLIC_SITE_URL`, default `https://yata.donisuhendar.my.id`.
+- `NEXT_PUBLIC_SITE_URL` di `.env` dipakai saat runtime (canonical, Open Graph, `sitemap.xml`). Nilai untuk bundle client di-bake saat build di GitHub Actions: dari repo variable `NEXT_PUBLIC_SITE_URL`, default `https://yata.preview-staging.my.id`.
 
 ### 1.4 Login ke GHCR (jika package private)
 

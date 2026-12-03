@@ -41,7 +41,7 @@ Use **npm**. The lockfile is `package-lock.json`, but `package.json` (`engines`,
 
 Runbook: `docs/deployment-staging-vps.md`. `docs/deployment-production-vps.md` still describes the old compose (bundled Postgres, image built on the VPS) and is not current.
 
-- Push/merge to `pre-production` → `.github/workflows/docker-image.yml` builds on GitHub runners and pushes `ghcr.io/faiz1405/yata:staging` and `:staging-<sha>` (`linux/amd64`). `NEXT_PUBLIC_SITE_URL` is baked in at build time from the repo variable, defaulting to `https://yata.donisuhendar.my.id`.
+- Push/merge to `pre-production` → `.github/workflows/docker-image.yml` builds on GitHub runners and pushes `ghcr.io/faiz1405/yata:staging` and `:staging-<sha>` (`linux/amd64`). `NEXT_PUBLIC_SITE_URL` is baked in at build time from the repo variable, defaulting to `https://yata.preview-staging.my.id`.
 - `docker-compose.yml` has no `build:`; it pulls the image (`pull_policy: always`) into container `yata_web`, mounts `./media` (must be owned by uid 1001) at `/app/media`, and joins the external network `yata_network`, where Postgres runs as a separate container. `DATABASE_URL` comes from `.env` and must use the Postgres container name as host.
 - Do not build the image on the staging VPS (1 vCPU / 2 GB): `npm run build` sets `--max-old-space-size=8000` and exhausts its RAM.
 
