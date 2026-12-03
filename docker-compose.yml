@@ -1,11 +1,9 @@
 services:
   web:
     container_name: yata_web
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    # Built by .github/workflows/docker-image.yml; the VPS only pulls (no `next build` on the server).
+    image: ${YATA_IMAGE:-ghcr.io/faiz1405/yata:staging}
+    pull_policy: always
     restart: unless-stopped
     ports:
       - '${APP_BIND_HOST:-127.0.0.1}:${APP_PORT:-3000}:3000'
