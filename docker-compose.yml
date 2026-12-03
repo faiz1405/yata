@@ -1,5 +1,6 @@
 services:
   web:
+    container_name: yata_web
     build:
       context: .
       dockerfile: Dockerfile
