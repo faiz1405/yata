@@ -48,6 +48,7 @@ export const TeamMembers: CollectionConfig = {
 			type: 'text',
 			label: 'Jabatan / Peran',
 			required: true,
+			localized: true,
 		},
 		{
 			name: 'sortOrder',

@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { DEFAULT_LOCALE, isLocale, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { isCmsDatabaseConfigured } from '@/lib/payload-queries'
 
 export type ContactInquiryType = 'general' | 'collab' | 'sponsor' | 'join' | 'merchandise'
@@ -14,6 +16,7 @@ export interface ContactSubmissionInput {
 	subject: string
 	question: string
 	inquiryType?: string | null
+	locale?: Locale | string | null
 }
 
 export interface ContactSubmissionResult {
@@ -40,6 +43,12 @@ const normalizeInquiryType = (rawType?: string | null): ContactInquiryType => {
 export const submitContactInquiry = async (
 	input: ContactSubmissionInput
 ): Promise<ContactSubmissionResult> => {
+	const locale: Locale =
+		typeof input.locale === 'string' && isLocale(input.locale)
+			? input.locale
+			: DEFAULT_LOCALE
+	const dict = getDictionary(locale)
+
 	const name = input.name.trim()
 	const email = input.email.trim()
 	const phone = input.phone.trim()
@@ -50,7 +59,7 @@ export const submitContactInquiry = async (
 		return {
 			ok: false,
 			mode: 'preview',
-			error: 'Mohon lengkapi Nama, Email, No. HP, dan Subjek terlebih dahulu.',
+			error: dict.contact.errors.missingRequired,
 		}
 	}
 
@@ -58,7 +67,7 @@ export const submitContactInquiry = async (
 		return {
 			ok: false,
 			mode: 'preview',
-			error: 'Mohon masukkan alamat email yang valid agar tim kami dapat membalas.',
+			error: dict.contact.errors.invalidEmail,
 		}
 	}
 
@@ -80,12 +89,14 @@ export const submitContactInquiry = async (
 				subject: subject.slice(0, 200),
 				question: question.slice(0, 4000),
 				inquiryType: normalizeInquiryType(input.inquiryType),
+				locale,
 				status: 'baru',
 			},
 		})
 
 		try {
 			revalidatePath('/admin')
+			revalidatePath('/admin/collections/contact-submissions')
 		} catch {
 			// Safe no-op outside Next request scope
 		}
@@ -99,8 +110,7 @@ export const submitContactInquiry = async (
 		return {
 			ok: false,
 			mode: 'cms',
-			error:
-				'Terjadi kendala saat menyimpan pesan Anda. Silakan coba lagi atau hubungi tim kami via WhatsApp/email.',
+			error: dict.contact.errors.genericSubmitError,
 		}
 	}
 }

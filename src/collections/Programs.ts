@@ -84,12 +84,14 @@ export const Programs: CollectionConfig = {
 					type: 'text',
 					label: 'Judul Baris 1',
 					required: true,
+					localized: true,
 				},
 				{
 					name: 'titleLine2',
 					type: 'text',
 					label: 'Judul Baris 2',
 					required: true,
+					localized: true,
 				},
 			],
 		},
@@ -136,11 +138,13 @@ export const Programs: CollectionConfig = {
 			type: 'textarea',
 			label: 'Deskripsi Singkat Program',
 			required: true,
+			localized: true,
 		},
 		{
 			name: 'bullets',
 			type: 'array',
 			label: 'Poin Rincian (Halaman Upaya Kami)',
+			localized: true,
 			fields: [
 				{
 					name: 'text',
@@ -187,6 +191,7 @@ export const Programs: CollectionConfig = {
 			type: 'text',
 			label: 'Deskripsi Alt Foto Program',
 			required: true,
+			localized: true,
 		},
 	],
 }

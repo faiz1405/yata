@@ -1,10 +1,13 @@
 import React from 'react'
 import Image from 'next/image'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { DEFAULT_SITE_SETTINGS, type SiteSettingsData } from '@/data/yata-data'
 import { HeroEntrance } from '@/components/frontend/motion/editorial-reveal'
 
 export interface ContactHeroSectionProps {
 	settings?: SiteSettingsData
+	locale?: Locale
 }
 
 const toTelHref = (rawPhone: string): string => {
@@ -16,7 +19,9 @@ const toTelHref = (rawPhone: string): string => {
 
 export const ContactHeroSection: React.FC<ContactHeroSectionProps> = ({
 	settings = DEFAULT_SITE_SETTINGS,
+	locale = DEFAULT_LOCALE,
 }) => {
+	const dict = getDictionary(locale)
 	return (
 		<section
 			aria-labelledby='contact-hero-heading'
@@ -54,21 +59,21 @@ export const ContactHeroSection: React.FC<ContactHeroSectionProps> = ({
 								id='contact-hero-heading'
 								className='pt-0 sm:pt-2 lg:pt-[61px] font-signika font-light text-[56px] sm:text-[84px] lg:text-[100px] xl:text-[116px] leading-[1.14] sm:leading-[1.07] tracking-[-0.01em] text-[#131A33]'
 							>
-								Kontak
+								{dict.contact.heroHeading}
 							</h1>
 						</HeroEntrance>
 
 						<HeroEntrance delay={0.11} yOffset={14} className='min-w-0'>
 							<address className='not-italic w-full max-w-[253px] sm:max-w-[379px] min-w-0 lg:pb-3 flex flex-col gap-6 font-dm-sans text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#131A33]'>
 								<div>
-									<p className='font-bold sm:font-semibold'>Operational Office</p>
+									<p className='font-bold sm:font-semibold'>{dict.contact.officeLabel}</p>
 									<p className='font-normal text-pretty'>
 										{settings.operationalAddress}, {settings.addressCity}
 									</p>
 								</div>
 
 								<div>
-									<p className='font-bold sm:font-semibold'>Phone</p>
+									<p className='font-bold sm:font-semibold'>{dict.contact.phoneLabel}</p>
 									<p className='font-normal flex flex-wrap items-center gap-x-1.5'>
 										<a
 											href={toTelHref(settings.primaryPhone)}
@@ -89,7 +94,7 @@ export const ContactHeroSection: React.FC<ContactHeroSectionProps> = ({
 								</div>
 
 								<div>
-									<p className='font-bold sm:font-semibold'>Email</p>
+									<p className='font-bold sm:font-semibold'>{dict.contact.emailLabel}</p>
 									<p className='font-normal'>
 										<a
 											href={`mailto:${settings.contactEmail}`}
@@ -112,7 +117,7 @@ export const ContactHeroSection: React.FC<ContactHeroSectionProps> = ({
 						<div className='relative ml-auto lg:ml-0 w-[257px] h-[286px] sm:w-[340px] sm:h-auto sm:aspect-[587/654] lg:w-full lg:max-w-[587px] rounded-[16px] overflow-hidden bg-[#ECE6E8]'>
 							<Image
 								src='/images/contact/hero-photo.png'
-								alt='Tangan anak menyusun balok bentuk kayu warna-warni di atas meja belajar'
+								alt={dict.contact.heroImageAlt}
 								fill
 								priority
 								sizes='(min-width: 1280px) 587px, (min-width: 1024px) 46vw, (min-width: 640px) 340px, 257px'

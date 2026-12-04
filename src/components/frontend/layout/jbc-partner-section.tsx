@@ -1,16 +1,22 @@
 import React from 'react'
 import Image from 'next/image'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { DEFAULT_SITE_SETTINGS, type SiteSettingsData } from '@/data/yata-data'
 import { EditorialReveal } from '@/components/frontend/motion/editorial-reveal'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
 export interface JbcPartnerSectionProps {
 	settings?: SiteSettingsData
+	locale?: Locale
 }
 
 export const JbcPartnerSection: React.FC<JbcPartnerSectionProps> = ({
 	settings = DEFAULT_SITE_SETTINGS,
+	locale = DEFAULT_LOCALE,
 }) => {
+	const dict = getDictionary(locale)
+	const visitAriaLabel = dict.about.jbcCtaAriaTemplate.replace('{name}', settings.jbcName)
 	return (
 		<section
 			aria-labelledby='jbc-partner-heading'
@@ -22,7 +28,7 @@ export const JbcPartnerSection: React.FC<JbcPartnerSectionProps> = ({
 						<div className='lg:col-span-5 min-w-0 flex flex-col justify-between gap-6 sm:gap-8 lg:gap-10 max-w-[464px]'>
 							<div>
 								<h2 id='jbc-partner-heading' className='sr-only'>
-									Kemitraan {settings.jbcName}
+									{dict.about.jbcHeadingPrefix} {settings.jbcName}
 								</h2>
 								<img
 									src='/images/about/jbc-logo.svg'
@@ -41,11 +47,11 @@ export const JbcPartnerSection: React.FC<JbcPartnerSectionProps> = ({
 								<YataPillButton
 									href={settings.jbcUrl}
 									external
-									label='Kunjungi Kami'
+									label={dict.about.jbcCta}
 									variant='navy'
 									size='lg'
 									pillClassName='flex-1 min-w-0 max-w-[420px]'
-									ariaLabel={`Kunjungi situs ${settings.jbcName} (buka di tab baru)`}
+									ariaLabel={visitAriaLabel}
 									className='w-full max-w-[464px]'
 								/>
 							</div>
@@ -55,7 +61,7 @@ export const JbcPartnerSection: React.FC<JbcPartnerSectionProps> = ({
 							<div className='relative w-full max-w-[827px] aspect-[353/187] sm:aspect-[827/438] rounded-[16px] lg:rounded-[25px] overflow-hidden bg-[#E7EDF3]'>
 								<Image
 									src='/images/about/jbc-photo.png'
-									alt='Ibu dan anak belajar bersama menggunakan tablet dalam pendampingan Jakarta Behavior Center'
+									alt={dict.about.jbcImageAlt}
 									fill
 									sizes='(min-width: 1280px) 827px, (min-width: 1024px) 58vw, 100vw'
 									className='object-cover object-center'
@@ -68,11 +74,11 @@ export const JbcPartnerSection: React.FC<JbcPartnerSectionProps> = ({
 						<YataPillButton
 							href={settings.jbcUrl}
 							external
-							label='Kunjungi Kami'
+							label={dict.about.jbcCta}
 							variant='navy'
 							size='lg'
 							fullWidthOnMobile
-							ariaLabel={`Kunjungi situs ${settings.jbcName} (buka di tab baru)`}
+							ariaLabel={visitAriaLabel}
 							className='max-w-[464px]'
 						/>
 					</div>

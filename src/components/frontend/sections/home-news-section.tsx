@@ -1,4 +1,6 @@
 import React from 'react'
+import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import type { StoryItem } from '@/data/yata-data'
 import {
 	EditorialReveal,
@@ -10,9 +12,14 @@ import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
 export interface HomeNewsSectionProps {
 	stories: StoryItem[]
+	locale?: Locale
 }
 
-export const HomeNewsSection: React.FC<HomeNewsSectionProps> = ({ stories }) => {
+export const HomeNewsSection: React.FC<HomeNewsSectionProps> = ({
+	stories,
+	locale = DEFAULT_LOCALE,
+}) => {
+	const dict = getDictionary(locale)
 	const visibleStories = stories.slice(0, 3)
 
 	return (
@@ -36,14 +43,14 @@ export const HomeNewsSection: React.FC<HomeNewsSectionProps> = ({ stories }) => 
 			<div className='relative z-10 max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 flex flex-col items-center'>
 				<EditorialReveal className='flex flex-col items-center text-center'>
 					<span className='inline-flex items-center justify-center h-[32px] lg:h-[35px] px-[18px] lg:px-5 rounded-[20px] bg-[#131A33] border-[1.25px] border-[#131A33] font-signika font-light text-[14px] lg:text-[16px] leading-none text-[#FCF7F8]'>
-						Kabar &amp; Inspirasi
+						{dict.home.newsBadge}
 					</span>
 
 					<h2
 						id='home-news-heading'
 						className='mt-7 sm:mt-12 lg:mt-[72px] font-signika font-light text-[44px] min-[390px]:text-[52px] sm:text-[60px] xl:text-[80px] leading-[1.08] max-w-[354px] sm:max-w-none text-[#131A33]'
 					>
-						Cerita, Berita &amp; Inspirasi
+						{dict.home.newsHeading}
 					</h2>
 				</EditorialReveal>
 
@@ -53,7 +60,7 @@ export const HomeNewsSection: React.FC<HomeNewsSectionProps> = ({ stories }) => 
 				>
 					{visibleStories.map((story) => (
 						<StaggerItem key={story.slug} className='min-w-0 h-full'>
-							<YataNewsCard story={story} />
+							<YataNewsCard story={story} locale={locale} />
 						</StaggerItem>
 					))}
 				</StaggerList>
@@ -63,8 +70,8 @@ export const HomeNewsSection: React.FC<HomeNewsSectionProps> = ({ stories }) => 
 					className='mt-8 sm:mt-12 w-full sm:w-auto flex justify-center'
 				>
 					<YataPillButton
-						href='/news-stories'
-						label='Jelajahi Lebih Lanjut'
+						href={localizePath('/news-stories', locale)}
+						label={dict.home.newsCta}
 						variant='sky-navy'
 						size='md'
 						fullWidthOnMobile

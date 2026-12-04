@@ -1,6 +1,8 @@
 'use client'
 
 import React, { useRef } from 'react'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { ABOUT_VALUE_CARDS } from '@/data/yata-data'
 import {
 	EditorialReveal,
@@ -9,7 +11,14 @@ import {
 } from '@/components/frontend/motion/editorial-reveal'
 import { YataScrollArrowButton } from '@/components/frontend/ui/yata-scroll-arrow-button'
 
-export const AboutValuesSection: React.FC = () => {
+export interface AboutValuesSectionProps {
+	locale?: Locale
+}
+
+export const AboutValuesSection: React.FC<AboutValuesSectionProps> = ({
+	locale = DEFAULT_LOCALE,
+}) => {
+	const dict = getDictionary(locale)
 	const railRef = useRef<HTMLDivElement | null>(null)
 
 	const handleScrollNext = () => {
@@ -37,16 +46,16 @@ export const AboutValuesSection: React.FC = () => {
 						id='about-values-heading'
 						className='text-center sm:text-left font-signika font-light text-[46px] min-[390px]:text-[52px] sm:text-[64px] xl:text-[80px] leading-[1.05] text-[#FCF7F8]'
 					>
-						Nilai Kami
+						{dict.about.valuesHeading}
 					</h2>
 
 					<div className='hidden sm:flex flex-col items-end gap-3'>
 						<YataScrollArrowButton
 							onClick={handleScrollNext}
-							ariaLabel='Gulir kartu Nilai Kami ke kanan'
+							ariaLabel={dict.about.valuesScrollAriaLabel}
 						/>
 						<span className='font-dm-sans font-normal text-[14px] sm:text-[16px] leading-normal text-[#FCF7F8]'>
-							Gulir untuk Selengkapnya
+							{dict.about.valuesScrollLabel}
 						</span>
 					</div>
 				</EditorialReveal>
@@ -60,7 +69,7 @@ export const AboutValuesSection: React.FC = () => {
 					<StaggerList
 						as='ul'
 						staggerDelay={0.05}
-						ariaLabel='Daftar nilai inti Yayasan Aswana Tumbuh Ananda'
+						ariaLabel={dict.about.valuesListAriaLabel}
 						className='flex items-start gap-7 sm:gap-10 lg:gap-[46px] pt-6 sm:pt-8 pb-12 sm:pb-16 lg:pb-20 pr-6 sm:pr-10 w-max'
 					>
 						{ABOUT_VALUE_CARDS.map((card) => {
@@ -108,10 +117,10 @@ export const AboutValuesSection: React.FC = () => {
 			<div className='mt-2 flex sm:hidden flex-col items-center gap-3 px-5'>
 				<YataScrollArrowButton
 					onClick={handleScrollNext}
-					ariaLabel='Gulir kartu Nilai Kami ke kanan'
+					ariaLabel={dict.about.valuesScrollAriaLabel}
 				/>
 				<span className='font-dm-sans font-normal text-[14px] leading-normal text-[#FCF7F8]'>
-					Gulir untuk Selengkapnya
+					{dict.about.valuesScrollLabel}
 				</span>
 			</div>
 		</section>

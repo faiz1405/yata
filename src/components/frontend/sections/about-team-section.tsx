@@ -1,5 +1,7 @@
 import React from 'react'
 import Image from 'next/image'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { ABOUT_TEAM_MEMBERS, type AboutTeamMember } from '@/data/yata-data'
 import {
 	EditorialReveal,
@@ -9,11 +11,14 @@ import {
 
 export interface AboutTeamSectionProps {
 	members?: AboutTeamMember[]
+	locale?: Locale
 }
 
 export const AboutTeamSection: React.FC<AboutTeamSectionProps> = ({
 	members = ABOUT_TEAM_MEMBERS,
+	locale = DEFAULT_LOCALE,
 }) => {
+	const dict = getDictionary(locale)
 	return (
 		<section
 			aria-labelledby='about-team-heading'
@@ -27,15 +32,13 @@ export const AboutTeamSection: React.FC<AboutTeamSectionProps> = ({
 								id='about-team-heading'
 								className='inline-flex items-center justify-center h-[32px] sm:h-[35px] px-5 rounded-[20px] border-[1.25px] border-[#131A33] font-signika font-light text-[16px] leading-none text-[#131A33]'
 							>
-								Anggota Organisasi
+								{dict.about.teamHeading}
 							</h2>
 						</div>
 
 						<div className='lg:col-span-7'>
 							<p className='max-w-[706px] lg:ml-auto font-dm-sans font-normal text-[20px] sm:text-[22px] lg:text-[24px] leading-[28px] sm:leading-[1.5] text-[#131A33] text-pretty'>
-								YATA memahami tantangan yang dihadapi orang tua dan pengasuh anak
-								berkebutuhan khusus. Melalui informasi dan edukasi, YATA terus menghadirkan
-								dukungan untuk membantu keluarga mendampingi tumbuh kembang anak.
+								{dict.about.teamDescription}
 							</p>
 						</div>
 					</div>
@@ -44,7 +47,7 @@ export const AboutTeamSection: React.FC<AboutTeamSectionProps> = ({
 				<StaggerList
 					as='ul'
 					staggerDelay={0.055}
-					ariaLabel='Daftar pengurus Yayasan Aswana Tumbuh Ananda'
+					ariaLabel={dict.about.teamListAriaLabel}
 					className='mt-10 sm:mt-16 lg:mt-[96px] grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6 sm:gap-5'
 				>
 					{members.map((member) => (
@@ -56,7 +59,11 @@ export const AboutTeamSection: React.FC<AboutTeamSectionProps> = ({
 							<div className='relative w-full aspect-[154/153] sm:aspect-[314/311] rounded-[10px] sm:rounded-[12px] overflow-hidden bg-[#FCF7F8]'>
 								<Image
 									src={member.photo ?? '/images/about/team-placeholder.png'}
-									alt={member.photo ? member.name : `Foto profil ${member.name}`}
+									alt={
+										member.photo
+											? member.name
+											: `${dict.about.teamPhotoFallbackPrefix} ${member.name}`
+									}
 									fill
 									sizes='(min-width: 1024px) 22vw, 45vw'
 									className={

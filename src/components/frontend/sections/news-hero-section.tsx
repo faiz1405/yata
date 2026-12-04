@@ -1,8 +1,17 @@
 import React from 'react'
 import Image from 'next/image'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { HeroEntrance } from '@/components/frontend/motion/editorial-reveal'
 
-export const NewsHeroSection: React.FC = () => {
+export interface NewsHeroSectionProps {
+	locale?: Locale
+}
+
+export const NewsHeroSection: React.FC<NewsHeroSectionProps> = ({
+	locale = DEFAULT_LOCALE,
+}) => {
+	const dict = getDictionary(locale)
 	return (
 		<section
 			aria-labelledby='news-hero-heading'
@@ -38,15 +47,14 @@ export const NewsHeroSection: React.FC = () => {
 								id='news-hero-heading'
 								className='pt-0 sm:pt-2 lg:pt-[61px] font-signika font-light text-[56px] sm:text-[84px] lg:text-[100px] xl:text-[116px] leading-[1.14] sm:leading-[1.07] tracking-[-0.01em] text-[#FCF7F8]'
 							>
-								<span className='block'>Kabar </span>
-								<span className='block'>&amp; Inspirasi</span>
+								<span className='block'>{dict.news.heroHeadingLine1}</span>
+								<span className='block'>{dict.news.heroHeadingLine2}</span>
 							</h1>
 						</HeroEntrance>
 
 						<HeroEntrance delay={0.11} yOffset={14}>
 							<p className='max-w-[245px] sm:max-w-[343px] lg:pb-4 font-dm-sans font-normal text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#FCF7F8] text-pretty'>
-								Kami meyakini setiap anak berhak berkembang dan diterima apa adanya, dengan
-								dukungan keluarga yang sejahtera dan siap mendampingi.
+								{dict.news.heroDescription}
 							</p>
 						</HeroEntrance>
 					</div>
@@ -59,7 +67,7 @@ export const NewsHeroSection: React.FC = () => {
 						<div className='relative ml-auto lg:ml-0 w-[257px] h-[286px] sm:w-[340px] sm:h-auto sm:aspect-[587/654] lg:w-full lg:max-w-[587px] rounded-[16px] overflow-hidden bg-[#1D284D]'>
 							<Image
 								src='/images/news/hero-photo.png'
-								alt='Anak tersenyum bermain plastisin bersama pendamping di meja kayu'
+								alt={dict.news.heroImageAlt}
 								fill
 								priority
 								sizes='(min-width: 1280px) 587px, (min-width: 1024px) 46vw, (min-width: 640px) 340px, 257px'

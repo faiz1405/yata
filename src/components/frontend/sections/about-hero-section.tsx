@@ -1,8 +1,17 @@
 import React from 'react'
 import Image from 'next/image'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { HeroEntrance } from '@/components/frontend/motion/editorial-reveal'
 
-export const AboutHeroSection: React.FC = () => {
+export interface AboutHeroSectionProps {
+	locale?: Locale
+}
+
+export const AboutHeroSection: React.FC<AboutHeroSectionProps> = ({
+	locale = DEFAULT_LOCALE,
+}) => {
+	const dict = getDictionary(locale)
 	return (
 		<section
 			aria-labelledby='about-hero-heading'
@@ -31,14 +40,13 @@ export const AboutHeroSection: React.FC = () => {
 								id='about-hero-heading'
 								className='pt-2 lg:pt-[61px] font-signika font-light text-[56px] sm:text-[84px] lg:text-[100px] xl:text-[116px] leading-[1.07] tracking-[-0.01em] text-[#131A33]'
 							>
-								Tentang Kami
+								{dict.about.heroHeading}
 							</h1>
 						</HeroEntrance>
 
 						<HeroEntrance delay={0.11} yOffset={14}>
 							<p className='max-w-[245px] sm:max-w-[343px] lg:pb-4 font-dm-sans font-normal text-[16px] sm:text-[18px] leading-[26px] text-[#131A33] text-pretty'>
-								Kami meyakini setiap anak berhak berkembang dan diterima apa adanya, dengan
-								dukungan keluarga yang sejahtera dan siap mendampingi.
+								{dict.about.heroDescription}
 							</p>
 						</HeroEntrance>
 					</div>
@@ -51,7 +59,7 @@ export const AboutHeroSection: React.FC = () => {
 						<div className='relative ml-auto lg:ml-0 w-[257px] h-[286px] sm:w-[340px] sm:h-auto sm:aspect-[587/654] lg:w-full lg:max-w-[587px] rounded-[16px] overflow-hidden bg-[#131A33]/10'>
 							<Image
 								src='/images/about/hero-photo.png'
-								alt='Anak meniup gelembung sabun bersama keluarga di dekat jendela dengan penuh keceriaan'
+								alt={dict.about.heroImageAlt}
 								fill
 								priority
 								sizes='(min-width: 1280px) 587px, (min-width: 1024px) 46vw, (min-width: 640px) 340px, 257px'

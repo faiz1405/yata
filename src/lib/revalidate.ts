@@ -1,7 +1,9 @@
 import { revalidatePath } from 'next/cache'
+import { expandLocalizedRevalidatePaths } from '@/i18n/config'
 
 export const safeRevalidatePaths = (paths: string[]): void => {
-	for (const targetPath of paths) {
+	const targetPaths = expandLocalizedRevalidatePaths(paths)
+	for (const targetPath of targetPaths) {
 		try {
 			revalidatePath(targetPath)
 		} catch {

@@ -42,6 +42,20 @@ export default buildConfig({
 	},
 	collections: [Stories, Programs, TeamMembers, ContactSubmissions, Media, Users],
 	globals: [SiteSettings],
+	localization: {
+		locales: [
+			{
+				label: 'Bahasa Indonesia',
+				code: 'id',
+			},
+			{
+				label: 'English',
+				code: 'en',
+			},
+		],
+		defaultLocale: 'id',
+		fallback: true,
+	},
 	editor: lexicalEditor(),
 	secret: process.env.PAYLOAD_SECRET || '',
 	typescript: {

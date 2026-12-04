@@ -1,5 +1,7 @@
 # Panduan Deployment Production VPS — YATA Website & Payload CMS
 
+> **⚠️ Belum sesuai dengan `docker-compose.yml` saat ini.** Runbook ini ditulis untuk compose lama (service `postgres` dan volume `pgdata`/`media_uploads` di compose, build image di VPS). Compose sekarang khusus staging: image `ghcr.io/faiz1405/yata:staging` dari GitHub Actions, Postgres eksternal lewat network `yata_network`, dan media di folder `./media`. Untuk staging, ikuti [deployment-staging-vps.md](deployment-staging-vps.md). Runbook ini perlu ditulis ulang saat pipeline production disiapkan.
+
 Panduan ini adalah runbook lengkap untuk men-deploy aplikasi **YATA (Next.js 16 + Payload CMS 3.93 + PostgreSQL 16)** ke **VPS Production baru** menggunakan **Docker Compose** dan **Caddy** (reverse proxy + SSL HTTPS otomatis).
 
 ---

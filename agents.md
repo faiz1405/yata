@@ -15,7 +15,7 @@ Payload pins which Next/React you can use: `@payloadcms/next`'s `next` peer rang
 
 ## Commands
 
-Use **npm**. The lockfile is `package-lock.json`, but `package.json` (`engines`, `test`, `devsafe`), `playwright.config.ts` and `docker-compose.yml` still reference pnpm, which is not installed on the dev machine. `.npmrc` sets `legacy-peer-deps=true`, which hides peer conflicts, so vet upgrades with `npm install <pkg> --dry-run --legacy-peer-deps=false`.
+Use **npm**. The lockfile is `package-lock.json`, but `package.json` (`engines`, `test`, `devsafe`) and `playwright.config.ts` still reference pnpm, which is not installed on the dev machine. `.npmrc` sets `legacy-peer-deps=true`, which hides peer conflicts, so vet upgrades with `npm install <pkg> --dry-run --legacy-peer-deps=false`.
 
 - `npm run dev` — dev server on :3000. `npm run build` / `npm start` — production.
 - `npm run generate:types` — rewrite `src/payload-types.ts`. `npm run generate:importmap` — rewrite `src/app/(payload)/admin/importMap.js`.
@@ -31,9 +31,19 @@ Use **npm**. The lockfile is `package-lock.json`, but `package.json` (`engines`,
 - **All Payload config lives in `src/payload.config.ts`**; collections are in `src/collections/` (`Users` is auth-enabled, `Media` is an upload collection with public read). Aliases: `@payload-config` → `src/payload.config.ts`, `@/*` → `src/*`.
 - **Server code reaches data through the Payload Local API:** `getPayload({ config })`, as in `(frontend)/page.tsx` and `my-route/route.ts`.
 - **`src/payload-types.ts` is generated** (excluded from eslint) and is rewritten by the dev server when the config changes. IDs are `number` (Postgres serial), not strings.
-- **Database schema:** there is no `migrations/` directory. Dev relies on Payload's automatic schema push, which created the tables on first successful connection. Create migrations (`npm run payload -- migrate:create`) before deploying.
-- **Env** (`.env`, gitignored; shape in `.env.example`): `DATABASE_URL` (Postgres) and `PAYLOAD_SECRET`. `payload.config.ts` falls back to `''` for both, so bad values surface as vague runtime errors. A `DATABASE_URL` without a password makes Postgres's SCRAM auth fail and Next shows only `unhandledRejection: undefined` on the first page that calls `getPayload`. If you see that, test the DB connection directly before changing code.
+- **Database schema:** dev (`npm run dev`) uses Payload's automatic schema push. Deployed environments use migrations: `src/migrations/` (registered in `src/migrations/index.ts`) runs through `prodMigrations` in `payload.config.ts` when `PAYLOAD_AUTO_MIGRATE=true`. Every collection/global schema change needs a new migration (`npm run payload -- migrate:create <name>`) committed with it, or staging's schema will not change. A database whose tables came from dev push has no `payload_migrations` rows, so the initial migration fails there with `relation ... already exists`.
+- **Migrations run at server boot:** `src/instrumentation.ts` calls `getPayload()` in `register()` (Node runtime, production, not during `next build`, `PAYLOAD_AUTO_MIGRATE=true`, DB env set) via `src/instrumentation-node.ts`. Keep every Payload import inside the `process.env.NEXT_RUNTIME === 'nodejs'` branch of `instrumentation.ts`: Turbopack also builds instrumentation for the edge runtime, and Payload in that bundle fails the build (`Export fileTypeFromFile doesn't exist`).
+- **CMS failures are silent on the public site:** `src/lib/payload-queries.ts` catches `getPayload()` errors and falls back to the static data in `src/data/yata-data.ts`. Content not updating usually means the DB connection failed; check the server log, not the page.
+- **Env** (`.env`, gitignored; shape in `.env.example`): `DATABASE_URL` (Postgres) and `PAYLOAD_SECRET`; for Docker also `NEXT_PUBLIC_SITE_URL`, `APP_PORT`, `PAYLOAD_AUTO_MIGRATE`, optional `YATA_IMAGE`. `payload.config.ts` falls back to `''` for both, so bad values surface as vague runtime errors. A `DATABASE_URL` without a password makes Postgres's SCRAM auth fail and Next shows only `unhandledRejection: undefined` on the first page that calls `getPayload`. If you see that, test the DB connection directly before changing code.
 - **No separate test database.** The integration test and the e2e seeding (`tests/helpers/seedUser.ts` deletes and recreates `dev@payloadcms.com`) run against the same `DATABASE_URL` as dev.
+
+## Deployment (staging)
+
+Runbook: `docs/deployment-staging-vps.md`. `docs/deployment-production-vps.md` still describes the old compose (bundled Postgres, image built on the VPS) and is not current.
+
+- Push/merge to `pre-production` → `.github/workflows/docker-image.yml` builds on GitHub runners and pushes `ghcr.io/faiz1405/yata:staging` and `:staging-<sha>` (`linux/amd64`). `NEXT_PUBLIC_SITE_URL` is baked in at build time from the repo variable, defaulting to `https://yata.preview-staging.my.id`.
+- `docker-compose.yml` has no `build:`; it pulls the image (`pull_policy: always`) into container `yata_web`, mounts `./media` (must be owned by uid 1001) at `/app/media`, and joins the external network `yata_network`, where Postgres runs as a separate container. `DATABASE_URL` comes from `.env` and must use the Postgres container name as host.
+- Do not build the image on the staging VPS (1 vCPU / 2 GB): `npm run build` sets `--max-old-space-size=8000` and exhausts its RAM.
 
 ## Core Data Fetching & Mutation Strategy (95% Local API / 5% REST / 0% GraphQL)
 
@@ -106,5 +116,4 @@ Use direct model selection without Orchestrator mode, paired with progressive wo
 
 Do not trust these; they still describe the original MongoDB template.
 
-- `README.md` and `docker-compose.yml` describe MongoDB (`MONGODB_URL`, a `mongo` service); the app uses Postgres.
-- `Dockerfile` expects `output: 'standalone'` in the Next config and a `public/` directory; neither exists, so it will not build as is.
+- `README.md` describes MongoDB (`MONGODB_URL`, a `mongo` service); the app uses Postgres.

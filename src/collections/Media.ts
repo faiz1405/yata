@@ -28,6 +28,7 @@ export const Media: CollectionConfig = {
 			type: 'text',
 			label: 'Teks Alternatif (Alt Text)',
 			required: true,
+			localized: true,
 		},
 	],
 }

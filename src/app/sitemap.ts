@@ -1,6 +1,40 @@
 import type { MetadataRoute } from 'next'
+import { localizePath } from '@/i18n/config'
 import { getPublishedStories } from '@/lib/payload-queries'
-import { isIndexingEnabled, SITE_URL } from '@/lib/seo'
+import { isIndexingEnabled, toAbsoluteUrl } from '@/lib/seo'
+
+const buildMultilingualEntry = (
+	path: string,
+	lastModified: Date,
+	changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'],
+	priority: number
+): MetadataRoute.Sitemap => {
+	const idUrl = toAbsoluteUrl(localizePath(path, 'id'))
+	const enUrl = toAbsoluteUrl(localizePath(path, 'en'))
+	const alternates = {
+		languages: {
+			id: idUrl,
+			en: enUrl,
+		},
+	}
+
+	return [
+		{
+			url: idUrl,
+			lastModified,
+			changeFrequency,
+			priority,
+			alternates,
+		},
+		{
+			url: enUrl,
+			lastModified,
+			changeFrequency,
+			priority: Math.max(0.5, Number((priority - 0.05).toFixed(2))),
+			alternates,
+		},
+	]
+}
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
 	if (!isIndexingEnabled()) {
@@ -8,47 +42,24 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
 	}
 
 	const now = new Date()
-	const stories = await getPublishedStories()
+	const stories = await getPublishedStories('id')
 
 	const staticRoutes: MetadataRoute.Sitemap = [
-		{
-			url: `${SITE_URL}/`,
-			lastModified: now,
-			changeFrequency: 'weekly',
-			priority: 1,
-		},
-		{
-			url: `${SITE_URL}/about`,
-			lastModified: now,
-			changeFrequency: 'monthly',
-			priority: 0.85,
-		},
-		{
-			url: `${SITE_URL}/what-we-do`,
-			lastModified: now,
-			changeFrequency: 'weekly',
-			priority: 0.9,
-		},
-		{
-			url: `${SITE_URL}/news-stories`,
-			lastModified: now,
-			changeFrequency: 'weekly',
-			priority: 0.85,
-		},
-		{
-			url: `${SITE_URL}/contact`,
-			lastModified: now,
-			changeFrequency: 'monthly',
-			priority: 0.75,
-		},
+		...buildMultilingualEntry('/', now, 'weekly', 1),
+		...buildMultilingualEntry('/about', now, 'monthly', 0.85),
+		...buildMultilingualEntry('/what-we-do', now, 'weekly', 0.9),
+		...buildMultilingualEntry('/news-stories', now, 'weekly', 0.85),
+		...buildMultilingualEntry('/contact', now, 'monthly', 0.75),
 	]
 
-	const storyRoutes: MetadataRoute.Sitemap = stories.map((story) => ({
-		url: `${SITE_URL}/news-stories/${story.slug}`,
-		lastModified: story.isoDate ? new Date(story.isoDate) : now,
-		changeFrequency: 'monthly',
-		priority: 0.75,
-	}))
+	const storyRoutes: MetadataRoute.Sitemap = stories.flatMap((story) =>
+		buildMultilingualEntry(
+			`/news-stories/${story.slug}`,
+			story.isoDate ? new Date(story.isoDate) : now,
+			'monthly',
+			0.75
+		)
+	)
 
 	return [...staticRoutes, ...storyRoutes]
 }

@@ -1,6 +1,8 @@
 'use client'
 
 import React, { useMemo, useRef, useState } from 'react'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import type { StoryItem } from '@/data/yata-data'
 import {
 	EditorialReveal,
@@ -9,18 +11,19 @@ import {
 } from '@/components/frontend/motion/editorial-reveal'
 import { YataNewsCard } from '@/components/frontend/ui/yata-news-card'
 
-export type NewsFilterTab = 'Semua' | 'Artikel' | 'Acara'
+export type NewsFilterTab = 'all' | 'articles' | 'events'
 
-const FILTER_TABS: NewsFilterTab[] = ['Semua', 'Artikel', 'Acara']
+const FILTER_TABS: NewsFilterTab[] = ['all', 'articles', 'events']
 const ITEMS_PER_PAGE = 6
 
 export interface NewsStoriesBrowserProps {
 	stories: StoryItem[]
+	locale?: Locale
 }
 
 const matchesFilterTab = (story: StoryItem, tab: NewsFilterTab): boolean => {
-	if (tab === 'Semua') return true
-	if (tab === 'Artikel') {
+	if (tab === 'all') return true
+	if (tab === 'articles') {
 		return story.category === 'Stories' || story.category === 'Insights'
 	}
 	return story.category === 'News' || story.category === 'Podcast'
@@ -44,8 +47,12 @@ const getPaginationSlots = (currentPage: number, totalPages: number): Pagination
 	return [1, 'ellipsis', currentPage, 'ellipsis', totalPages]
 }
 
-export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories }) => {
-	const [activeTab, setActiveTab] = useState<NewsFilterTab>('Semua')
+export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({
+	stories,
+	locale = DEFAULT_LOCALE,
+}) => {
+	const dict = getDictionary(locale)
+	const [activeTab, setActiveTab] = useState<NewsFilterTab>('all')
 	const [currentPage, setCurrentPage] = useState<number>(1)
 	const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -105,13 +112,13 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 		>
 			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
 				<h2 id='news-stories-browser-heading' className='sr-only'>
-					Daftar Kabar, Artikel, dan Acara YATA
+					{dict.news.browserSrHeading}
 				</h2>
 
 				<EditorialReveal>
 					<div
 						role='tablist'
-						aria-label='Filter kategori Kabar & Inspirasi'
+						aria-label={dict.news.filterAriaLabel}
 						className='grid grid-cols-3 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-5'
 					>
 						{FILTER_TABS.map((tab, index) => {
@@ -137,7 +144,7 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 											: 'bg-transparent text-[#131A33] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#131A33]/8'
 									}`}
 								>
-									{tab}
+									{dict.news.tabs[tab]}
 								</button>
 							)
 						})}
@@ -153,7 +160,7 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 					{paginatedStories.length === 0 ? (
 						<div className='mt-8 sm:mt-16 rounded-[16px] border border-[#131A33]/15 bg-white/60 px-6 py-14 text-center'>
 							<p className='font-dm-sans text-[18px] text-[#131A33]/80'>
-								Belum ada publikasi pada kategori ini.
+								{dict.news.emptyState}
 							</p>
 						</div>
 					) : (
@@ -164,7 +171,7 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 						>
 							{paginatedStories.map((story) => (
 								<StaggerItem key={story.slug} className='min-w-0 h-full'>
-									<YataNewsCard story={story} />
+									<YataNewsCard story={story} locale={locale} />
 								</StaggerItem>
 							))}
 						</StaggerList>
@@ -173,7 +180,7 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 
 				{totalPages > 1 && (
 					<nav
-						aria-label='Navigasi halaman Kabar & Inspirasi'
+						aria-label={dict.news.paginationAriaLabel}
 						className='mt-10 sm:mt-16 lg:mt-[72px] flex items-center justify-center gap-0.5 sm:gap-6'
 					>
 						{paginationSlots.map((slot, index) => {
@@ -197,7 +204,7 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({ stories 
 									type='button'
 									onClick={() => handleSelectPage(slot)}
 									tabIndex={0}
-									aria-label={`Halaman ${slot}`}
+									aria-label={`${dict.news.pageAriaPrefix} ${slot}`}
 									aria-current={isCurrent ? 'page' : undefined}
 									className='inline-flex items-center justify-center min-h-11 min-w-11 rounded-full cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] active:scale-[0.95] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none'
 								>

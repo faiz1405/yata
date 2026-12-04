@@ -6,6 +6,13 @@ import {
 	NEWS_STORIES,
 	WHAT_WE_DO_CARDS,
 } from '@/data/yata-data'
+import {
+	ABOUT_TEAM_MEMBERS_EN,
+	DEFAULT_SITE_SETTINGS_EN,
+	HOME_PROGRAM_CARDS_EN,
+	NEWS_STORIES_EN,
+	WHAT_WE_DO_CARDS_EN,
+} from '@/data/yata-data-en'
 
 export interface SeedResult {
 	programsCreated: number
@@ -22,14 +29,23 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 		siteSettingsInitialized: false,
 	}
 
-	const existingPrograms = await payload.count({ collection: 'programs' })
+	const existingPrograms = await payload.find({
+		collection: 'programs',
+		limit: 50,
+		locale: 'en',
+		fallbackLocale: false,
+	})
+
 	if (existingPrograms.totalDocs === 0) {
 		for (let index = 0; index < WHAT_WE_DO_CARDS.length; index += 1) {
 			const card = WHAT_WE_DO_CARDS[index]
 			const homeCard = HOME_PROGRAM_CARDS.find((item) => item.slug === card.slug)
+			const cardEn = WHAT_WE_DO_CARDS_EN.find((item) => item.slug === card.slug)
+			const homeCardEn = HOME_PROGRAM_CARDS_EN.find((item) => item.slug === card.slug)
 
-			await payload.create({
+			const created = await payload.create({
 				collection: 'programs',
+				locale: 'id',
 				context: { disableRevalidate: true },
 				data: {
 					slug: card.slug,
@@ -47,16 +63,63 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 					imageAlt: card.imageAlt,
 				},
 			})
+
+			if (cardEn) {
+				await payload.update({
+					collection: 'programs',
+					id: created.id,
+					locale: 'en',
+					context: { disableRevalidate: true },
+					data: {
+						titleLine1: homeCardEn?.titleLines[0] ?? cardEn.titleLines[0],
+						titleLine2: homeCardEn?.titleLines[1] ?? cardEn.titleLines[1],
+						description: cardEn.description,
+						bullets: cardEn.bullets?.map((text) => ({ text })) ?? [],
+						imageAlt: cardEn.imageAlt,
+					},
+				})
+			}
+
 			result.programsCreated += 1
+		}
+	} else {
+		for (const doc of existingPrograms.docs) {
+			if (doc.description) continue
+			const cardEn = WHAT_WE_DO_CARDS_EN.find((item) => item.slug === doc.slug)
+			const homeCardEn = HOME_PROGRAM_CARDS_EN.find((item) => item.slug === doc.slug)
+			if (!cardEn) continue
+
+			await payload.update({
+				collection: 'programs',
+				id: doc.id,
+				locale: 'en',
+				context: { disableRevalidate: true },
+				data: {
+					titleLine1: homeCardEn?.titleLines[0] ?? cardEn.titleLines[0],
+					titleLine2: homeCardEn?.titleLines[1] ?? cardEn.titleLines[1],
+					description: cardEn.description,
+					bullets: cardEn.bullets?.map((text) => ({ text })) ?? [],
+					imageAlt: cardEn.imageAlt,
+				},
+			})
 		}
 	}
 
-	const existingTeam = await payload.count({ collection: 'team-members' })
+	const existingTeam = await payload.find({
+		collection: 'team-members',
+		limit: 50,
+		locale: 'en',
+		fallbackLocale: false,
+	})
+
 	if (existingTeam.totalDocs === 0) {
 		for (let index = 0; index < ABOUT_TEAM_MEMBERS.length; index += 1) {
 			const member = ABOUT_TEAM_MEMBERS[index]
-			await payload.create({
+			const memberEn = ABOUT_TEAM_MEMBERS_EN[index]
+
+			const created = await payload.create({
 				collection: 'team-members',
+				locale: 'id',
 				context: { disableRevalidate: true },
 				data: {
 					name: member.name,
@@ -65,15 +128,53 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 					fallbackPhotoPath: member.photo ?? '/images/about/team-placeholder.png',
 				},
 			})
+
+			if (memberEn) {
+				await payload.update({
+					collection: 'team-members',
+					id: created.id,
+					locale: 'en',
+					context: { disableRevalidate: true },
+					data: {
+						role: memberEn.role,
+					},
+				})
+			}
+
 			result.teamMembersCreated += 1
+		}
+	} else {
+		for (const doc of existingTeam.docs) {
+			if (doc.role) continue
+			const memberEn = ABOUT_TEAM_MEMBERS_EN.find((item) => item.name === doc.name)
+			if (!memberEn) continue
+
+			await payload.update({
+				collection: 'team-members',
+				id: doc.id,
+				locale: 'en',
+				context: { disableRevalidate: true },
+				data: {
+					role: memberEn.role,
+				},
+			})
 		}
 	}
 
-	const existingStories = await payload.count({ collection: 'stories' })
+	const existingStories = await payload.find({
+		collection: 'stories',
+		limit: 50,
+		locale: 'en',
+		fallbackLocale: false,
+	})
+
 	if (existingStories.totalDocs === 0) {
 		for (const story of NEWS_STORIES) {
-			await payload.create({
+			const storyEn = NEWS_STORIES_EN.find((item) => item.slug === story.slug)
+
+			const created = await payload.create({
 				collection: 'stories',
+				locale: 'id',
 				context: { disableRevalidate: true },
 				data: {
 					title: story.title,
@@ -99,16 +200,58 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 					})),
 				},
 			})
+
+			if (storyEn) {
+				await payload.update({
+					collection: 'stories',
+					id: created.id,
+					locale: 'en',
+					context: { disableRevalidate: true },
+					data: {
+						title: storyEn.title,
+						excerpt: storyEn.excerpt,
+						date: storyEn.date,
+						durationOrReadTime: storyEn.durationOrReadTime,
+						imageAlt: storyEn.imageAlt,
+						authorRole: storyEn.authorRole,
+					},
+				})
+			}
+
 			result.storiesCreated += 1
+		}
+	} else {
+		for (const doc of existingStories.docs) {
+			if (doc.title) continue
+			const storyEn = NEWS_STORIES_EN.find((item) => item.slug === doc.slug)
+			if (!storyEn) continue
+
+			await payload.update({
+				collection: 'stories',
+				id: doc.id,
+				locale: 'en',
+				context: { disableRevalidate: true },
+				data: {
+					title: storyEn.title,
+					excerpt: storyEn.excerpt,
+					date: storyEn.date,
+					durationOrReadTime: storyEn.durationOrReadTime,
+					imageAlt: storyEn.imageAlt,
+					authorRole: storyEn.authorRole,
+				},
+			})
 		}
 	}
 
-	const currentSettings = await payload.findGlobal({
+	const currentSettingsId = await payload.findGlobal({
 		slug: 'site-settings',
+		locale: 'id',
+		fallbackLocale: false,
 	})
-	if (!currentSettings.contactEmail) {
+	if (!currentSettingsId.contactEmail) {
 		await payload.updateGlobal({
 			slug: 'site-settings',
+			locale: 'id',
 			context: { disableRevalidate: true },
 			data: {
 				organizationName: DEFAULT_SITE_SETTINGS.organizationName,
@@ -127,6 +270,26 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 			},
 		})
 		result.siteSettingsInitialized = true
+	}
+
+	const currentSettingsEn = await payload.findGlobal({
+		slug: 'site-settings',
+		locale: 'en',
+		fallbackLocale: false,
+	})
+	if (!currentSettingsEn.jbcSection?.jbcDescription) {
+		await payload.updateGlobal({
+			slug: 'site-settings',
+			locale: 'en',
+			context: { disableRevalidate: true },
+			data: {
+				tagline: DEFAULT_SITE_SETTINGS_EN.tagline,
+				addressCity: DEFAULT_SITE_SETTINGS_EN.addressCity,
+				jbcSection: {
+					jbcDescription: DEFAULT_SITE_SETTINGS_EN.jbcDescription,
+				},
+			},
+		})
 	}
 
 	return result
