@@ -5,9 +5,17 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
+	DEFAULT_LOCALE,
+	localizePath,
+	stripLocalePrefix,
+	type Locale,
+} from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
+import {
 	EASE_DRAWER,
 	EASE_OUT,
 } from '@/components/frontend/motion/editorial-reveal'
+import { LanguageSwitcher } from '@/components/frontend/ui/language-switcher'
 import { YataLogo } from '@/components/frontend/ui/yata-logo'
 
 interface HeaderNavItem {
@@ -15,39 +23,35 @@ interface HeaderNavItem {
 	href: string
 }
 
-const DESKTOP_NAV_ITEMS: HeaderNavItem[] = [
-	{ label: 'Tentang Kami', href: '/about' },
-	{ label: 'Upaya Kami', href: '/what-we-do' },
-	{ label: 'Kabar & Inspirasi', href: '/news-stories' },
-]
-
-const MOBILE_MENU_ITEMS: HeaderNavItem[] = [
-	{ label: 'Beranda', href: '/' },
-	{ label: 'Tentang Kami', href: '/about' },
-	{ label: 'Upaya Kami', href: '/what-we-do' },
-	{ label: 'Kabar & Inspirasi', href: '/news-stories' },
-	{ label: 'Kontak', href: '/contact' },
-]
-
 const MOBILE_ITEM_DELAYS = [0.06, 0.1, 0.135, 0.165, 0.19] as const
 
 interface HeaderContactButtonProps {
+	href: string
+	label: string
+	useDarkFocusRing?: boolean
 	onNavigate?: () => void
 }
 
 const HeaderContactButton: React.FC<HeaderContactButtonProps> = ({
+	href,
+	label,
+	useDarkFocusRing = false,
 	onNavigate,
 }) => {
+	const focusRingClass = useDarkFocusRing
+		? 'focus-visible:ring-[#131A33]'
+		: 'focus-visible:ring-[#FCF7F8]'
+
 	return (
 		<Link
-			href='/contact'
+			href={href}
 			onClick={onNavigate}
 			tabIndex={0}
-			aria-label='Hubungi Kami'
-			className='group relative inline-flex items-center rounded-[22px] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#FCF7F8] active:scale-[0.97] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none'
+			aria-label={label}
+			className={`group relative inline-flex items-center min-h-11 rounded-[20px] focus:outline-hidden focus-visible:ring-2 active:scale-[0.97] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${focusRingClass}`}
 		>
-			<span className='inline-flex items-center justify-center min-h-11 px-[22px] rounded-[22px] bg-[#25639A] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#1E5382] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] text-[#FCF7F8] font-signika text-[18px] font-normal leading-none whitespace-nowrap'>
-				Hubungi Kami
+			<span className='inline-flex items-center justify-center h-[40px] min-w-[154px] px-6 rounded-[20px] bg-[#5398D3] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#3B82BE] group-focus-visible:bg-[#3B82BE] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] text-[#FCF7F8] font-signika text-[18px] font-normal leading-none whitespace-nowrap'>
+				{label}
 			</span>
 
 			<span
@@ -71,6 +75,8 @@ interface SparkleMenuTriggerProps {
 	isOpen: boolean
 	isHomepage: boolean
 	useDarkFocusRing: boolean
+	openAriaLabel: string
+	closeAriaLabel: string
 	onToggle: () => void
 }
 
@@ -79,6 +85,8 @@ const SparkleMenuTrigger: React.FC<SparkleMenuTriggerProps> = ({
 	isOpen,
 	isHomepage,
 	useDarkFocusRing,
+	openAriaLabel,
+	closeAriaLabel,
 	onToggle,
 }) => {
 	const collapsedIconSrc = isHomepage
@@ -95,7 +103,7 @@ const SparkleMenuTrigger: React.FC<SparkleMenuTriggerProps> = ({
 			type='button'
 			onClick={onToggle}
 			tabIndex={0}
-			aria-label={isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+			aria-label={isOpen ? closeAriaLabel : openAriaLabel}
 			aria-expanded={isOpen}
 			aria-controls='mobile-navigation-drawer'
 			className={`lg:hidden group relative inline-flex items-center justify-center min-h-11 min-w-11 -mr-1 rounded-full cursor-pointer active:scale-[0.95] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none focus:outline-hidden focus-visible:ring-2 ${focusRingClass}`}
@@ -129,8 +137,14 @@ const SparkleMenuTrigger: React.FC<SparkleMenuTriggerProps> = ({
 	)
 }
 
-export const SiteHeader: React.FC = () => {
+export interface SiteHeaderProps {
+	locale?: Locale
+}
+
+export const SiteHeader: React.FC<SiteHeaderProps> = ({ locale = DEFAULT_LOCALE }) => {
 	const pathname = usePathname()
+	const basePathname = stripLocalePrefix(pathname)
+	const dict = getDictionary(locale)
 	const shouldReduceMotion = useReducedMotion()
 	const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false)
 	const [isMenuExiting, setIsMenuExiting] = useState<boolean>(false)
@@ -138,6 +152,20 @@ export const SiteHeader: React.FC = () => {
 	const triggerButtonRef = useRef<HTMLButtonElement | null>(null)
 	const drawerRef = useRef<HTMLDivElement | null>(null)
 	const isMenuOpenRef = useRef<boolean>(false)
+
+	const desktopNavItems: HeaderNavItem[] = [
+		{ label: dict.nav.about, href: '/about' },
+		{ label: dict.nav.whatWeDo, href: '/what-we-do' },
+		{ label: dict.nav.newsStories, href: '/news-stories' },
+	]
+
+	const mobileMenuItems: HeaderNavItem[] = [
+		{ label: dict.nav.home, href: '/' },
+		{ label: dict.nav.about, href: '/about' },
+		{ label: dict.nav.whatWeDo, href: '/what-we-do' },
+		{ label: dict.nav.newsStories, href: '/news-stories' },
+		{ label: dict.nav.contact, href: '/contact' },
+	]
 
 	useEffect(() => {
 		isMenuOpenRef.current = isMenuOpen
@@ -257,16 +285,16 @@ export const SiteHeader: React.FC = () => {
 
 	const isLinkActive = (href: string): boolean => {
 		if (href === '/') {
-			return pathname === '/'
+			return basePathname === '/'
 		}
-		return pathname === href || pathname.startsWith(`${href}/`)
+		return basePathname === href || basePathname.startsWith(`${href}/`)
 	}
 
-	const isHomepage = pathname === '/'
+	const isHomepage = basePathname === '/'
 	const isLightHeroPage =
-		pathname === '/about' ||
-		pathname === '/contact' ||
-		pathname.startsWith('/contact/')
+		basePathname === '/about' ||
+		basePathname === '/contact' ||
+		basePathname.startsWith('/contact/')
 
 	const isOverlayVisible = isMenuOpen || isMenuExiting
 	const useDarkInkHeader = isLightHeroPage && !isOverlayVisible
@@ -315,13 +343,13 @@ export const SiteHeader: React.FC = () => {
 			<header
 				className={`fixed top-0 inset-x-0 z-50 transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${headerSurfaceClass}`}
 			>
-				<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 lg:pr-16 xl:px-10 h-[84px] sm:h-[94px] flex items-center justify-between gap-6'>
+				<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 lg:pr-16 xl:px-10 h-[84px] sm:h-[94px] flex items-center justify-between gap-4 lg:gap-6'>
 					<Link
-						href='/'
+						href={localizePath('/', locale)}
 						onClick={isMenuOpen ? handleCloseMenu : undefined}
 						tabIndex={isMenuOpen ? -1 : 0}
 						aria-hidden={isMenuOpen || undefined}
-						aria-label='Beranda Yayasan Aswana Tumbuh Ananda'
+						aria-label={dict.common.homeAriaLabel}
 						className={`inline-flex items-center shrink-0 rounded-lg focus:outline-hidden focus-visible:ring-2 transition-opacity duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 ${
 							useDarkInkHeader
 								? 'focus-visible:ring-[#131A33]'
@@ -332,15 +360,15 @@ export const SiteHeader: React.FC = () => {
 					</Link>
 
 					<nav
-						aria-label='Navigasi utama'
-						className='hidden lg:flex items-center gap-12 xl:gap-[69px]'
+						aria-label={dict.nav.primaryNavAriaLabel}
+						className='hidden lg:flex items-center gap-8 xl:gap-[56px]'
 					>
-						{DESKTOP_NAV_ITEMS.map((item) => {
+						{desktopNavItems.map((item) => {
 							const active = isLinkActive(item.href)
 							return (
 								<Link
 									key={item.href}
-									href={item.href}
+									href={localizePath(item.href, locale)}
 									tabIndex={0}
 									aria-current={active ? 'page' : undefined}
 									className={`group relative inline-flex items-center min-h-11 font-signika text-[18px] font-normal leading-normal whitespace-nowrap focus:outline-hidden focus-visible:ring-2 rounded transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
@@ -366,8 +394,16 @@ export const SiteHeader: React.FC = () => {
 					</nav>
 
 					<div className='flex items-center gap-3'>
-						<div className='hidden lg:flex items-center xl:mr-6'>
-							<HeaderContactButton />
+						<div className='hidden lg:flex items-center gap-3 xl:mr-6'>
+							<LanguageSwitcher
+								locale={locale}
+								variant={useDarkInkHeader ? 'desktop-light' : 'desktop-dark'}
+							/>
+							<HeaderContactButton
+								href={localizePath('/contact', locale)}
+								label={dict.nav.contactButton}
+								useDarkFocusRing={useDarkInkHeader}
+							/>
 						</div>
 
 						<SparkleMenuTrigger
@@ -375,6 +411,8 @@ export const SiteHeader: React.FC = () => {
 							isOpen={isMenuOpen}
 							isHomepage={isHomepage}
 							useDarkFocusRing={useDarkInkHeader}
+							openAriaLabel={dict.nav.openMenuAriaLabel}
+							closeAriaLabel={dict.nav.closeMenuAriaLabel}
 							onToggle={handleToggleMenu}
 						/>
 					</div>
@@ -390,7 +428,7 @@ export const SiteHeader: React.FC = () => {
 						data-lenis-prevent
 						role='dialog'
 						aria-modal='true'
-						aria-label='Menu navigasi'
+						aria-label={dict.nav.mobileDrawerAriaLabel}
 						initial={
 							shouldReduceMotion
 								? { opacity: 0 }
@@ -434,15 +472,15 @@ export const SiteHeader: React.FC = () => {
 								onClick={handleCloseMenuWithFocus}
 								className='sr-only focus:not-sr-only focus:min-h-11 focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#FCF7F8] focus:text-[#131A33] focus:font-signika focus:text-sm focus:font-medium'
 							>
-								Keluar dari menu navigasi
+								{dict.nav.exitMenuLabel}
 							</button>
 						</div>
 
 						<nav
-							aria-label='Navigasi mobile'
+							aria-label={dict.nav.mobileDrawerAriaLabel}
 							className='my-auto flex flex-col items-center gap-6 sm:gap-8 py-4'
 						>
-							{MOBILE_MENU_ITEMS.map((item, index) => {
+							{mobileMenuItems.map((item, index) => {
 								const active = isLinkActive(item.href)
 								return (
 									<motion.div
@@ -469,7 +507,7 @@ export const SiteHeader: React.FC = () => {
 										}}
 									>
 										<Link
-											href={item.href}
+											href={localizePath(item.href, locale)}
 											onClick={handleCloseMenu}
 											tabIndex={0}
 											aria-current={active ? 'page' : undefined}
@@ -508,18 +546,13 @@ export const SiteHeader: React.FC = () => {
 							className='flex items-center justify-between gap-4 pt-4 shrink-0'
 						>
 							<p className='font-dm-sans text-[12px] font-normal leading-normal text-[#FCF7F8]'>
-								Copyright 2026
+								{dict.common.copyright}
 							</p>
-							<p className='font-signika text-[18px] font-normal leading-[24px] tracking-wide text-[#A0E2FA]'>
-								<span className='sr-only'>Bahasa Indonesia aktif</span>
-								<span aria-hidden='true'>IN</span>
-								<span aria-hidden='true' className='mx-2 text-[#A0E2FA]/60'>
-									/
-								</span>
-								<span aria-hidden='true' className='text-[#A0E2FA]/60'>
-									EN
-								</span>
-							</p>
+							<LanguageSwitcher
+								locale={locale}
+								variant='drawer'
+								onNavigate={handleCloseMenu}
+							/>
 						</motion.div>
 					</motion.div>
 				)}

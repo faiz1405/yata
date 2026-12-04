@@ -67,6 +67,7 @@ export const Stories: CollectionConfig = {
 			type: 'text',
 			label: 'Judul Kabar / Artikel',
 			required: true,
+			localized: true,
 		},
 		{
 			name: 'slug',
@@ -115,6 +116,7 @@ export const Stories: CollectionConfig = {
 			type: 'textarea',
 			label: 'Ringkasan Singkat (SEO & Kartu)',
 			required: true,
+			localized: true,
 		},
 		{
 			type: 'row',
@@ -124,6 +126,7 @@ export const Stories: CollectionConfig = {
 					type: 'text',
 					label: 'Tanggal Tampil (Lengkap)',
 					required: true,
+					localized: true,
 					defaultValue: 'November 13, 2026',
 				},
 				{
@@ -155,6 +158,7 @@ export const Stories: CollectionConfig = {
 					name: 'authorRole',
 					type: 'text',
 					label: 'Peran Penulis',
+					localized: true,
 					defaultValue: 'Field Notes & Kemitraan',
 				},
 				{
@@ -162,6 +166,7 @@ export const Stories: CollectionConfig = {
 					type: 'text',
 					label: 'Durasi Baca / Dengarkan',
 					required: true,
+					localized: true,
 					defaultValue: '5 min read',
 				},
 			],
@@ -188,6 +193,7 @@ export const Stories: CollectionConfig = {
 					type: 'text',
 					label: 'Deskripsi Alt Gambar',
 					required: true,
+					localized: true,
 				},
 			],
 		},
@@ -203,6 +209,7 @@ export const Stories: CollectionConfig = {
 			name: 'content',
 			type: 'richText',
 			label: 'Konten Artikel (Lexical Editor)',
+			localized: true,
 			editor: lexicalEditor(),
 			admin: {
 				description:

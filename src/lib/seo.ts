@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
-import {
-	SITE_INFO,
-	WHAT_WE_DO_CARDS,
-	type StoryItem,
-} from '@/data/yata-data'
+import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
+import { SITE_INFO, type StoryItem } from '@/data/yata-data'
+import { getFallbackWhatWeDoCards } from '@/data/yata-data-en'
 
 const resolveSiteUrl = (): string => {
 	const rawUrl =
@@ -17,7 +16,45 @@ const resolveSiteUrl = (): string => {
 
 export const SITE_URL = resolveSiteUrl()
 
+export const isIndexingEnabled = (): boolean => {
+	return process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true'
+}
+
+export const getRobotsMetadata = (): NonNullable<Metadata['robots']> => {
+	if (isIndexingEnabled()) {
+		return {
+			index: true,
+			follow: true,
+		}
+	}
+
+	return {
+		index: false,
+		follow: false,
+		nocache: true,
+		noarchive: true,
+		nosnippet: true,
+		noimageindex: true,
+		googleBot: {
+			index: false,
+			follow: false,
+			nocache: true,
+			noarchive: true,
+			nosnippet: true,
+			noimageindex: true,
+		},
+	}
+}
+
 export const DEFAULT_OG_IMAGE = '/images/home/hero-kv.png'
+
+const getSchemaLanguageTag = (locale: Locale): string => {
+	return locale === 'en' ? 'en-US' : 'id-ID'
+}
+
+const getOpenGraphLocale = (locale: Locale): string => {
+	return locale === 'en' ? 'en_US' : 'id_ID'
+}
 
 export const toAbsoluteUrl = (path: string): string => {
 	if (path.startsWith('http://') || path.startsWith('https://')) {
@@ -32,6 +69,7 @@ export interface PageMetadataInput {
 	absoluteTitle?: boolean
 	description: string
 	path: string
+	locale?: Locale
 	ogImage?: string
 	ogImageAlt?: string
 	type?: 'website' | 'article'
@@ -43,22 +81,32 @@ export const buildPageMetadata = ({
 	absoluteTitle = false,
 	description,
 	path,
+	locale = DEFAULT_LOCALE,
 	ogImage = DEFAULT_OG_IMAGE,
 	ogImageAlt = 'Yayasan Aswana Tumbuh Ananda (YATA)',
 	type = 'website',
 	publishedTime,
 }: PageMetadataInput): Metadata => {
-	const canonicalPath = path === '/' ? '/' : path
+	const idPath = localizePath(path, 'id')
+	const enPath = localizePath(path, 'en')
+	const canonicalPath = locale === 'en' ? enPath : idPath
 
 	return {
 		title: absoluteTitle ? { absolute: title } : title,
 		description,
 		alternates: {
 			canonical: canonicalPath,
+			languages: {
+				id: idPath,
+				en: enPath,
+				'x-default': idPath,
+			},
 		},
+		robots: getRobotsMetadata(),
 		openGraph: {
 			type,
-			locale: 'id_ID',
+			locale: getOpenGraphLocale(locale),
+			alternateLocale: [locale === 'en' ? 'id_ID' : 'en_US'],
 			url: canonicalPath,
 			siteName: `${SITE_INFO.legalName} (${SITE_INFO.name})`,
 			title,
@@ -95,7 +143,7 @@ export const buildBreadcrumbNode = (items: BreadcrumbItem[]): Record<string, unk
 	})),
 })
 
-export const buildOrganizationGraph = (): Record<string, unknown> => ({
+export const buildOrganizationGraph = (locale: Locale = DEFAULT_LOCALE): Record<string, unknown> => ({
 	'@context': 'https://schema.org',
 	'@graph': [
 		{
@@ -109,7 +157,7 @@ export const buildOrganizationGraph = (): Record<string, unknown> => ({
 			address: {
 				'@type': 'PostalAddress',
 				streetAddress: SITE_INFO.addressLine1,
-				addressLocality: 'Jakarta Selatan',
+				addressLocality: locale === 'en' ? 'South Jakarta' : 'Jakarta Selatan',
 				addressRegion: 'DKI Jakarta',
 				postalCode: '12730',
 				addressCountry: 'ID',
@@ -121,89 +169,116 @@ export const buildOrganizationGraph = (): Record<string, unknown> => ({
 			'@id': `${SITE_URL}/#website`,
 			url: SITE_URL,
 			name: `${SITE_INFO.legalName} (${SITE_INFO.name})`,
-			inLanguage: 'id-ID',
+			inLanguage: getSchemaLanguageTag(locale),
 			publisher: { '@id': `${SITE_URL}/#organization` },
 		},
 	],
 })
 
-export const buildAboutPageSchema = (): Record<string, unknown> => ({
-	'@context': 'https://schema.org',
-	'@graph': [
-		{
-			'@type': 'AboutPage',
-			'@id': `${SITE_URL}/about#webpage`,
-			url: `${SITE_URL}/about`,
-			name: `Tentang Kami | ${SITE_INFO.name}`,
-			inLanguage: 'id-ID',
-			isPartOf: { '@id': `${SITE_URL}/#website` },
-			about: { '@id': `${SITE_URL}/#organization` },
-		},
-		buildBreadcrumbNode([
-			{ name: 'Beranda', path: '/' },
-			{ name: 'Tentang Kami', path: '/about' },
-		]),
-	],
-})
+export const buildAboutPageSchema = (locale: Locale = DEFAULT_LOCALE): Record<string, unknown> => {
+	const dict = getDictionary(locale)
+	const aboutPath = localizePath('/about', locale)
+	const homePath = localizePath('/', locale)
 
-export const buildWhatWeDoSchema = (): Record<string, unknown> => ({
-	'@context': 'https://schema.org',
-	'@graph': [
-		{
-			'@type': 'CollectionPage',
-			'@id': `${SITE_URL}/what-we-do#webpage`,
-			url: `${SITE_URL}/what-we-do`,
-			name: `Upaya Kami | ${SITE_INFO.name}`,
-			inLanguage: 'id-ID',
-			isPartOf: { '@id': `${SITE_URL}/#website` },
-			mainEntity: {
-				'@type': 'ItemList',
-				itemListElement: WHAT_WE_DO_CARDS.map((card, index) => ({
-					'@type': 'ListItem',
-					position: index + 1,
-					item: {
-						'@type': 'Service',
-						'@id': `${SITE_URL}/what-we-do#${card.slug}`,
-						name: `${card.titleLines[0]} ${card.titleLines[1]}`,
-						description: card.description,
-						provider: { '@id': `${SITE_URL}/#organization` },
-						areaServed: {
-							'@type': 'Country',
-							name: 'Indonesia',
-						},
-					},
-				})),
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'AboutPage',
+				'@id': `${toAbsoluteUrl(aboutPath)}#webpage`,
+				url: toAbsoluteUrl(aboutPath),
+				name: `${dict.metadata.aboutTitle} | ${SITE_INFO.name}`,
+				inLanguage: getSchemaLanguageTag(locale),
+				isPartOf: { '@id': `${SITE_URL}/#website` },
+				about: { '@id': `${SITE_URL}/#organization` },
 			},
-		},
-		buildBreadcrumbNode([
-			{ name: 'Beranda', path: '/' },
-			{ name: 'Upaya Kami', path: '/what-we-do' },
-		]),
-	],
-})
+			buildBreadcrumbNode([
+				{ name: dict.breadcrumbs.home, path: homePath },
+				{ name: dict.breadcrumbs.about, path: aboutPath },
+			]),
+		],
+	}
+}
 
-export const buildNewsListSchema = (): Record<string, unknown> => ({
-	'@context': 'https://schema.org',
-	'@graph': [
-		{
-			'@type': 'CollectionPage',
-			'@id': `${SITE_URL}/news-stories#webpage`,
-			url: `${SITE_URL}/news-stories`,
-			name: `Kabar & Inspirasi | ${SITE_INFO.name}`,
-			inLanguage: 'id-ID',
-			isPartOf: { '@id': `${SITE_URL}/#website` },
-			publisher: { '@id': `${SITE_URL}/#organization` },
-		},
-		buildBreadcrumbNode([
-			{ name: 'Beranda', path: '/' },
-			{ name: 'Kabar & Inspirasi', path: '/news-stories' },
-		]),
-	],
-})
+export const buildWhatWeDoSchema = (locale: Locale = DEFAULT_LOCALE): Record<string, unknown> => {
+	const dict = getDictionary(locale)
+	const whatWeDoPath = localizePath('/what-we-do', locale)
+	const homePath = localizePath('/', locale)
+	const cards = getFallbackWhatWeDoCards(locale)
 
-export const buildStorySchema = (story: StoryItem): Record<string, unknown> => {
-	const pageUrl = `${SITE_URL}/news-stories/${story.slug}`
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'CollectionPage',
+				'@id': `${toAbsoluteUrl(whatWeDoPath)}#webpage`,
+				url: toAbsoluteUrl(whatWeDoPath),
+				name: `${dict.metadata.whatWeDoTitle} | ${SITE_INFO.name}`,
+				inLanguage: getSchemaLanguageTag(locale),
+				isPartOf: { '@id': `${SITE_URL}/#website` },
+				mainEntity: {
+					'@type': 'ItemList',
+					itemListElement: cards.map((card, index) => ({
+						'@type': 'ListItem',
+						position: index + 1,
+						item: {
+							'@type': 'Service',
+							'@id': `${toAbsoluteUrl(whatWeDoPath)}#${card.slug}`,
+							name: `${card.titleLines[0]} ${card.titleLines[1]}`,
+							description: card.description,
+							provider: { '@id': `${SITE_URL}/#organization` },
+							areaServed: {
+								'@type': 'Country',
+								name: 'Indonesia',
+							},
+						},
+					})),
+				},
+			},
+			buildBreadcrumbNode([
+				{ name: dict.breadcrumbs.home, path: homePath },
+				{ name: dict.breadcrumbs.whatWeDo, path: whatWeDoPath },
+			]),
+		],
+	}
+}
+
+export const buildNewsListSchema = (locale: Locale = DEFAULT_LOCALE): Record<string, unknown> => {
+	const dict = getDictionary(locale)
+	const newsPath = localizePath('/news-stories', locale)
+	const homePath = localizePath('/', locale)
+
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'CollectionPage',
+				'@id': `${toAbsoluteUrl(newsPath)}#webpage`,
+				url: toAbsoluteUrl(newsPath),
+				name: `${dict.metadata.newsTitle} | ${SITE_INFO.name}`,
+				inLanguage: getSchemaLanguageTag(locale),
+				isPartOf: { '@id': `${SITE_URL}/#website` },
+				publisher: { '@id': `${SITE_URL}/#organization` },
+			},
+			buildBreadcrumbNode([
+				{ name: dict.breadcrumbs.home, path: homePath },
+				{ name: dict.breadcrumbs.newsStories, path: newsPath },
+			]),
+		],
+	}
+}
+
+export const buildStorySchema = (
+	story: StoryItem,
+	locale: Locale = DEFAULT_LOCALE
+): Record<string, unknown> => {
+	const dict = getDictionary(locale)
+	const homePath = localizePath('/', locale)
+	const newsPath = localizePath('/news-stories', locale)
+	const storyPath = localizePath(`/news-stories/${story.slug}`, locale)
+	const pageUrl = toAbsoluteUrl(storyPath)
 	const isPodcast = story.category === 'Podcast'
+	const inLanguage = getSchemaLanguageTag(locale)
 
 	const mainEntity: Record<string, unknown> = isPodcast
 		? {
@@ -212,6 +287,7 @@ export const buildStorySchema = (story: StoryItem): Record<string, unknown> => {
 				name: story.title,
 				description: story.excerpt,
 				url: pageUrl,
+				inLanguage,
 				image: toAbsoluteUrl(story.image),
 				datePublished: story.isoDate ?? story.date,
 				partOfSeries: {
@@ -237,6 +313,7 @@ export const buildStorySchema = (story: StoryItem): Record<string, unknown> => {
 				'@id': `${pageUrl}#article`,
 				headline: story.title,
 				description: story.excerpt,
+				inLanguage,
 				image: toAbsoluteUrl(story.image),
 				datePublished: story.isoDate ?? story.date,
 				dateModified: story.isoDate ?? story.date,
@@ -256,50 +333,35 @@ export const buildStorySchema = (story: StoryItem): Record<string, unknown> => {
 		'@graph': [
 			mainEntity,
 			buildBreadcrumbNode([
-				{ name: 'Beranda', path: '/' },
-				{ name: 'Kabar & Inspirasi', path: '/news-stories' },
-				{ name: story.title, path: `/news-stories/${story.slug}` },
+				{ name: dict.breadcrumbs.home, path: homePath },
+				{ name: dict.breadcrumbs.newsStories, path: newsPath },
+				{ name: story.title, path: storyPath },
 			]),
 		],
 	}
 }
 
-export const buildContactPageSchema = (): Record<string, unknown> => ({
-	'@context': 'https://schema.org',
-	'@graph': [
-		{
-			'@type': 'ContactPage',
-			'@id': `${SITE_URL}/contact#webpage`,
-			url: `${SITE_URL}/contact`,
-			name: `Hubungi Kami | ${SITE_INFO.name}`,
-			inLanguage: 'id-ID',
-			isPartOf: { '@id': `${SITE_URL}/#website` },
-			mainEntity: {
-				'@type': 'NGO',
-				'@id': `${SITE_URL}/#organization`,
-				contactPoint: [
-					{
-						'@type': 'ContactPoint',
-						telephone: SITE_INFO.phone,
-						email: SITE_INFO.email,
-						contactType: 'customer support',
-						areaServed: 'ID',
-						availableLanguage: ['Indonesian', 'English'],
-					},
-					{
-						'@type': 'ContactPoint',
-						telephone: '+62-813-8968-5847',
-						email: SITE_INFO.email,
-						contactType: 'customer support',
-						areaServed: 'ID',
-						availableLanguage: ['Indonesian', 'English'],
-					},
-				],
+export const buildContactPageSchema = (locale: Locale = DEFAULT_LOCALE): Record<string, unknown> => {
+	const dict = getDictionary(locale)
+	const contactPath = localizePath('/contact', locale)
+	const homePath = localizePath('/', locale)
+
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'ContactPage',
+				'@id': `${toAbsoluteUrl(contactPath)}#webpage`,
+				url: toAbsoluteUrl(contactPath),
+				name: `${dict.metadata.contactTitle} | ${SITE_INFO.name}`,
+				inLanguage: getSchemaLanguageTag(locale),
+				isPartOf: { '@id': `${SITE_URL}/#website` },
+				about: { '@id': `${SITE_URL}/#organization` },
 			},
-		},
-		buildBreadcrumbNode([
-			{ name: 'Beranda', path: '/' },
-			{ name: 'Hubungi Kami', path: '/contact' },
-		]),
-	],
-})
+			buildBreadcrumbNode([
+				{ name: dict.breadcrumbs.home, path: homePath },
+				{ name: dict.breadcrumbs.contact, path: contactPath },
+			]),
+		],
+	}
+}

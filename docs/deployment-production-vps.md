@@ -152,6 +152,7 @@ Buat file `.env` baru khusus production (**jangan menyalin `PAYLOAD_SECRET` atau
 cat <<EOF > .env
 PAYLOAD_SECRET=$(openssl rand -hex 32)
 NEXT_PUBLIC_SITE_URL=https://DOMAIN_PRODUCTION
+NEXT_PUBLIC_ALLOW_INDEXING=true
 POSTGRES_USER=yata
 POSTGRES_PASSWORD=$(openssl rand -hex 16)
 POSTGRES_DB=yata
@@ -164,6 +165,7 @@ chmod 600 .env
 
 > **Catatan penting variabel `.env`:**
 > - `NEXT_PUBLIC_SITE_URL` dibaca saat proses `docker compose build` (`Dockerfile` meneruskannya lewat `ARG NEXT_PUBLIC_SITE_URL`) dan saat runtime untuk canonical URL, Open Graph, dan `/sitemap.xml`. Jika suatu saat domain berubah, ubah `.env` lalu jalankan ulang `docker compose up -d --build`.
+> - `NEXT_PUBLIC_ALLOW_INDEXING=true` wajib diset di production agar `<meta name="robots">` berubah menjadi `index, follow`, `/robots.txt` mengizinkan crawl publik (selain `/admin` dan `/api`), dan header `X-Robots-Tag: noindex` dinonaktifkan. Secara default nilainya `false` agar preview/staging tidak diindeks Google.
 > - `POSTGRES_PASSWORD` harus **alfanumerik saja** (tanpa `@`, `:`, `/`, `#`, `%`) karena disisipkan langsung ke URI `DATABASE_URL` di `docker-compose.yml`.
 > - `APP_BIND_HOST=127.0.0.1` memastikan port `3000` hanya bisa diakses oleh Caddy dari dalam VPS (tidak terbuka langsung ke internet melewati UFW).
 
@@ -370,7 +372,7 @@ docker system df
 ## 8. Checklist Go-Live Production
 
 - [ ] `https://DOMAIN_PRODUCTION` dan `https://www.DOMAIN_PRODUCTION` aktif dengan gembok HTTPS valid.
-- [ ] `https://DOMAIN_PRODUCTION/robots.txt` dan `https://DOMAIN_PRODUCTION/sitemap.xml` sudah menampilkan URL domain production (bukan `localhost` atau staging).
+- [ ] `https://DOMAIN_PRODUCTION/robots.txt` mengizinkan crawl (`Allow: /`, `Disallow: /admin`, `Disallow: /api`), `https://DOMAIN_PRODUCTION/sitemap.xml` berisi daftar URL domain production, dan tidak ada meta/header `noindex` (`NEXT_PUBLIC_ALLOW_INDEXING=true`).
 - [ ] Login ke `https://DOMAIN_PRODUCTION/admin` berhasil, tombol **Keluar** berfungsi normal.
 - [ ] Tes unggah gambar baru di koleksi **Media & Foto** (`/admin/collections/media`) dan pastikan tampil di halaman publik.
 - [ ] Tes kirim formulir di `https://DOMAIN_PRODUCTION/contact` dan pastikan data masuk ke **Pesan Kontak** (`/admin/collections/contact-submissions`).

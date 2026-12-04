@@ -1,9 +1,18 @@
 import React from 'react'
 import Image from 'next/image'
+import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { EditorialReveal } from '@/components/frontend/motion/editorial-reveal'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
-export const HomeAboutSection: React.FC = () => {
+export interface HomeAboutSectionProps {
+	locale?: Locale
+}
+
+export const HomeAboutSection: React.FC<HomeAboutSectionProps> = ({
+	locale = DEFAULT_LOCALE,
+}) => {
+	const dict = getDictionary(locale)
 	return (
 		<section
 			aria-labelledby='home-about-heading'
@@ -25,15 +34,14 @@ export const HomeAboutSection: React.FC = () => {
 			<div className='relative z-10 max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 py-10 sm:py-20 lg:pt-[56px] lg:pb-[104px]'>
 				<EditorialReveal>
 					<span className='inline-flex items-center justify-center h-[32px] lg:h-[35px] px-[18px] lg:px-5 rounded-[20px] border-[1.25px] border-[#FCF7F8] font-signika font-light text-[14px] lg:text-[16px] leading-none text-[#FCF7F8]'>
-						Tentang Kami
+						{dict.home.aboutBadge}
 					</span>
 
 					<h2
 						id='home-about-heading'
 						className='mt-12 sm:mt-14 lg:mt-[72px] max-w-[948px] font-signika font-medium text-[28px] sm:text-[38px] lg:text-[48px] leading-[1.22] text-[#FCF7F8]'
 					>
-						Yayasan Aswana Tumbuh Ananda hadir untuk mendukung kesejahteraan anak dan
-						keluarga, khususnya keluarga yang memiliki anak berkebutuhan Khusus.
+						{dict.home.aboutHeading}
 					</h2>
 				</EditorialReveal>
 
@@ -42,7 +50,7 @@ export const HomeAboutSection: React.FC = () => {
 						<div className='relative w-full max-w-[706px] aspect-[706/429] rounded-[25px] overflow-hidden bg-[#7E2C65]'>
 							<Image
 								src='/images/home/about-photo.png'
-								alt='Pendamping bersama anak sedang bermain dan belajar di ruang aktivitas Yayasan Aswana Tumbuh Ananda'
+								alt={dict.home.aboutImageAlt}
 								fill
 								sizes='(min-width: 1024px) 52vw, 100vw'
 								className='object-cover object-[50%_26%]'
@@ -55,22 +63,13 @@ export const HomeAboutSection: React.FC = () => {
 						className='lg:col-span-5 min-w-0 flex flex-col gap-10 lg:gap-11 sm:max-w-[464px]'
 					>
 						<div className='flex flex-col gap-6 font-dm-sans font-normal text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#FCF7F8]'>
-							<p>
-								Kami percaya bahwa setiap anak memiliki hak untuk tumbuh, berkembang,
-								belajar, dan diterima sebagai dirinya sendiri. Kesejahteraan anak tidak
-								dapat dipisahkan dari kesejahteraan dan kesiapan keluarganya.
-							</p>
-							<p>
-								Karena itu, kami berkomitmen untuk memberikan edukasi, pendampingan,
-								pemberdayaan keluarga, serta membangun awareness di masyarakat agar anak
-								dan keluarganya mendapatkan lingkungan yang lebih memahami, mendukung, dan
-								inklusif.
-							</p>
+							<p>{dict.home.aboutParagraph1}</p>
+							<p>{dict.home.aboutParagraph2}</p>
 						</div>
 
 						<YataPillButton
-							href='/about'
-							label='Baca Selengkapnya'
+							href={localizePath('/about', locale)}
+							label={dict.home.aboutCta}
 							variant='sky-light'
 							size='md'
 							fullWidthOnMobile

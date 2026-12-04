@@ -46,6 +46,7 @@ export const SiteSettings: GlobalConfig = {
 			name: 'tagline',
 			type: 'text',
 			label: 'Tagline',
+			localized: true,
 			defaultValue: 'Inclusive Education, Family Care & Community Roots.',
 		},
 		{
@@ -63,6 +64,7 @@ export const SiteSettings: GlobalConfig = {
 					type: 'text',
 					label: 'Kota & Kode Pos',
 					required: true,
+					localized: true,
 					defaultValue: 'Jakarta Selatan, DKI Jakarta 12730',
 				},
 			],
@@ -122,6 +124,7 @@ export const SiteSettings: GlobalConfig = {
 					type: 'textarea',
 					label: 'Narasi Kemitraan (Tampil di Halaman Tentang Kami)',
 					required: true,
+					localized: true,
 					defaultValue:
 						'Kenali Applied Behavior Analysis lebih dekat dan temukan bagaimana pendekatan ini mendukung tumbuh kembang anak Anda.',
 				},

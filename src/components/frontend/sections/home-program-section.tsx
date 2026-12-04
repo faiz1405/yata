@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react'
 import Image from 'next/image'
+import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { HOME_PROGRAM_CARDS, type HomeProgramCardItem } from '@/data/yata-data'
 import {
 	EditorialReveal,
@@ -12,11 +14,14 @@ import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
 export interface HomeProgramSectionProps {
 	cards?: HomeProgramCardItem[]
+	locale?: Locale
 }
 
 export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
 	cards = HOME_PROGRAM_CARDS,
+	locale = DEFAULT_LOCALE,
 }) => {
+	const dict = getDictionary(locale)
 	const [previewSlug, setPreviewSlug] = useState<string | null>(null)
 
 	const handleToggleCardPreview = (slug: string) => {
@@ -44,14 +49,14 @@ export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
 							id='home-programs-heading'
 							className='font-signika font-light text-[46px] min-[390px]:text-[52px] sm:text-[64px] xl:text-[80px] leading-[1.05] text-center md:text-left text-[#131A33]'
 						>
-							Program Kami
+							{dict.home.programsHeading}
 						</h2>
 					</EditorialReveal>
 
 					<EditorialReveal delay={0.06} className='hidden md:flex items-center'>
 						<YataPillButton
-							href='/what-we-do'
-							label='Pelajari Lebih Lanjut'
+							href={localizePath('/what-we-do', locale)}
+							label={dict.home.programsCta}
 							variant='plum'
 							pillClassName='min-w-[220px] sm:min-w-[303px]'
 						/>
@@ -189,7 +194,7 @@ export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
 												tabIndex={0}
 												aria-expanded={isPreviewOpen}
 												aria-controls={panelId}
-												aria-label={`${titleFull} — lihat rincian program`}
+												aria-label={`${titleFull} — ${dict.home.programCardAriaSuffix}`}
 												className='absolute inset-0 z-20 size-full rounded-[16px] cursor-pointer bg-transparent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] focus-visible:ring-offset-4'
 											/>
 										</div>
@@ -206,8 +211,8 @@ export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
 				className='max-w-[1432px] mx-auto w-full px-5 mt-8 md:hidden flex justify-center'
 			>
 				<YataPillButton
-					href='/what-we-do'
-					label='Pelajari Lebih Lanjut'
+					href={localizePath('/what-we-do', locale)}
+					label={dict.home.programsCta}
 					variant='plum'
 					size='md'
 					fullWidthOnMobile

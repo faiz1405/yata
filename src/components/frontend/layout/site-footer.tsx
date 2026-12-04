@@ -3,6 +3,13 @@
 import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import {
+	DEFAULT_LOCALE,
+	localizePath,
+	stripLocalePrefix,
+	type Locale,
+} from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { YataLogo } from '@/components/frontend/ui/yata-logo'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
@@ -11,25 +18,31 @@ interface FooterNavItem {
 	href: string
 }
 
-const FOOTER_COLUMN_LEFT: FooterNavItem[] = [
-	{ label: 'Beranda', href: '/' },
-	{ label: 'Tentang Kami', href: '/about' },
-	{ label: 'Upaya Kami', href: '/what-we-do' },
-]
+export interface SiteFooterProps {
+	locale?: Locale
+}
 
-const FOOTER_COLUMN_RIGHT: FooterNavItem[] = [
-	{ label: 'Kabar & Inspirasi', href: '/news-stories' },
-	{ label: 'Hubungi Kami', href: '/contact' },
-]
-
-export const SiteFooter: React.FC = () => {
+export const SiteFooter: React.FC<SiteFooterProps> = ({ locale = DEFAULT_LOCALE }) => {
 	const pathname = usePathname()
+	const basePathname = stripLocalePrefix(pathname)
+	const dict = getDictionary(locale)
+
+	const footerColumnLeft: FooterNavItem[] = [
+		{ label: dict.nav.home, href: '/' },
+		{ label: dict.nav.about, href: '/about' },
+		{ label: dict.nav.whatWeDo, href: '/what-we-do' },
+	]
+
+	const footerColumnRight: FooterNavItem[] = [
+		{ label: dict.nav.newsStories, href: '/news-stories' },
+		{ label: dict.nav.contactButton, href: '/contact' },
+	]
 
 	const isLinkActive = (href: string): boolean => {
 		if (href === '/') {
-			return pathname === '/'
+			return basePathname === '/'
 		}
-		return pathname === href || pathname.startsWith(`${href}/`)
+		return basePathname === href || basePathname.startsWith(`${href}/`)
 	}
 
 	return (
@@ -66,23 +79,23 @@ export const SiteFooter: React.FC = () => {
 				<div className='grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start'>
 					<div className='lg:col-span-8'>
 						<h2 className='font-signika font-light text-[42px] min-[390px]:text-[48px] sm:text-5xl lg:text-[64px] xl:text-[72px] leading-[1.08] tracking-[-0.01em] text-[#A0E2FA] sm:text-[#7FD7F7]'>
-							<span className='block'>Mari Peduli,</span>
-							<span className='block'>Mari Mendukung</span>
+							<span className='block'>{dict.footer.headlineLine1}</span>
+							<span className='block'>{dict.footer.headlineLine2}</span>
 						</h2>
 					</div>
 
 					<div className='lg:col-span-4 flex flex-col gap-12'>
 						<nav
-							aria-label='Navigasi footer'
+							aria-label={dict.nav.footerNavAriaLabel}
 							className='order-2 lg:order-1 grid grid-cols-2 gap-x-8 sm:gap-x-12 items-start'
 						>
 							<ul className='flex flex-col gap-1 sm:gap-2'>
-								{FOOTER_COLUMN_LEFT.map((item) => {
+								{footerColumnLeft.map((item) => {
 									const active = isLinkActive(item.href)
 									return (
 										<li key={item.href}>
 											<Link
-												href={item.href}
+												href={localizePath(item.href, locale)}
 												tabIndex={0}
 												aria-current={active ? 'page' : undefined}
 												className={`inline-flex items-center min-h-11 font-dm-sans text-[18px] font-normal leading-normal transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] rounded ${
@@ -99,12 +112,12 @@ export const SiteFooter: React.FC = () => {
 							</ul>
 
 							<ul className='flex flex-col gap-1 sm:gap-2'>
-								{FOOTER_COLUMN_RIGHT.map((item) => {
+								{footerColumnRight.map((item) => {
 									const active = isLinkActive(item.href)
 									return (
 										<li key={item.href}>
 											<Link
-												href={item.href}
+												href={localizePath(item.href, locale)}
 												tabIndex={0}
 												aria-current={active ? 'page' : undefined}
 												className={`inline-flex items-center min-h-11 font-dm-sans text-[18px] font-normal leading-normal transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] rounded ${
@@ -122,8 +135,8 @@ export const SiteFooter: React.FC = () => {
 						</nav>
 
 						<YataPillButton
-							href='/contact?type=sponsor'
-							label='Dukung Kami'
+							href={localizePath('/contact?type=sponsor', locale)}
+							label={dict.nav.supportButton}
 							variant='plum'
 							size='sm'
 							className='order-1 lg:order-2 self-start'
@@ -133,16 +146,16 @@ export const SiteFooter: React.FC = () => {
 
 				<div className='flex flex-row items-center sm:items-end justify-between gap-4 pt-2'>
 					<Link
-						href='/'
+						href={localizePath('/', locale)}
 						tabIndex={0}
-						aria-label='Beranda Yayasan Aswana Tumbuh Ananda'
+						aria-label={dict.common.homeAriaLabel}
 						className='inline-flex items-center min-h-11 shrink-0 rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] transition-opacity duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90'
 					>
 						<YataLogo variant='white' />
 					</Link>
 
 					<p className='font-dm-sans text-[12px] font-normal leading-normal text-[#FEFFFE] text-right'>
-						Copyright 2026
+						{dict.common.copyright}
 					</p>
 				</div>
 			</div>

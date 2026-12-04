@@ -1,18 +1,21 @@
 import { cache } from 'react'
 import { getPayload, type Payload } from 'payload'
 import config from '@payload-config'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
 import {
-	ABOUT_TEAM_MEMBERS,
-	DEFAULT_SITE_SETTINGS,
-	HOME_PROGRAM_CARDS,
-	NEWS_STORIES,
-	WHAT_WE_DO_CARDS,
 	type AboutTeamMember,
 	type HomeProgramCardItem,
 	type SiteSettingsData,
 	type StoryItem,
 	type WhatWeDoCardItem,
 } from '@/data/yata-data'
+import {
+	getFallbackHomePrograms,
+	getFallbackNewsStories,
+	getFallbackSiteSettings,
+	getFallbackTeamMembers,
+	getFallbackWhatWeDoCards,
+} from '@/data/yata-data-en'
 import type { Media, Program, SiteSetting, Story, TeamMember } from '@/payload-types'
 
 export const isCmsDatabaseConfigured = (): boolean => {
@@ -41,9 +44,11 @@ const resolveMediaUrl = (
 	return fallbackPath
 }
 
-const mapCmsStoryToStoryItem = (doc: Story): StoryItem => {
-	const staticMatch = NEWS_STORIES.find((item) => item.slug === doc.slug)
+const mapCmsStoryToStoryItem = (doc: Story, locale: Locale): StoryItem => {
+	const fallbackStories = getFallbackNewsStories(locale)
+	const staticMatch = fallbackStories.find((item) => item.slug === doc.slug)
 	const fallbackImage = doc.fallbackImagePath || staticMatch?.image || '/images/home/news-sigab-bantul.png'
+	const defaultAuthorRole = locale === 'en' ? 'YATA Team' : 'Tim YATA'
 
 	return {
 		slug: doc.slug,
@@ -57,7 +62,7 @@ const mapCmsStoryToStoryItem = (doc: Story): StoryItem => {
 		image: resolveMediaUrl(doc.coverImage, fallbackImage),
 		imageAlt: doc.imageAlt,
 		author: doc.author,
-		authorRole: doc.authorRole || staticMatch?.authorRole || 'Tim YATA',
+		authorRole: doc.authorRole || staticMatch?.authorRole || defaultAuthorRole,
 		youtubeUrl: doc.youtubeUrl || undefined,
 		contentParagraphs: staticMatch?.contentParagraphs ?? [doc.excerpt],
 		lexicalContent: doc.content ?? null,
@@ -77,8 +82,9 @@ const mapCmsStoryToStoryItem = (doc: Story): StoryItem => {
 	}
 }
 
-const mapCmsProgramToHomeCard = (doc: Program): HomeProgramCardItem => {
-	const staticMatch = HOME_PROGRAM_CARDS.find((item) => item.slug === doc.slug)
+const mapCmsProgramToHomeCard = (doc: Program, locale: Locale): HomeProgramCardItem => {
+	const fallbackCards = getFallbackHomePrograms(locale)
+	const staticMatch = fallbackCards.find((item) => item.slug === doc.slug)
 	const fallbackImage = doc.fallbackHomeImage || staticMatch?.image || '/images/home/program-1.png'
 
 	return {
@@ -92,8 +98,9 @@ const mapCmsProgramToHomeCard = (doc: Program): HomeProgramCardItem => {
 	}
 }
 
-const mapCmsProgramToWhatWeDoCard = (doc: Program): WhatWeDoCardItem => {
-	const staticMatch = WHAT_WE_DO_CARDS.find((item) => item.slug === doc.slug)
+const mapCmsProgramToWhatWeDoCard = (doc: Program, locale: Locale): WhatWeDoCardItem => {
+	const fallbackCards = getFallbackWhatWeDoCards(locale)
+	const staticMatch = fallbackCards.find((item) => item.slug === doc.slug)
 	const fallbackImage = doc.fallbackProgramImage || staticMatch?.image || '/images/what-we-do/program-1.png'
 	const isSky = doc.tone === 'sky'
 
@@ -133,165 +140,197 @@ const mapCmsTeamMember = (doc: TeamMember): AboutTeamMember => {
 	}
 }
 
-const mapCmsSiteSettings = (doc: SiteSetting): SiteSettingsData => {
+const mapCmsSiteSettings = (doc: SiteSetting, locale: Locale): SiteSettingsData => {
+	const defaults = getFallbackSiteSettings(locale)
+
 	return {
-		organizationName: doc.organizationName || DEFAULT_SITE_SETTINGS.organizationName,
-		legalName: doc.legalName || DEFAULT_SITE_SETTINGS.legalName,
-		tagline: doc.tagline || DEFAULT_SITE_SETTINGS.tagline,
-		operationalAddress: doc.operationalAddress || DEFAULT_SITE_SETTINGS.operationalAddress,
-		addressCity: doc.addressCity || DEFAULT_SITE_SETTINGS.addressCity,
-		primaryPhone: doc.primaryPhone || DEFAULT_SITE_SETTINGS.primaryPhone,
-		secondaryPhone: doc.secondaryPhone || DEFAULT_SITE_SETTINGS.secondaryPhone,
-		contactEmail: doc.contactEmail || DEFAULT_SITE_SETTINGS.contactEmail,
-		jbcName: doc.jbcSection?.jbcName || DEFAULT_SITE_SETTINGS.jbcName,
-		jbcUrl: doc.jbcSection?.jbcUrl || DEFAULT_SITE_SETTINGS.jbcUrl,
-		jbcDescription: doc.jbcSection?.jbcDescription || DEFAULT_SITE_SETTINGS.jbcDescription,
+		organizationName: doc.organizationName || defaults.organizationName,
+		legalName: doc.legalName || defaults.legalName,
+		tagline: doc.tagline || defaults.tagline,
+		operationalAddress: doc.operationalAddress || defaults.operationalAddress,
+		addressCity: doc.addressCity || defaults.addressCity,
+		primaryPhone: doc.primaryPhone || defaults.primaryPhone,
+		secondaryPhone: doc.secondaryPhone || defaults.secondaryPhone,
+		contactEmail: doc.contactEmail || defaults.contactEmail,
+		jbcName: doc.jbcSection?.jbcName || defaults.jbcName,
+		jbcUrl: doc.jbcSection?.jbcUrl || defaults.jbcUrl,
+		jbcDescription: doc.jbcSection?.jbcDescription || defaults.jbcDescription,
 	}
 }
 
-export const getPublishedStories = cache(async (): Promise<StoryItem[]> => {
-	const payload = await getSafePayload()
-	if (!payload) {
-		return NEWS_STORIES
-	}
-
-	try {
-		const { docs } = await payload.find({
-			collection: 'stories',
-			depth: 1,
-			limit: 100,
-			sort: '-isoDate',
-			where: {
-				status: { equals: 'published' },
-			},
-		})
-
-		if (docs.length === 0) {
-			return NEWS_STORIES
+export const getPublishedStories = cache(
+	async (locale: Locale = DEFAULT_LOCALE): Promise<StoryItem[]> => {
+		const fallbackStories = getFallbackNewsStories(locale)
+		const payload = await getSafePayload()
+		if (!payload) {
+			return fallbackStories
 		}
 
-		return docs.map(mapCmsStoryToStoryItem)
-	} catch {
-		return NEWS_STORIES
+		try {
+			const { docs } = await payload.find({
+				collection: 'stories',
+				depth: 1,
+				limit: 100,
+				sort: '-isoDate',
+				locale,
+				fallbackLocale: DEFAULT_LOCALE,
+				where: {
+					status: { equals: 'published' },
+				},
+			})
+
+			if (docs.length === 0) {
+				return fallbackStories
+			}
+
+			return docs.map((doc) => mapCmsStoryToStoryItem(doc, locale))
+		} catch {
+			return fallbackStories
+		}
 	}
-})
+)
 
-export const getStoryBySlugFromCms = cache(async (slug: string): Promise<StoryItem | undefined> => {
-	const payload = await getSafePayload()
-	if (!payload) {
-		return NEWS_STORIES.find((story) => story.slug === slug)
-	}
-
-	try {
-		const { docs } = await payload.find({
-			collection: 'stories',
-			depth: 1,
-			limit: 1,
-			where: {
-				slug: { equals: slug },
-				status: { equals: 'published' },
-			},
-		})
-
-		if (docs.length === 0) {
-			return NEWS_STORIES.find((story) => story.slug === slug)
+export const getStoryBySlugFromCms = cache(
+	async (slug: string, locale: Locale = DEFAULT_LOCALE): Promise<StoryItem | undefined> => {
+		const fallbackStories = getFallbackNewsStories(locale)
+		const payload = await getSafePayload()
+		if (!payload) {
+			return fallbackStories.find((story) => story.slug === slug)
 		}
 
-		return mapCmsStoryToStoryItem(docs[0])
-	} catch {
-		return NEWS_STORIES.find((story) => story.slug === slug)
+		try {
+			const { docs } = await payload.find({
+				collection: 'stories',
+				depth: 1,
+				limit: 1,
+				locale,
+				fallbackLocale: DEFAULT_LOCALE,
+				where: {
+					slug: { equals: slug },
+					status: { equals: 'published' },
+				},
+			})
+
+			if (docs.length === 0) {
+				return fallbackStories.find((story) => story.slug === slug)
+			}
+
+			return mapCmsStoryToStoryItem(docs[0], locale)
+		} catch {
+			return fallbackStories.find((story) => story.slug === slug)
+		}
 	}
-})
+)
 
-export const getHomePrograms = cache(async (): Promise<HomeProgramCardItem[]> => {
-	const payload = await getSafePayload()
-	if (!payload) {
-		return HOME_PROGRAM_CARDS
-	}
-
-	try {
-		const { docs } = await payload.find({
-			collection: 'programs',
-			depth: 1,
-			limit: 20,
-			sort: 'sortOrder',
-			where: {
-				showOnHomepage: { equals: true },
-			},
-		})
-
-		if (docs.length === 0) {
-			return HOME_PROGRAM_CARDS
+export const getHomePrograms = cache(
+	async (locale: Locale = DEFAULT_LOCALE): Promise<HomeProgramCardItem[]> => {
+		const fallbackCards = getFallbackHomePrograms(locale)
+		const payload = await getSafePayload()
+		if (!payload) {
+			return fallbackCards
 		}
 
-		return docs.map(mapCmsProgramToHomeCard)
-	} catch {
-		return HOME_PROGRAM_CARDS
+		try {
+			const { docs } = await payload.find({
+				collection: 'programs',
+				depth: 1,
+				limit: 20,
+				sort: 'sortOrder',
+				locale,
+				fallbackLocale: DEFAULT_LOCALE,
+				where: {
+					showOnHomepage: { equals: true },
+				},
+			})
+
+			if (docs.length === 0) {
+				return fallbackCards
+			}
+
+			return docs.map((doc) => mapCmsProgramToHomeCard(doc, locale))
+		} catch {
+			return fallbackCards
+		}
 	}
-})
+)
 
-export const getWhatWeDoPrograms = cache(async (): Promise<WhatWeDoCardItem[]> => {
-	const payload = await getSafePayload()
-	if (!payload) {
-		return WHAT_WE_DO_CARDS
-	}
-
-	try {
-		const { docs } = await payload.find({
-			collection: 'programs',
-			depth: 1,
-			limit: 20,
-			sort: 'sortOrder',
-		})
-
-		if (docs.length === 0) {
-			return WHAT_WE_DO_CARDS
+export const getWhatWeDoPrograms = cache(
+	async (locale: Locale = DEFAULT_LOCALE): Promise<WhatWeDoCardItem[]> => {
+		const fallbackCards = getFallbackWhatWeDoCards(locale)
+		const payload = await getSafePayload()
+		if (!payload) {
+			return fallbackCards
 		}
 
-		return docs.map(mapCmsProgramToWhatWeDoCard)
-	} catch {
-		return WHAT_WE_DO_CARDS
+		try {
+			const { docs } = await payload.find({
+				collection: 'programs',
+				depth: 1,
+				limit: 20,
+				sort: 'sortOrder',
+				locale,
+				fallbackLocale: DEFAULT_LOCALE,
+			})
+
+			if (docs.length === 0) {
+				return fallbackCards
+			}
+
+			return docs.map((doc) => mapCmsProgramToWhatWeDoCard(doc, locale))
+		} catch {
+			return fallbackCards
+		}
 	}
-})
+)
 
-export const getTeamMembers = cache(async (): Promise<AboutTeamMember[]> => {
-	const payload = await getSafePayload()
-	if (!payload) {
-		return ABOUT_TEAM_MEMBERS
-	}
-
-	try {
-		const { docs } = await payload.find({
-			collection: 'team-members',
-			depth: 1,
-			limit: 50,
-			sort: 'sortOrder',
-		})
-
-		if (docs.length === 0) {
-			return ABOUT_TEAM_MEMBERS
+export const getTeamMembers = cache(
+	async (locale: Locale = DEFAULT_LOCALE): Promise<AboutTeamMember[]> => {
+		const fallbackMembers = getFallbackTeamMembers(locale)
+		const payload = await getSafePayload()
+		if (!payload) {
+			return fallbackMembers
 		}
 
-		return docs.map(mapCmsTeamMember)
-	} catch {
-		return ABOUT_TEAM_MEMBERS
-	}
-})
+		try {
+			const { docs } = await payload.find({
+				collection: 'team-members',
+				depth: 1,
+				limit: 50,
+				sort: 'sortOrder',
+				locale,
+				fallbackLocale: DEFAULT_LOCALE,
+			})
 
-export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
-	const payload = await getSafePayload()
-	if (!payload) {
-		return DEFAULT_SITE_SETTINGS
-	}
+			if (docs.length === 0) {
+				return fallbackMembers
+			}
 
-	try {
-		const doc = await payload.findGlobal({
-			slug: 'site-settings',
-			depth: 0,
-		})
-
-		return mapCmsSiteSettings(doc)
-	} catch {
-		return DEFAULT_SITE_SETTINGS
+			return docs.map(mapCmsTeamMember)
+		} catch {
+			return fallbackMembers
+		}
 	}
-})
+)
+
+export const getSiteSettings = cache(
+	async (locale: Locale = DEFAULT_LOCALE): Promise<SiteSettingsData> => {
+		const fallbackSettings = getFallbackSiteSettings(locale)
+		const payload = await getSafePayload()
+		if (!payload) {
+			return fallbackSettings
+		}
+
+		try {
+			const doc = await payload.findGlobal({
+				slug: 'site-settings',
+				depth: 0,
+				locale,
+				fallbackLocale: DEFAULT_LOCALE,
+			})
+
+			return mapCmsSiteSettings(doc, locale)
+		} catch {
+			return fallbackSettings
+		}
+	}
+)

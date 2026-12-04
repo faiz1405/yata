@@ -1,17 +1,22 @@
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config'
 import type { StoryItem } from '@/data/yata-data'
 
 export interface YataNewsCardProps {
 	story: StoryItem
+	locale?: Locale
 }
 
-export const YataNewsCard: React.FC<YataNewsCardProps> = ({ story }) => {
+export const YataNewsCard: React.FC<YataNewsCardProps> = ({
+	story,
+	locale = DEFAULT_LOCALE,
+}) => {
 	return (
 		<article className='min-w-0'>
 			<Link
-				href={`/news-stories/${story.slug}`}
+				href={localizePath(`/news-stories/${story.slug}`, locale)}
 				tabIndex={0}
 				className='group relative flex flex-col justify-between h-full min-h-[352px] sm:min-h-[420px] lg:min-h-[462px] rounded-[16px] overflow-hidden bg-[#9C3B7E] text-[#FCF7F8] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#A0E2FA] [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#131A33] focus-visible:bg-[#A0E2FA] focus-visible:text-[#131A33] active:scale-[0.98] transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] focus-visible:ring-offset-2'
 			>

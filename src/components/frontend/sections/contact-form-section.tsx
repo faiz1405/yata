@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState, useTransition } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { submitContactInquiry } from '@/app/(frontend)/contact/actions'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
+import { submitContactInquiry } from '@/lib/contact-actions'
 import { EditorialReveal } from '@/components/frontend/motion/editorial-reveal'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
@@ -22,35 +24,37 @@ const INITIAL_FORM_STATE: ContactFormState = {
 	question: '',
 }
 
-const SUBJECT_PRESETS: Record<string, string> = {
-	sponsor: 'Dukungan & Sponsor',
-	collab: 'Kolaborasi & Kemitraan',
-	join: 'Bergabung & Relawan',
-	merchandise: 'Pemesanan Merchandise',
-}
-
 const INPUT_BASE_CLASS =
 	'w-full h-[48px] px-5 rounded-[50px] bg-[#6E3762] border-2 border-[#A0E2FA] font-signika font-light text-[16px] leading-none text-[#FCF7F8] placeholder:text-[#FCF7F8]/85 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus:bg-[#7A3D6D] focus:border-[#FCF7F8]'
 
-export const ContactFormSection: React.FC = () => {
+export interface ContactFormSectionProps {
+	locale?: Locale
+}
+
+export const ContactFormSection: React.FC<ContactFormSectionProps> = ({
+	locale = DEFAULT_LOCALE,
+}) => {
+	const dict = getDictionary(locale)
 	const searchParams = useSearchParams()
 	const queryType = searchParams.get('type')
 
+	const subjectPresets: Record<string, string> = dict.contact.subjectPresets
+
 	const [formState, setFormState] = useState<ContactFormState>(() => ({
 		...INITIAL_FORM_STATE,
-		subject: queryType && SUBJECT_PRESETS[queryType] ? SUBJECT_PRESETS[queryType] : '',
+		subject: queryType && subjectPresets[queryType] ? subjectPresets[queryType] : '',
 	}))
 	const [formError, setFormError] = useState<string>('')
 	const [isSubmitted, setIsSubmitted] = useState<boolean>(false)
 	const [isPending, startTransition] = useTransition()
 
 	useEffect(() => {
-		if (!queryType || !SUBJECT_PRESETS[queryType]) return
+		if (!queryType || !subjectPresets[queryType]) return
 		setFormState((prev) => ({
 			...prev,
-			subject: prev.subject || SUBJECT_PRESETS[queryType],
+			subject: prev.subject || subjectPresets[queryType],
 		}))
-	}, [queryType])
+	}, [queryType, subjectPresets])
 
 	const handleChange = (
 		event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -74,12 +78,12 @@ export const ContactFormSection: React.FC = () => {
 			!formState.phone.trim() ||
 			!formState.subject.trim()
 		) {
-			setFormError('Mohon lengkapi Nama, Email, No. HP, dan Subjek terlebih dahulu.')
+			setFormError(dict.contact.errors.missingRequired)
 			return
 		}
 
 		if (!formState.email.includes('@') || !formState.email.includes('.')) {
-			setFormError('Mohon masukkan alamat email yang valid agar tim kami dapat membalas.')
+			setFormError(dict.contact.errors.invalidEmail)
 			return
 		}
 
@@ -89,13 +93,11 @@ export const ContactFormSection: React.FC = () => {
 			const result = await submitContactInquiry({
 				...formState,
 				inquiryType: queryType,
+				locale,
 			})
 
 			if (!result.ok) {
-				setFormError(
-					result.error ||
-						'Terjadi kendala saat mengirim pesan. Silakan coba kembali.'
-				)
+				setFormError(result.error || dict.contact.errors.genericSubmitError)
 				return
 			}
 
@@ -142,165 +144,165 @@ export const ContactFormSection: React.FC = () => {
 						id='contact-form-heading'
 						className='text-center font-signika font-light text-[44px] min-[390px]:text-[50px] sm:text-[68px] lg:text-[88px] leading-[1.08] text-[#A0E2FA]'
 					>
-						Formulir Kontak
+						{dict.contact.formHeading}
 					</h2>
 				</EditorialReveal>
 
 				<EditorialReveal delay={0.07}>
 					{isSubmitted ? (
-					<div
-						role='status'
-						aria-live='polite'
-						className='mt-9 sm:mt-12 rounded-[25px] bg-[#6E3762] border-2 border-[#A0E2FA] p-6 sm:p-10 text-center flex flex-col items-center gap-5'
-					>
-						<h3 className='font-signika font-medium text-[28px] sm:text-[32px] text-[#FCF7F8]'>
-							Terima kasih, {formState.name}!
-						</h3>
-						<p className='max-w-[520px] font-dm-sans text-[16px] sm:text-[18px] leading-[26px] text-[#FCF7F8]/90 text-pretty'>
-							Pesan Anda mengenai <strong className='font-semibold'>{formState.subject}</strong>{' '}
-							telah kami terima. Tim Yayasan Aswana Tumbuh Ananda akan segera menghubungi Anda
-							melalui email atau nomor HP yang tertera.
-						</p>
-						<div className='pt-2'>
-							<YataPillButton
-								type='button'
-								label='Kirim Pesan Lain'
-								variant='sky-light'
-								size='sm'
-								onClick={handleReset}
-							/>
-						</div>
-					</div>
-				) : (
-					<form
-						onSubmit={handleSubmit}
-						noValidate
-						className='mt-9 sm:mt-12 flex flex-col gap-6 sm:gap-8'
-					>
-						<div className='grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-5'>
-							<div>
-								<label htmlFor='contact-name' className='sr-only'>
-									Nama (wajib diisi)
-								</label>
-								<input
-									id='contact-name'
-									name='name'
-									type='text'
-									required
-									autoComplete='name'
-									value={formState.name}
-									onChange={handleChange}
-									aria-invalid={Boolean(formError && !formState.name.trim()) || undefined}
-									aria-describedby={formError ? 'contact-form-error' : undefined}
-									placeholder='Nama*'
-									className={INPUT_BASE_CLASS}
-								/>
-							</div>
-
-							<div>
-								<label htmlFor='contact-email' className='sr-only'>
-									Email (wajib diisi)
-								</label>
-								<input
-									id='contact-email'
-									name='email'
-									type='email'
-									required
-									autoComplete='email'
-									value={formState.email}
-									onChange={handleChange}
-									aria-invalid={
-										Boolean(
-											formError &&
-												(!formState.email.trim() ||
-													!formState.email.includes('@') ||
-													!formState.email.includes('.'))
-										) || undefined
-									}
-									aria-describedby={formError ? 'contact-form-error' : undefined}
-									placeholder='Email*'
-									className={INPUT_BASE_CLASS}
-								/>
-							</div>
-						</div>
-
-						<div className='grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-5'>
-							<div>
-								<label htmlFor='contact-phone' className='sr-only'>
-									No. HP (wajib diisi)
-								</label>
-								<input
-									id='contact-phone'
-									name='phone'
-									type='tel'
-									required
-									autoComplete='tel'
-									value={formState.phone}
-									onChange={handleChange}
-									aria-invalid={Boolean(formError && !formState.phone.trim()) || undefined}
-									aria-describedby={formError ? 'contact-form-error' : undefined}
-									placeholder='No. HP*'
-									className={INPUT_BASE_CLASS}
-								/>
-							</div>
-
-							<div>
-								<label htmlFor='contact-subject' className='sr-only'>
-									Subjek (wajib diisi)
-								</label>
-								<input
-									id='contact-subject'
-									name='subject'
-									type='text'
-									required
-									value={formState.subject}
-									onChange={handleChange}
-									aria-invalid={Boolean(formError && !formState.subject.trim()) || undefined}
-									aria-describedby={formError ? 'contact-form-error' : undefined}
-									placeholder='Subjek*'
-									className={INPUT_BASE_CLASS}
-								/>
-							</div>
-						</div>
-
-						<div>
-							<label htmlFor='contact-question' className='sr-only'>
-								Pertanyaan
-							</label>
-							<textarea
-								id='contact-question'
-								name='question'
-								rows={8}
-								value={formState.question}
-								onChange={handleChange}
-								placeholder='Pertanyaan'
-								className='w-full min-h-[255px] px-5 py-4 rounded-[25px] bg-[#6E3762] border-2 border-[#A0E2FA] font-signika font-light text-[16px] leading-[1.5] text-[#FCF7F8] placeholder:text-[#FCF7F8]/85 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus:bg-[#7A3D6D] focus:border-[#FCF7F8] resize-y'
-							/>
-						</div>
-
-						{formError && (
-							<p
-								id='contact-form-error'
-								role='alert'
-								className='rounded-[16px] bg-[#131A33]/75 border border-[#A0E2FA]/60 px-5 py-3 font-dm-sans text-[14px] sm:text-[15px] text-[#FCF7F8]'
-							>
-								{formError}
+						<div
+							role='status'
+							aria-live='polite'
+							className='mt-9 sm:mt-12 rounded-[25px] bg-[#6E3762] border-2 border-[#A0E2FA] p-6 sm:p-10 text-center flex flex-col items-center gap-5'
+						>
+							<h3 className='font-signika font-medium text-[28px] sm:text-[32px] text-[#FCF7F8]'>
+								{dict.contact.thankYouPrefix} {formState.name}!
+							</h3>
+							<p className='max-w-[520px] font-dm-sans text-[16px] sm:text-[18px] leading-[26px] text-[#FCF7F8]/90 text-pretty'>
+								{dict.contact.thankYouBodyBeforeSubject}{' '}
+								<strong className='font-semibold'>{formState.subject}</strong>{' '}
+								{dict.contact.thankYouBodyAfterSubject}
 							</p>
-						)}
-
-						<div className='pt-2 sm:pt-4 flex sm:justify-end'>
-							<YataPillButton
-								type='submit'
-								disabled={isPending}
-								label={isPending ? 'Mengirim...' : 'Kirim'}
-								variant='sky-navy'
-								size='sm'
-								fullWidthOnMobile
-								ariaLabel='Kirim formulir kontak'
-							/>
+							<div className='pt-2'>
+								<YataPillButton
+									type='button'
+									label={dict.contact.sendAnotherButton}
+									variant='sky-light'
+									size='sm'
+									onClick={handleReset}
+								/>
+							</div>
 						</div>
-					</form>
-				)}
+					) : (
+						<form
+							onSubmit={handleSubmit}
+							noValidate
+							className='mt-9 sm:mt-12 flex flex-col gap-6 sm:gap-8'
+						>
+							<div className='grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-5'>
+								<div>
+									<label htmlFor='contact-name' className='sr-only'>
+										{dict.contact.fields.nameLabel}
+									</label>
+									<input
+										id='contact-name'
+										name='name'
+										type='text'
+										required
+										autoComplete='name'
+										value={formState.name}
+										onChange={handleChange}
+										aria-invalid={Boolean(formError && !formState.name.trim()) || undefined}
+										aria-describedby={formError ? 'contact-form-error' : undefined}
+										placeholder={dict.contact.fields.namePlaceholder}
+										className={INPUT_BASE_CLASS}
+									/>
+								</div>
+
+								<div>
+									<label htmlFor='contact-email' className='sr-only'>
+										{dict.contact.fields.emailLabel}
+									</label>
+									<input
+										id='contact-email'
+										name='email'
+										type='email'
+										required
+										autoComplete='email'
+										value={formState.email}
+										onChange={handleChange}
+										aria-invalid={
+											Boolean(
+												formError &&
+													(!formState.email.trim() ||
+														!formState.email.includes('@') ||
+														!formState.email.includes('.'))
+											) || undefined
+										}
+										aria-describedby={formError ? 'contact-form-error' : undefined}
+										placeholder={dict.contact.fields.emailPlaceholder}
+										className={INPUT_BASE_CLASS}
+									/>
+								</div>
+							</div>
+
+							<div className='grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-5'>
+								<div>
+									<label htmlFor='contact-phone' className='sr-only'>
+										{dict.contact.fields.phoneLabel}
+									</label>
+									<input
+										id='contact-phone'
+										name='phone'
+										type='tel'
+										required
+										autoComplete='tel'
+										value={formState.phone}
+										onChange={handleChange}
+										aria-invalid={Boolean(formError && !formState.phone.trim()) || undefined}
+										aria-describedby={formError ? 'contact-form-error' : undefined}
+										placeholder={dict.contact.fields.phonePlaceholder}
+										className={INPUT_BASE_CLASS}
+									/>
+								</div>
+
+								<div>
+									<label htmlFor='contact-subject' className='sr-only'>
+										{dict.contact.fields.subjectLabel}
+									</label>
+									<input
+										id='contact-subject'
+										name='subject'
+										type='text'
+										required
+										value={formState.subject}
+										onChange={handleChange}
+										aria-invalid={Boolean(formError && !formState.subject.trim()) || undefined}
+										aria-describedby={formError ? 'contact-form-error' : undefined}
+										placeholder={dict.contact.fields.subjectPlaceholder}
+										className={INPUT_BASE_CLASS}
+									/>
+								</div>
+							</div>
+
+							<div>
+								<label htmlFor='contact-question' className='sr-only'>
+									{dict.contact.fields.questionLabel}
+								</label>
+								<textarea
+									id='contact-question'
+									name='question'
+									rows={8}
+									value={formState.question}
+									onChange={handleChange}
+									placeholder={dict.contact.fields.questionPlaceholder}
+									className='w-full min-h-[255px] px-5 py-4 rounded-[25px] bg-[#6E3762] border-2 border-[#A0E2FA] font-signika font-light text-[16px] leading-[1.5] text-[#FCF7F8] placeholder:text-[#FCF7F8]/85 transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] focus:outline-hidden focus:bg-[#7A3D6D] focus:border-[#FCF7F8] resize-y'
+								/>
+							</div>
+
+							{formError && (
+								<p
+									id='contact-form-error'
+									role='alert'
+									className='rounded-[16px] bg-[#131A33]/75 border border-[#A0E2FA]/60 px-5 py-3 font-dm-sans text-[14px] sm:text-[15px] text-[#FCF7F8]'
+								>
+									{formError}
+								</p>
+							)}
+
+							<div className='pt-2 sm:pt-4 flex sm:justify-end'>
+								<YataPillButton
+									type='submit'
+									disabled={isPending}
+									label={isPending ? dict.contact.submittingLabel : dict.contact.submitLabel}
+									variant='sky-navy'
+									size='sm'
+									fullWidthOnMobile
+									ariaLabel={dict.contact.submitAriaLabel}
+								/>
+							</div>
+						</form>
+					)}
 				</EditorialReveal>
 			</div>
 		</section>

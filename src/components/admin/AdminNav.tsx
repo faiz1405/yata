@@ -223,6 +223,7 @@ export const AdminNav: React.FC = () => {
 		<aside
 			className={asideClasses}
 			inert={!navOpen ? true : undefined}
+			aria-hidden={!navOpen || undefined}
 			aria-label='Panel Navigasi YATA CMS'
 		>
 			<div className='nav__scroll' ref={navRef}>
@@ -286,7 +287,7 @@ export const AdminNav: React.FC = () => {
 						<Link
 							href={logoutHref}
 							prefetch={false}
-							aria-label='Keluar dari YATA CMS'
+							aria-label='Keluar Akun dari Sidebar'
 							className={styles.sidebarLogoutLink}
 						>
 							<span>Keluar Akun</span>

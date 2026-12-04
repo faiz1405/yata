@@ -94,14 +94,14 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('id' | 'en') | ('id' | 'en')[];
   globals: {
     'site-settings': SiteSetting;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
-  locale: null;
+  locale: 'id' | 'en';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -262,6 +262,7 @@ export interface ContactSubmission {
   question?: string | null;
   inquiryType: 'general' | 'collab' | 'sponsor' | 'join' | 'merchandise';
   status: 'baru' | 'diproses' | 'selesai';
+  locale?: ('id' | 'en') | null;
   adminNotes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -470,6 +471,7 @@ export interface ContactSubmissionsSelect<T extends boolean = true> {
   question?: T;
   inquiryType?: T;
   status?: T;
+  locale?: T;
   adminNotes?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -1,13 +1,21 @@
 import React from 'react'
 import Image from 'next/image'
-import { ABOUT_MISSIONS } from '@/data/yata-data'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import {
 	EditorialReveal,
 	StaggerItem,
 	StaggerList,
 } from '@/components/frontend/motion/editorial-reveal'
 
-export const AboutMissionSection: React.FC = () => {
+export interface AboutMissionSectionProps {
+	locale?: Locale
+}
+
+export const AboutMissionSection: React.FC<AboutMissionSectionProps> = ({
+	locale = DEFAULT_LOCALE,
+}) => {
+	const dict = getDictionary(locale)
 	return (
 		<section
 			aria-labelledby='about-mission-heading'
@@ -17,7 +25,7 @@ export const AboutMissionSection: React.FC = () => {
 				<div className='relative rounded-[25px] overflow-hidden min-h-[420px] sm:min-h-[480px] flex flex-col justify-end lg:block lg:static lg:min-h-0 lg:overflow-visible bg-[#0E2841] lg:bg-transparent'>
 					<Image
 						src='/images/about/mission-composite.png'
-						alt='Anak tersenyum riang bermain pita warna-warni di bawah langit biru bersama pita biru YATA'
+						alt={dict.about.missionImageAlt}
 						fill
 						sizes='(min-width: 1512px) 1472px, 96vw'
 						className='object-cover object-[30%_center] lg:object-center'
@@ -34,7 +42,7 @@ export const AboutMissionSection: React.FC = () => {
 								id='about-mission-heading'
 								className='font-signika font-light text-[44px] min-[390px]:text-[48px] sm:text-[64px] xl:text-[88px] leading-[1.06] text-[#FCF7F8] lg:text-right'
 							>
-								Misi dari Yayasan
+								{dict.about.missionHeading}
 							</h2>
 						</EditorialReveal>
 					</div>
@@ -45,7 +53,7 @@ export const AboutMissionSection: React.FC = () => {
 					staggerDelay={0.06}
 					className='relative z-10 mt-8 sm:mt-10 lg:mt-[88px] px-1 sm:px-4 lg:px-[47px] lg:pb-[48px] grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#131A33]/25 lg:divide-white/40'
 				>
-					{ABOUT_MISSIONS.map((mission, index) => (
+					{dict.about.missions.map((mission, index) => (
 						<StaggerItem
 							as='li'
 							key={mission.id}

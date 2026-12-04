@@ -1,6 +1,6 @@
 # YATA Static Frontend Slicing Roadmap
 
-- **Status**: In Progress (Baseline Static FE Built — Ready for Figma Sync, UI Extraction, Semantic SEO & Responsive Polish)
+- **Status**: Completed (Phase 0–5 Static FE + Phase 6 Payload CMS 3.93, Admin UI Redesign, Staging Docker VPS, `noindex` Preview & Production VPS Runbook Completed)
 - **Scope**: Static Frontend (`src/app/(frontend)/`, `src/components/frontend/`, `src/data/yata-data.ts`, `public/images/`)
 - **Figma Source**: `https://www.figma.com/design/XcdfRXNlejl4Kuj6ouo8hc/Untitled` (Connected as `yusufnurfaizip05@gmail.com` — Header `1:619`, Footer `1:888`, Homepage `1:19`, Program & News Cards `1:1374`, Buttons `1:1243`, About Us `1:109`, What We Do `1:349` + `1:1519`, Kabar & Inspirasi `1:417`, Contact `1:489`, Detail News `1:553` sliced)
 - **Active Skills**: [`yata-frontend-ui`](../../.agents/skills/yata-frontend-ui/SKILL.md), [`yata-responsive-design`](../../.agents/skills/yata-responsive-design/SKILL.md), [`yata-semantic-seo`](../../.agents/skills/yata-semantic-seo/SKILL.md), [`yata-qa-verify`](../../.agents/skills/yata-qa-verify/SKILL.md)
@@ -46,7 +46,7 @@
 - [x] `[Neon]` Configure `Fraunces`, `Plus_Jakarta_Sans`, `JetBrains_Mono` in `src/app/(frontend)/layout.tsx`
 - [x] `[Neon]` Install `motion` (`^14.14.0`) and mount `<MotionProvider>` (`reducedMotion='user'`)
 - [x] `[Neon]` Allow `/images/**` in `next.config.ts` `images.localPatterns` and generate 8 local `.jpg` assets in `public/images/`
-- [ ] `[Carbon]` *(When Figma URL is shared)* Run `figma-design-to-code` (`get_design_context` + `get_variable_defs`) to map final Figma tokens, typography scale, spacing, and real brand assets
+- [x] `[Carbon]` *(When Figma URL is shared)* Run `figma-design-to-code` (`get_design_context` + `get_variable_defs`) to map final Figma tokens, typography scale, spacing, and real brand assets
 
 ### Phase 1 — Reusable UI Primitives (`src/components/frontend/ui/`)
 - [x] `[Neon]` Create `src/components/frontend/ui/yata-logo.tsx` using official Figma SVG layers (`color` variant for Header & `white` variant for Footer)
@@ -56,9 +56,7 @@
 - [x] `[Neon]` Upgrade `src/components/frontend/ui/yata-pill-button.tsx` & add `src/components/frontend/ui/yata-scroll-arrow-button.tsx` (`node-id=1:1243`: 4 Figma color/hover variants `plum`, `sky-navy`, `sky-light`, `navy`, 3 sizes `sm/md/lg`, external/button modes, static text, `active:scale-[0.97]`, fine-pointer hover gating, and `SCROLL_Right` arrow button)
 - [x] `[Neon]` Add `YataLogo` `dark` variant & light-hero `SiteHeader` theme for `/about` (`#A0E2FA` hero -> frosted `#FCF7F8` on scroll)
 - [x] `[Neon]` Audit & fix `/review-animations` findings across `styles.css`, `site-header.tsx`, `site-footer.tsx`, `editorial-reveal.tsx`, `parallax-hero-banner.tsx`, `news-stories-browser.tsx`, and `contact-pathways.tsx`
-- [ ] `[Neon]` Create `src/components/frontend/ui/button-link.tsx` (primary terracotta, deep-forest, outline-light, outline-dark variants + `min-h-11` touch target)
-- [ ] `[Neon]` Create `src/components/frontend/ui/section-header.tsx` (eyebrow, Fraunces `h2`, optional description & action link)
-- [ ] `[Neon]` Create `src/components/frontend/ui/badge.tsx` (sage, terracotta, neutral editorial pill badges)
+- [x] `[Neon]` *(Superseded by Figma final design)* Legacy `button-link.tsx`, `section-header.tsx`, and `badge.tsx` (terracotta/sage/Fraunces baseline) replaced by `YataPillButton`, `YataScrollArrowButton`, `YataLogo`, and `YataNewsCard`
 - [x] `[Neon]` Create `src/components/frontend/ui/json-ld.tsx` (XSS-safe native `<script type='application/ld+json'>` with `.replace(/</g, '\\u003c')`)
 
 ### Phase 2 — Page-by-Page Static FE Slicing & Refactor
@@ -96,7 +94,13 @@
 - [x] `[Hydrogen]` Run `npm run build` (`14/14` static/SSG routes + `/icon.svg`, `/robots.txt`, `/sitemap.xml` compiled cleanly)
 - [x] `[Hydrogen]` Run Playwright E2E (`frontend.e2e.spec.ts` `4/4 passed` + `admin.e2e.spec.ts` `3/3 passed`)
 - [x] `[Carbon]` Resolve confirmed QA findings (Vercel `SITE_URL` fallback & homepage title, WAI-ARIA Tabs & program card triggers, dialog focus trap & `inert`, WCAG AA contrast `#25639A`/`#131A33`/`#5A5C60`, contact `aria-invalid`, Merchandise CTA query param, dead-code cleanup)
-- [ ] `[Carbon]` Connect Vercel account via `vercel-plugin` and run production deployment to Vercel
+- [x] `[Carbon]` Deploy preview statis ke Vercel (`https://vercel.com/faiz1405s-projects/yata`) dan full-stack Docker VPS Staging (`https://yata.preview-staging.my.id`) dengan proteksi preview `noindex` + panduan production VPS (`docs/deployment-production-vps.md` & `.pdf`)
+
+### Phase 6 — Payload CMS 3.93, Admin UI Redesign & Docker VPS (Completed)
+- [x] `[Neon]` Implementasi koleksi Payload CMS (`Stories`, `Programs`, `TeamMembers`, `ContactSubmissions`, `Media`, `Users`) + Global (`SiteSettings`), Local API queries (`src/lib/payload-queries.ts` dengan fallback static data), dan Server Action form kontak (`src/app/(frontend)/contact/actions.ts`)
+- [x] `[Neon]` Redesign YATA Admin UI (`AdminDashboardView`, `AdminDashboardClient` dengan tombol 1-klik Seed, `AdminNav` terintegrasi `useNav()`, `AdminIcon` favicon emblem, serta tombol **Keluar** di header & sidebar)
+- [x] `[Neon]` Setup produksi Docker Compose (`Dockerfile`, `docker-compose.yml`, `.dockerignore`, migrasi awal Postgres) + Caddy HTTPS di VPS staging dan dokumentasi production (`docs/deployment-production-vps.md` & `docs/deployment-production-vps.pdf`)
+- [x] `[Neon]` Aktifkan mode preview `noindex` & blokir crawl secara default (`NEXT_PUBLIC_ALLOW_INDEXING=false` di `robots.ts`, `sitemap.ts`, `seo.ts`, `layout.tsx`, `next.config.ts`)
 
 ---
 
@@ -114,7 +118,7 @@
 
 ## 5. Definition of Done
 
-- [x] Static FE phases (Phase 0–5 UX/SEO/A11y/build/E2E) verified; Phase 6 CMS wiring & Vercel deploy tracked next
+- [x] Static FE phases (Phase 0–5 UX/SEO/A11y/build/E2E) and Phase 6 (Payload CMS 3.93, Admin UI, Staging VPS & Production Runbook) verified and shipped
 - [x] `npx tsc --noEmit` exits `0`
 - [x] `npm run build` succeeds with zero warnings/errors on all `(frontend)` static routes
 - [x] Playwright multi-viewport check confirms zero horizontal overflow across `375px`, `430px`, `768px`, `1024px`, and `1440px`

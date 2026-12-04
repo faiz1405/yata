@@ -1,9 +1,19 @@
 import React from 'react'
 import Image from 'next/image'
+import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { EditorialReveal } from '@/components/frontend/motion/editorial-reveal'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
-export const WhatWeDoMerchandiseSection: React.FC = () => {
+export interface WhatWeDoMerchandiseSectionProps {
+	locale?: Locale
+}
+
+export const WhatWeDoMerchandiseSection: React.FC<WhatWeDoMerchandiseSectionProps> = ({
+	locale = DEFAULT_LOCALE,
+}) => {
+	const dict = getDictionary(locale)
+	const merchandiseHref = localizePath('/contact?type=merchandise', locale)
 	return (
 		<section
 			aria-labelledby='what-we-do-merchandise-heading'
@@ -87,17 +97,17 @@ export const WhatWeDoMerchandiseSection: React.FC = () => {
 							id='what-we-do-merchandise-heading'
 							className='font-signika font-light text-[36px] min-[390px]:text-[40px] lg:text-[64px] leading-[1.08] text-[#FCF7F8]'
 						>
-							Merchandise
+							{dict.whatWeDo.merchandiseHeading}
 						</h2>
 
 						<div className='hidden lg:flex justify-end'>
 							<YataPillButton
-								href='/contact?type=merchandise'
-								label='Hubungi Kami'
+								href={merchandiseHref}
+								label={dict.whatWeDo.merchandiseCta}
 								variant='sky-light'
 								size='md'
 								surfaceClassName='[@media(hover:hover)_and_(pointer:fine)]:group-hover/merch:bg-[#FCF7F8]'
-								ariaLabel='Hubungi Kami untuk pemesanan Merchandise YATA'
+								ariaLabel={dict.whatWeDo.merchandiseCtaAriaLabel}
 							/>
 						</div>
 					</div>
@@ -106,12 +116,12 @@ export const WhatWeDoMerchandiseSection: React.FC = () => {
 
 			<div className='lg:hidden mt-5 w-full max-w-[353px] sm:max-w-[440px] mx-auto flex justify-center'>
 				<YataPillButton
-					href='/contact?type=merchandise'
-					label='Hubungi Kami'
+					href={merchandiseHref}
+					label={dict.whatWeDo.merchandiseCta}
 					variant='sky-navy'
 					size='md'
 					fullWidthOnMobile
-					ariaLabel='Hubungi Kami untuk pemesanan Merchandise YATA'
+					ariaLabel={dict.whatWeDo.merchandiseCtaAriaLabel}
 				/>
 			</div>
 		</section>

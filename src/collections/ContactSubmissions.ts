@@ -95,6 +95,19 @@ export const ContactSubmissions: CollectionConfig = {
 			},
 		},
 		{
+			name: 'locale',
+			type: 'select',
+			label: 'Bahasa Formulir',
+			defaultValue: 'id',
+			options: [
+				{ label: 'Bahasa Indonesia (ID)', value: 'id' },
+				{ label: 'English (EN)', value: 'en' },
+			],
+			admin: {
+				position: 'sidebar',
+			},
+		},
+		{
 			name: 'adminNotes',
 			type: 'textarea',
 			label: 'Catatan Internal Tim YATA',

@@ -32,6 +32,19 @@ describe('API', () => {
     expect(siteSettings.contactEmail).toBeTruthy()
   })
 
+  it('supports querying localized id and en content via Local API', async () => {
+    const [programsId, programsEn, teamEn] = await Promise.all([
+      payload.find({ collection: 'programs', sort: 'sortOrder', locale: 'id' }),
+      payload.find({ collection: 'programs', sort: 'sortOrder', locale: 'en' }),
+      payload.find({ collection: 'team-members', sort: 'sortOrder', locale: 'en' }),
+    ])
+
+    expect(programsId.totalDocs).toBeGreaterThanOrEqual(5)
+    expect(programsEn.totalDocs).toBeGreaterThanOrEqual(5)
+    expect(programsEn.docs[0]?.description).toBeTruthy()
+    expect(teamEn.totalDocs).toBeGreaterThanOrEqual(4)
+  })
+
   it('enforces access control on contact-submissions when overrideAccess is false', async () => {
     await expect(
       payload.find({

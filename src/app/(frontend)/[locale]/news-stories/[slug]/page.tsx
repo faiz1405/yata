@@ -4,6 +4,14 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import {
+	DEFAULT_LOCALE,
+	isLocale,
+	localizePath,
+	SUPPORTED_LOCALES,
+	type Locale,
+} from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
+import {
 	type RichTextSpan,
 	type StoryBlock,
 	type StoryCategory,
@@ -15,30 +23,38 @@ import { getPublishedStories, getStoryBySlugFromCms } from '@/lib/payload-querie
 import { buildPageMetadata, buildStorySchema } from '@/lib/seo'
 
 export const generateStaticParams = async () => {
-	const stories = await getPublishedStories()
-	return stories.map((story) => ({
-		slug: story.slug,
-	}))
+	const stories = await getPublishedStories('id')
+	return SUPPORTED_LOCALES.flatMap((locale) =>
+		stories.map((story) => ({
+			locale,
+			slug: story.slug,
+		}))
+	)
 }
 
 export interface StoryDetailPageProps {
-	params: Promise<{ slug: string }>
+	params: Promise<{ locale: string; slug: string }>
 }
 
-const getCategoryBadgeLabel = (category: StoryCategory): string => {
+const getCategoryBadgeLabel = (category: StoryCategory, locale: Locale): string => {
+	const dict = getDictionary(locale)
 	if (category === 'Stories' || category === 'Insights') {
-		return 'Artikel'
+		return dict.news.categoryArticle
 	}
-	return 'Acara'
+	return dict.news.categoryEvent
 }
 
-export const generateMetadata = async ({ params }: StoryDetailPageProps): Promise<Metadata> => {
-	const { slug } = await params
-	const story = await getStoryBySlugFromCms(slug)
+export const generateMetadata = async ({
+	params,
+}: StoryDetailPageProps): Promise<Metadata> => {
+	const { locale: rawLocale, slug } = await params
+	const locale: Locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE
+	const dict = getDictionary(locale)
+	const story = await getStoryBySlugFromCms(slug, locale)
 
 	if (!story) {
 		return {
-			title: 'Artikel Tidak Ditemukan',
+			title: dict.news.notFoundTitle,
 			robots: { index: false, follow: false },
 		}
 	}
@@ -47,6 +63,7 @@ export const generateMetadata = async ({ params }: StoryDetailPageProps): Promis
 		title: story.title,
 		description: story.excerpt,
 		path: `/news-stories/${story.slug}`,
+		locale,
 		ogImage: story.image,
 		ogImageAlt: story.imageAlt,
 		type: 'article',
@@ -173,22 +190,27 @@ const renderStoryBlock = (block: StoryBlock, key: string) => {
 }
 
 const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
-	const { slug } = await params
-	const story = await getStoryBySlugFromCms(slug)
+	const { locale: rawLocale, slug } = await params
+	if (!isLocale(rawLocale)) {
+		notFound()
+	}
+
+	const locale: Locale = rawLocale
+	const dict = getDictionary(locale)
+	const story = await getStoryBySlugFromCms(slug, locale)
 
 	if (!story) {
 		notFound()
 	}
 
-	const badgeLabel = getCategoryBadgeLabel(story.category)
+	const badgeLabel = getCategoryBadgeLabel(story.category, locale)
 	const isPodcast = story.category === 'Podcast'
 	const hasLexicalContent = Boolean(story.lexicalContent?.root?.children?.length)
 	const hasRichContent = Boolean(story.richSections && story.richSections.length > 0)
 
 	return (
 		<article className='bg-[#FCF7F8] text-[#131A33] overflow-x-clip'>
-			<JsonLd data={buildStorySchema(story)} />
-			{/* Hero Section */}
+			<JsonLd data={buildStorySchema(story, locale)} />
 			<header className='relative overflow-hidden bg-[#131A33] text-[#FCF7F8]'>
 				<div
 					aria-hidden='true'
@@ -248,10 +270,10 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 									<YataPillButton
 										href={story.youtubeUrl}
 										external
-										label='Tonton di YouTube'
+										label={dict.news.watchOnYoutube}
 										variant='sky-light'
 										size='md'
-										ariaLabel='Tonton episode lengkap di YouTube (buka di tab baru)'
+										ariaLabel={dict.news.watchOnYoutubeAriaLabel}
 									/>
 								)}
 							</HeroEntrance>
@@ -262,7 +284,9 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 								className='order-3 lg:order-none text-center lg:text-left'
 							>
 								<p className='font-dm-sans text-[14px] leading-[32px] text-[#FCF7F8]'>
-									<span>Ditulis Oleh {story.author}</span>
+									<span>
+										{dict.news.writtenByPrefix} {story.author}
+									</span>
 									<span aria-hidden='true' className='font-semibold'>
 										{' '}
 										•{' '}
@@ -275,20 +299,19 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 				</div>
 			</header>
 
-			{/* Editorial Content + Sticky Balik Rail */}
 			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 pt-14 sm:pt-16 lg:pt-[40px] pb-16 sm:pb-24 lg:pb-[128px]'>
 				<div className='grid grid-cols-1 lg:grid-cols-12 gap-11 lg:gap-8 items-start'>
 					<aside
-						aria-label='Navigasi kembali'
+						aria-label={dict.news.backAsideAriaLabel}
 						className='order-last lg:order-none lg:col-span-3 lg:sticky lg:top-[120px]'
 					>
 						<YataPillButton
-							href='/news-stories'
-							label='Balik'
+							href={localizePath('/news-stories', locale)}
+							label={dict.news.backLabel}
 							variant='plum'
 							size='sm'
 							fullWidthOnMobile
-							ariaLabel='Kembali ke daftar Kabar & Inspirasi'
+							ariaLabel={dict.news.backAriaLabel}
 						/>
 					</aside>
 
@@ -312,7 +335,7 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 											id='section-references'
 											className='font-signika font-normal text-[32px] sm:text-[36px] leading-[1.2] tracking-[0.16px] sm:tracking-[0.18px] text-[#70095D]'
 										>
-											References
+											{dict.news.referencesHeading}
 										</h2>
 
 										<ul className='flex flex-col gap-6 font-dm-sans text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] tracking-[0.08px] sm:tracking-normal text-[#131A33]'>
@@ -384,7 +407,7 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 											id='section-references'
 											className='font-signika font-normal text-[32px] sm:text-[36px] leading-[1.2] tracking-[0.16px] sm:tracking-[0.18px] text-[#70095D]'
 										>
-											References
+											{dict.news.referencesHeading}
 										</h2>
 
 										<ul className='flex flex-col gap-6 font-dm-sans text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] tracking-[0.08px] sm:tracking-normal text-[#131A33]'>
@@ -441,7 +464,7 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 											id='section-key-takeaways'
 											className='font-signika font-normal text-[32px] sm:text-[36px] leading-[1.2] tracking-[0.16px] sm:tracking-[0.18px] text-[#70095D]'
 										>
-											Poin Penting
+											{dict.news.keyTakeawaysHeading}
 										</h2>
 										<ul className='list-disc pl-5 sm:pl-6 flex flex-col gap-2.5 font-dm-sans text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] tracking-[0.08px] sm:tracking-normal text-[#131A33]'>
 											{story.keyTakeaways.map((point) => (

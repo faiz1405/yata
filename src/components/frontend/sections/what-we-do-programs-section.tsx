@@ -2,6 +2,8 @@
 
 import React, { useRef, useState } from 'react'
 import Image from 'next/image'
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import { WHAT_WE_DO_CARDS, type WhatWeDoCardItem } from '@/data/yata-data'
 import {
 	EditorialReveal,
@@ -30,6 +32,7 @@ const SparkleBulletIcon: React.FC<SparkleBulletIconProps> = ({ color }) => (
 
 interface WhatWeDoProgramCardProps {
 	card: WhatWeDoCardItem
+	locale: Locale
 	mobileTilt?: 'left' | 'right'
 	isTouchPreview: boolean
 	onTogglePreview: (slug: string) => void
@@ -39,12 +42,14 @@ interface WhatWeDoProgramCardProps {
 
 const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 	card,
+	locale,
 	mobileTilt,
 	isTouchPreview,
 	onTogglePreview,
 	onClosePreview,
 	offsetClass = '',
 }) => {
+	const dict = getDictionary(locale)
 	const triggerButtonRef = useRef<HTMLButtonElement | null>(null)
 	const isSky = card.tone === 'sky'
 	const resolvedMobileTilt = mobileTilt ?? card.tilt
@@ -148,7 +153,7 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 									<button
 										type='button'
 										onClick={handleCloseWithFocus}
-										aria-label={`Tutup rincian ${titleFull}`}
+										aria-label={`${dict.whatWeDo.programCloseAriaPrefix} ${titleFull}`}
 										className='inline-flex items-center justify-center min-h-11 min-w-11 -m-1.5 rounded-full shrink-0 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] active:scale-95 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]'
 									>
 										<img
@@ -201,7 +206,7 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 					tabIndex={0}
 					aria-expanded={isTouchPreview}
 					aria-controls={panelId}
-					aria-label={`${titleFull} — lihat rincian program`}
+					aria-label={`${titleFull} — ${dict.whatWeDo.programCardAriaSuffix}`}
 					className='absolute inset-0 z-20 size-full rounded-[16px] cursor-pointer bg-transparent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#131A33] focus-visible:ring-offset-4'
 				/>
 			</div>
@@ -211,11 +216,14 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 
 export interface WhatWeDoProgramsSectionProps {
 	cards?: WhatWeDoCardItem[]
+	locale?: Locale
 }
 
 export const WhatWeDoProgramsSection: React.FC<WhatWeDoProgramsSectionProps> = ({
 	cards = WHAT_WE_DO_CARDS,
+	locale = DEFAULT_LOCALE,
 }) => {
+	const dict = getDictionary(locale)
 	const [previewSlug, setPreviewSlug] = useState<string | null>(null)
 
 	const rowOneCards = cards.filter((card) => card.row === 1)
@@ -240,7 +248,7 @@ export const WhatWeDoProgramsSection: React.FC<WhatWeDoProgramsSectionProps> = (
 						id='what-we-do-programs-heading'
 						className='inline-flex items-center justify-center h-[32px] lg:h-[35px] px-[18px] lg:px-5 rounded-[20px] border-[1.25px] border-[#131A33] font-signika font-light text-[14px] lg:text-[16px] leading-none text-[#131A33]'
 					>
-						Program Kami
+						{dict.whatWeDo.programsHeading}
 					</h2>
 				</EditorialReveal>
 
@@ -253,6 +261,7 @@ export const WhatWeDoProgramsSection: React.FC<WhatWeDoProgramsSectionProps> = (
 							<StaggerItem key={card.slug} className='min-w-0'>
 								<WhatWeDoProgramCard
 									card={card}
+									locale={locale}
 									mobileTilt={index % 2 === 0 ? 'left' : 'right'}
 									isTouchPreview={previewSlug === card.slug}
 									onTogglePreview={handleTogglePreview}
@@ -271,6 +280,7 @@ export const WhatWeDoProgramsSection: React.FC<WhatWeDoProgramsSectionProps> = (
 							<StaggerItem key={card.slug} className='min-w-0'>
 								<WhatWeDoProgramCard
 									card={card}
+									locale={locale}
 									mobileTilt={index % 2 === 0 ? 'right' : 'left'}
 									isTouchPreview={previewSlug === card.slug}
 									onTogglePreview={handleTogglePreview}
