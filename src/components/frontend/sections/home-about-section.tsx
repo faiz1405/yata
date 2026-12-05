@@ -2,17 +2,37 @@ import React from 'react'
 import Image from 'next/image'
 import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/get-dictionary'
+import type { HomePageContentData } from '@/data/yata-data'
 import { EditorialReveal } from '@/components/frontend/motion/editorial-reveal'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
 export interface HomeAboutSectionProps {
 	locale?: Locale
+	content?: HomePageContentData
 }
 
 export const HomeAboutSection: React.FC<HomeAboutSectionProps> = ({
 	locale = DEFAULT_LOCALE,
+	content,
 }) => {
 	const dict = getDictionary(locale)
+	const aboutHeading = content?.aboutHeading ?? dict.home.aboutHeading
+	const aboutParagraphs = content?.aboutParagraphs?.length
+		? content.aboutParagraphs
+		: [
+				dict.home.aboutParagraph1,
+				dict.home.aboutParagraph2,
+				dict.home.aboutParagraph3,
+			]
+	const desktopImage = content?.aboutImageDesktop ?? '/images/home/about-photo.png'
+	const desktopWidth = content?.aboutImageWidth ?? 736
+	const desktopHeight = content?.aboutImageHeight ?? 981
+	const mobileImage = content?.aboutImageMobile
+	const mobileWidth = content?.aboutImageMobileWidth ?? desktopWidth
+	const mobileHeight = content?.aboutImageMobileHeight ?? desktopHeight
+	const aboutImageAlt = content?.aboutImageAlt ?? dict.home.aboutImageAlt
+
 	return (
 		<section
 			aria-labelledby='home-about-heading'
@@ -31,7 +51,7 @@ export const HomeAboutSection: React.FC<HomeAboutSectionProps> = ({
 				</div>
 			</div>
 
-			<div className='relative z-10 max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 py-10 sm:py-20 lg:pt-[56px] lg:pb-[104px]'>
+			<PageContainer className='relative z-10 py-10 sm:py-20 lg:pt-[56px] lg:pb-[72px]'>
 				<EditorialReveal>
 					<span className='inline-flex items-center justify-center h-[32px] lg:h-[35px] px-[18px] lg:px-5 rounded-[20px] border-[1.25px] border-[#FCF7F8] font-signika font-light text-[14px] lg:text-[16px] leading-none text-[#FCF7F8]'>
 						{dict.home.aboutBadge}
@@ -41,30 +61,45 @@ export const HomeAboutSection: React.FC<HomeAboutSectionProps> = ({
 						id='home-about-heading'
 						className='mt-12 sm:mt-14 lg:mt-[72px] max-w-[948px] font-signika font-medium text-[28px] sm:text-[38px] lg:text-[48px] leading-[1.22] text-[#FCF7F8]'
 					>
-						{dict.home.aboutHeading}
+						{aboutHeading}
 					</h2>
 				</EditorialReveal>
 
-				<div className='mt-12 sm:mt-14 lg:mt-[72px] grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-center'>
-					<EditorialReveal className='hidden lg:block lg:col-span-7'>
-						<div className='relative w-full max-w-[706px] aspect-[706/429] rounded-[25px] overflow-hidden bg-[#7E2C65]'>
+				<div className='mt-12 sm:mt-14 lg:mt-[72px] flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-14 xl:gap-20 2xl:gap-[141px]'>
+					<EditorialReveal className='hidden lg:block shrink-0 lg:w-[52%] xl:w-[640px] 2xl:w-[706px]'>
+						<div className='w-full max-w-[706px] rounded-[25px] overflow-hidden bg-[#7E2C65]'>
 							<Image
-								src='/images/home/about-photo.png'
-								alt={dict.home.aboutImageAlt}
-								fill
-								sizes='(min-width: 1024px) 52vw, 100vw'
-								className='object-cover object-[50%_26%]'
+								src={desktopImage}
+								alt={aboutImageAlt}
+								width={desktopWidth}
+								height={desktopHeight}
+								sizes='(min-width: 1280px) 706px, (min-width: 1024px) 52vw, 100vw'
+								className='block w-full h-auto max-h-[680px] object-cover object-[50%_26%]'
 							/>
 						</div>
 					</EditorialReveal>
 
 					<EditorialReveal
 						delay={0.08}
-						className='lg:col-span-5 min-w-0 flex flex-col gap-10 lg:gap-11 sm:max-w-[464px]'
+						className='min-w-0 flex-1 flex flex-col gap-9 lg:gap-10 sm:max-w-[478px]'
 					>
-						<div className='flex flex-col gap-6 font-dm-sans font-normal text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#FCF7F8]'>
-							<p>{dict.home.aboutParagraph1}</p>
-							<p>{dict.home.aboutParagraph2}</p>
+						{mobileImage && (
+							<div className='lg:hidden w-full rounded-[20px] overflow-hidden bg-[#7E2C65]'>
+								<Image
+									src={mobileImage}
+									alt={aboutImageAlt}
+									width={mobileWidth}
+									height={mobileHeight}
+									sizes='(min-width: 640px) 505px, 92vw'
+									className='block w-full h-auto max-h-[520px] object-cover object-center'
+								/>
+							</div>
+						)}
+
+						<div className='flex flex-col gap-5 font-dm-sans font-normal text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#FCF7F8]'>
+							{aboutParagraphs.map((paragraph, index) => (
+								<p key={`home-about-p-${index}`}>{paragraph}</p>
+							))}
 						</div>
 
 						<YataPillButton
@@ -77,7 +112,7 @@ export const HomeAboutSection: React.FC<HomeAboutSectionProps> = ({
 						/>
 					</EditorialReveal>
 				</div>
-			</div>
+			</PageContainer>
 		</section>
 	)
 }

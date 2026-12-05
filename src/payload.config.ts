@@ -1,9 +1,11 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
+
+import { createYataLexicalEditor } from './lib/lexical-editor'
+import { PREVIEW_BREAKPOINTS } from './lib/preview'
 
 import { ContactSubmissions } from './collections/ContactSubmissions'
 import { Media } from './collections/Media'
@@ -11,6 +13,7 @@ import { Programs } from './collections/Programs'
 import { Stories } from './collections/Stories'
 import { TeamMembers } from './collections/TeamMembers'
 import { Users } from './collections/Users'
+import { HomePage } from './globals/HomePage'
 import { SiteSettings } from './globals/SiteSettings'
 import { migrations } from './migrations'
 
@@ -20,13 +23,22 @@ const dirname = path.dirname(filename)
 export default buildConfig({
 	admin: {
 		user: Users.slug,
+		theme: 'light',
 		meta: {
 			titleSuffix: '— YATA CMS',
+		},
+		livePreview: {
+			breakpoints: PREVIEW_BREAKPOINTS,
 		},
 		importMap: {
 			baseDir: path.resolve(dirname),
 		},
 		components: {
+			beforeLogin: [
+				'/components/admin/AdminLoginShowcase',
+				'/components/admin/AdminLoginHeader',
+			],
+			afterLogin: ['/components/admin/AdminLoginFooter'],
 			actions: ['/components/admin/AdminHeaderLocale'],
 			views: {
 				dashboard: {
@@ -41,7 +53,7 @@ export default buildConfig({
 		},
 	},
 	collections: [Stories, Programs, TeamMembers, ContactSubmissions, Media, Users],
-	globals: [SiteSettings],
+	globals: [HomePage, SiteSettings],
 	localization: {
 		locales: [
 			{
@@ -56,7 +68,7 @@ export default buildConfig({
 		defaultLocale: 'id',
 		fallback: true,
 	},
-	editor: lexicalEditor(),
+	editor: createYataLexicalEditor(),
 	secret: process.env.PAYLOAD_SECRET || '',
 	typescript: {
 		outputFile: path.resolve(dirname, 'payload-types.ts'),

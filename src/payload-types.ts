@@ -96,9 +96,11 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('id' | 'en') | ('id' | 'en')[];
   globals: {
+    'home-page': HomePage;
     'site-settings': SiteSetting;
   };
   globalsSelect: {
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: 'id' | 'en';
@@ -130,34 +132,27 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Kelola artikel edukasi keluarga, berita kolaborasi, cerita lapangan, dan episode podcast YATA.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "stories".
  */
 export interface Story {
   id: number;
+  /**
+   * Judul utama yang tampil pada kartu berita dan halaman baca.
+   */
   title: string;
   /**
-   * Otomatis dibuat dari judul jika dikosongkan.
+   * Tampil di bawah judul pada daftar Kabar & Inspirasi serta meta deskripsi.
    */
-  slug: string;
-  status: 'published' | 'draft';
-  category: 'News' | 'Stories' | 'Insights' | 'Podcast';
   excerpt: string;
-  date: string;
-  shortDate?: string | null;
-  isoDate: string;
-  author: string;
-  authorRole?: string | null;
-  durationOrReadTime: string;
-  coverImage?: (number | null) | Media;
   /**
-   * Dipakai jika belum mengunggah media baru.
+   * Khusus kategori Podcast: tempelkan link YouTube agar pemutar video tampil di halaman detail.
    */
-  fallbackImagePath?: string | null;
-  imageAlt: string;
   youtubeUrl?: string | null;
   /**
-   * Isi utama artikel untuk konten baru dari CMS. Jika kosong pada artikel bawaan, sistem otomatis merender layout editorial terstruktur.
+   * Gunakan toolbar di bagian atas editor (mirip CKEditor) untuk mengatur Heading, format teks, warna, perataan, daftar poin, tabel, atau menyisipkan gambar.
    */
   content?: {
     root: {
@@ -174,6 +169,21 @@ export interface Story {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Disarankan foto lanskap (rasio 16:10 atau 16:9) dengan pencahayaan terang dan jelas.
+   */
+  coverImage?: (number | null) | Media;
+  /**
+   * Membantu pembaca tunanetra & SEO. Jika dikosongkan, sistem otomatis mengisi dari judul artikel.
+   */
+  imageAlt: string;
+  author: string;
+  authorRole?: string | null;
+  durationOrReadTime: string;
+  fallbackImagePath?: string | null;
+  /**
+   * Kosongkan jika artikel berupa kabar kegiatan umum tanpa kutipan akademik.
+   */
   references?:
     | {
         citationPrefix: string;
@@ -184,15 +194,38 @@ export interface Story {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Pilih Draf jika artikel belum siap dilihat publik.
+   */
+  status: 'published' | 'draft';
+  /**
+   * Menentukan label filter di halaman Kabar & Inspirasi.
+   */
+  category: 'News' | 'Stories' | 'Insights' | 'Podcast';
+  /**
+   * Gunakan format Tahun-Bulan-Tanggal (mis. 2026-12-04). Format tampilan di website dibuat otomatis.
+   */
+  isoDate: string;
+  /**
+   * Biarkan kosong agar dibuat otomatis dari judul artikel.
+   */
+  slug: string;
+  date: string;
+  shortDate?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Pustaka seluruh foto sampul artikel, dokumentasi program, dan potret pengurus.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
+  /**
+   * Jelaskan secara singkat apa yang tampak di foto untuk aksesibilitas dan mesin pencari.
+   */
   alt: string;
   updatedAt: string;
   createdAt: string;
@@ -207,49 +240,88 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Kelola kartu pilar program yang tampil di halaman Upaya Kami (/what-we-do).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "programs".
  */
 export interface Program {
   id: number;
-  slug: string;
-  sortOrder: number;
-  showOnHomepage?: boolean | null;
+  /**
+   * Baris atas pada judul kartu program (2–3 kata).
+   */
   titleLine1: string;
+  /**
+   * Baris bawah kelanjutan judul agar tampilan kartu tetap proporsional.
+   */
   titleLine2: string;
-  tone: 'sky' | 'plum';
-  tilt: 'left' | 'right';
-  row: '1' | '2';
+  /**
+   * Ditampilkan pada pengantar dan detail kartu halaman Upaya Kami.
+   */
   description: string;
+  /**
+   * Tambahkan 3–5 poin konkret kegiatan yang dijalankan dalam program ini.
+   */
   bullets?:
     | {
         text: string;
         id?: string | null;
       }[]
     | null;
-  homepageImage?: (number | null) | Media;
+  /**
+   * Foto dokumentasi program pada halaman Upaya Kami.
+   */
   programImage?: (number | null) | Media;
-  fallbackHomeImage?: string | null;
-  fallbackProgramImage?: string | null;
+  /**
+   * Jika dibiarkan kosong saat membuat baru, otomatis terisi dari judul program.
+   */
   imageAlt: string;
+  row: '1' | '2';
+  tone: 'sky' | 'plum';
+  tilt: 'left' | 'right';
+  fallbackProgramImage?: string | null;
+  /**
+   * Angka lebih kecil tampil lebih awal (1, 2, 3, dst).
+   */
+  sortOrder: number;
+  /**
+   * Otomatis terisi dari judul program jika dikosongkan.
+   */
+  slug: string;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Daftar profil dewan pembina, pengurus, dan tim inti Yayasan Aswana Tumbuh Ananda.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "team-members".
  */
 export interface TeamMember {
   id: number;
+  /**
+   * Berlaku sama untuk tampilan Bahasa Indonesia maupun Inggris.
+   */
   name: string;
+  /**
+   * Dapat disesuaikan terjemahannya saat beralih ke mode English (EN).
+   */
   role: string;
-  sortOrder: number;
+  /**
+   * Unggah foto potret dengan wajah terlihat jelas (rasio 3:4 atau 4:5 disarankan).
+   */
   photo?: (number | null) | Media;
   fallbackPhotoPath?: string | null;
+  /**
+   * Mengatur urutan kemunculan kartu di halaman Tentang Kami (1 = paling awal).
+   */
+  sortOrder: number;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Kotak masuk pesan dari halaman Hubungi Kami (pertanyaan umum, kolaborasi, sponsor, relawan, dan merchandise).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-submissions".
  */
@@ -260,19 +332,30 @@ export interface ContactSubmission {
   phone: string;
   subject: string;
   question?: string | null;
-  inquiryType: 'general' | 'collab' | 'sponsor' | 'join' | 'merchandise';
+  /**
+   * Perbarui status setelah pesan dibalas melalui email atau WhatsApp.
+   */
   status: 'baru' | 'diproses' | 'selesai';
-  locale?: ('id' | 'en') | null;
+  /**
+   * Hanya terlihat oleh admin di dalam CMS (tidak tampil ke publik).
+   */
   adminNotes?: string | null;
+  inquiryType: 'general' | 'collab' | 'sponsor' | 'join' | 'merchandise';
+  locale?: ('id' | 'en') | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Kelola akun anggota tim yang memiliki akses masuk ke dalam YATA CMS.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  /**
+   * Ditampilkan sebagai sapaan pada halaman Dasbor Utama.
+   */
   name?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -390,21 +473,15 @@ export interface PayloadMigration {
  */
 export interface StoriesSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
-  status?: T;
-  category?: T;
   excerpt?: T;
-  date?: T;
-  shortDate?: T;
-  isoDate?: T;
+  youtubeUrl?: T;
+  content?: T;
+  coverImage?: T;
+  imageAlt?: T;
   author?: T;
   authorRole?: T;
   durationOrReadTime?: T;
-  coverImage?: T;
   fallbackImagePath?: T;
-  imageAlt?: T;
-  youtubeUrl?: T;
-  content?: T;
   references?:
     | T
     | {
@@ -415,6 +492,12 @@ export interface StoriesSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  status?: T;
+  category?: T;
+  isoDate?: T;
+  slug?: T;
+  date?: T;
+  shortDate?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -423,14 +506,8 @@ export interface StoriesSelect<T extends boolean = true> {
  * via the `definition` "programs_select".
  */
 export interface ProgramsSelect<T extends boolean = true> {
-  slug?: T;
-  sortOrder?: T;
-  showOnHomepage?: T;
   titleLine1?: T;
   titleLine2?: T;
-  tone?: T;
-  tilt?: T;
-  row?: T;
   description?: T;
   bullets?:
     | T
@@ -438,11 +515,14 @@ export interface ProgramsSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
-  homepageImage?: T;
   programImage?: T;
-  fallbackHomeImage?: T;
-  fallbackProgramImage?: T;
   imageAlt?: T;
+  row?: T;
+  tone?: T;
+  tilt?: T;
+  fallbackProgramImage?: T;
+  sortOrder?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -453,9 +533,9 @@ export interface ProgramsSelect<T extends boolean = true> {
 export interface TeamMembersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
-  sortOrder?: T;
   photo?: T;
   fallbackPhotoPath?: T;
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -469,10 +549,10 @@ export interface ContactSubmissionsSelect<T extends boolean = true> {
   phone?: T;
   subject?: T;
   question?: T;
-  inquiryType?: T;
   status?: T;
-  locale?: T;
   adminNotes?: T;
+  inquiryType?: T;
+  locale?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -559,7 +639,101 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Informasi kontak resmi, alamat operasional, serta profil mitra Jakarta Behavior Center.
+ * Kelola gambar banner (desktop & mobile), Sekilas Tentang Kami, kartu Program Beranda, serta judul seksi Kabar Terbaru.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  /**
+   * Tampil pada layar laptop/desktop. Jika kosong, sistem otomatis memakai gambar bawaan YATA.
+   */
+  heroImage?: (number | null) | Media;
+  /**
+   * Gambar khusus layar HP/ponsel. Biarkan kosong jika ingin memakai gambar desktop.
+   */
+  heroImageMobile?: (number | null) | Media;
+  /**
+   * Judul besar di atas gambar banner Beranda. Biarkan kosong untuk memakai judul bawaan YATA sesuai bahasa aktif.
+   */
+  heroHeading?: string | null;
+  /**
+   * Teks singkat pendamping judul di area banner. Biarkan kosong untuk memakai teks bawaan YATA.
+   */
+  heroDescription?: string | null;
+  /**
+   * Membantu aksesibilitas pembaca layar & SEO. Otomatis memakai judul banner bila kosong.
+   */
+  heroImageAlt?: string | null;
+  /**
+   * Foto yang tampil di sisi kiri pada layar desktop/laptop.
+   */
+  aboutImage?: (number | null) | Media;
+  /**
+   * Unggah foto khusus versi HP jika ingin menampilkannya di layar mobile.
+   */
+  aboutImageMobile?: (number | null) | Media;
+  /**
+   * Teks besar utama pada blok Tentang Kami. Biarkan kosong untuk memakai judul bawaan YATA.
+   */
+  aboutHeading?: string | null;
+  /**
+   * Tekan Enter untuk memisahkan antar paragraf agar tampil rapi di website.
+   */
+  aboutDescription?: string | null;
+  /**
+   * Membantu aksesibilitas & SEO; otomatis memakai keterangan bawaan bila dikosongkan.
+   */
+  aboutImageAlt?: string | null;
+  /**
+   * Judul utama di atas daftar kartu Program halaman Beranda. Biarkan kosong untuk memakai judul bawaan YATA.
+   */
+  programsHeading?: string | null;
+  /**
+   * Tambahkan atau kurangi kartu sesuai kebutuhan (bisa kurang atau lebih dari 5). Jika daftar kosong, sistem otomatis menampilkan 5 kartu bawaan YATA.
+   */
+  programCards?:
+    | {
+        /**
+         * Foto kartu untuk layar desktop/tablet. Disarankan diunggah agar tampil optimal.
+         */
+        image?: (number | null) | Media;
+        /**
+         * Foto khusus layar HP/ponsel. Biarkan kosong jika memakai gambar desktop.
+         */
+        imageMobile?: (number | null) | Media;
+        /**
+         * Baris atas judul kartu agar pemotongan baris rapi.
+         */
+        titleLine1?: string | null;
+        /**
+         * Baris kedua judul kartu (opsional bila judul 1 baris).
+         */
+        titleLine2?: string | null;
+        /**
+         * Teks penjelasan yang tampil saat kartu disentuh atau diklik.
+         */
+        description?: string | null;
+        tiltDirection: 'auto' | 'left' | 'right';
+        /**
+         * Membantu aksesibilitas pembaca layar & SEO.
+         */
+        imageAlt?: string | null;
+        fallbackSlug?: string | null;
+        fallbackImagePath?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * 3 berita terbaru otomatis diambil dari menu Konten Website → Kabar & Inspirasi.
+   */
+  newsHeading?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Kelola identitas resmi yayasan, alamat kantor & nomor kontak di footer, serta informasi mitra Jakarta Behavior Center (JBC).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -568,6 +742,9 @@ export interface SiteSetting {
   id: number;
   organizationName: string;
   legalName: string;
+  /**
+   * Tampil sebagai ringkasan identitas yayasan di footer dan metadata.
+   */
   tagline?: string | null;
   operationalAddress: string;
   addressCity: string;
@@ -577,10 +754,48 @@ export interface SiteSetting {
   jbcSection: {
     jbcName: string;
     jbcUrl: string;
+    /**
+     * Tampil pada kartu kemitraan JBC di halaman publik (mendukung versi ID & EN).
+     */
     jbcDescription: string;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  heroImage?: T;
+  heroImageMobile?: T;
+  heroHeading?: T;
+  heroDescription?: T;
+  heroImageAlt?: T;
+  aboutImage?: T;
+  aboutImageMobile?: T;
+  aboutHeading?: T;
+  aboutDescription?: T;
+  aboutImageAlt?: T;
+  programsHeading?: T;
+  programCards?:
+    | T
+    | {
+        image?: T;
+        imageMobile?: T;
+        titleLine1?: T;
+        titleLine2?: T;
+        description?: T;
+        tiltDirection?: T;
+        imageAlt?: T;
+        fallbackSlug?: T;
+        fallbackImagePath?: T;
+        id?: T;
+      };
+  newsHeading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

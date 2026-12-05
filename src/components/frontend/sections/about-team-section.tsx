@@ -8,6 +8,7 @@ import {
 	StaggerItem,
 	StaggerList,
 } from '@/components/frontend/motion/editorial-reveal'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 
 export interface AboutTeamSectionProps {
 	members?: AboutTeamMember[]
@@ -24,7 +25,7 @@ export const AboutTeamSection: React.FC<AboutTeamSectionProps> = ({
 			aria-labelledby='about-team-heading'
 			className='bg-[#FCF7F8] text-[#131A33] py-14 sm:py-20 lg:pt-[76px] lg:pb-[64px]'
 		>
-			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
+			<PageContainer>
 				<EditorialReveal>
 					<div className='grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 items-start'>
 						<div className='lg:col-span-5'>
@@ -85,7 +86,7 @@ export const AboutTeamSection: React.FC<AboutTeamSectionProps> = ({
 						</StaggerItem>
 					))}
 				</StaggerList>
-			</div>
+			</PageContainer>
 		</section>
 	)
 }

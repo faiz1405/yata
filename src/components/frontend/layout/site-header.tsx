@@ -16,6 +16,8 @@ import {
 	EASE_OUT,
 } from '@/components/frontend/motion/editorial-reveal'
 import { LanguageSwitcher } from '@/components/frontend/ui/language-switcher'
+import { PageContainer } from '@/components/frontend/ui/page-container'
+import { SlideUpButtonLabel } from '@/components/frontend/ui/slide-up-button-label'
 import { YataLogo } from '@/components/frontend/ui/yata-logo'
 
 interface HeaderNavItem {
@@ -46,24 +48,25 @@ const HeaderContactButton: React.FC<HeaderContactButtonProps> = ({
 		<Link
 			href={href}
 			onClick={onNavigate}
+			data-header-cta=''
 			tabIndex={0}
 			aria-label={label}
-			className={`group relative inline-flex items-center min-h-11 rounded-[20px] focus:outline-hidden focus-visible:ring-2 active:scale-[0.97] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${focusRingClass}`}
+			className={`group relative inline-flex items-center min-h-11 rounded-[20px] focus:outline-hidden focus-visible:ring-2 active:scale-[0.97] transition-[scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:scale-100 ${focusRingClass}`}
 		>
 			<span className='inline-flex items-center justify-center h-[40px] min-w-[154px] px-6 rounded-[20px] bg-[#5398D3] [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-[#3B82BE] group-focus-visible:bg-[#3B82BE] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] text-[#FCF7F8] font-signika text-[18px] font-normal leading-none whitespace-nowrap'>
-				{label}
+				<SlideUpButtonLabel label={label} />
 			</span>
 
 			<span
 				aria-hidden='true'
-				className='pointer-events-none absolute left-[calc(100%+4px)] top-1/2 -translate-y-1/2 inline-flex items-center justify-center h-[40px] w-[40px] opacity-0 scale-[0.92] -translate-x-2 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:scale-100 group-focus-visible:translate-x-0 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity motion-reduce:transform-none'
+				className='pointer-events-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:pointer-events-auto group-focus-visible:pointer-events-auto absolute left-full top-1/2 -translate-y-1/2 pl-[4px] inline-flex items-center justify-center h-[40px] w-[44px] opacity-0 scale-[0.92] -translate-x-2 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:scale-100 group-focus-visible:translate-x-0 transition-[translate,scale,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity motion-reduce:scale-100 motion-reduce:translate-x-0'
 			>
 				<img
 					src='/images/header/cta-sparkle-kv.svg'
 					alt=''
 					width={40}
 					height={40}
-					className='block shrink-0'
+					className='block size-[40px] shrink-0'
 				/>
 			</span>
 		</Link>
@@ -300,16 +303,16 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ locale = DEFAULT_LOCALE 
 	const useDarkInkHeader = isLightHeroPage && !isOverlayVisible
 
 	const headerSurfaceClass = isMenuOpen
-		? 'bg-transparent border-b border-transparent'
+		? 'bg-transparent shadow-none'
 		: isMenuExiting
-			? 'bg-[#131A33]/92 backdrop-blur-md border-b border-transparent'
+			? 'bg-[#131A33]/92 backdrop-blur-md shadow-none'
 			: isLightHeroPage
 				? hasScrolled
-					? 'bg-[#FCF7F8]/92 backdrop-blur-md border-b border-[#131A33]/10 shadow-sm'
-					: 'bg-transparent border-b border-transparent'
+					? 'bg-[#FCF7F8]/92 backdrop-blur-md shadow-[inset_0_-1px_0_0_rgba(19,26,51,0.1),0_1px_2px_0_rgba(0,0,0,0.05)]'
+					: 'bg-transparent shadow-none'
 				: hasScrolled
-					? 'bg-[#131A33]/92 backdrop-blur-md border-b border-white/10 shadow-sm'
-					: 'bg-gradient-to-b from-[#131A33]/55 via-[#131A33]/18 to-transparent border-b border-transparent'
+					? 'bg-[#131A33]/92 backdrop-blur-md shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.1),0_1px_2px_0_rgba(0,0,0,0.05)]'
+					: 'bg-gradient-to-b from-[#131A33]/55 via-[#131A33]/18 to-transparent shadow-none'
 
 	const handleToggleMenu = () => {
 		if (isMenuOpen) {
@@ -341,9 +344,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ locale = DEFAULT_LOCALE 
 	return (
 		<>
 			<header
-				className={`fixed top-0 inset-x-0 z-50 transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${headerSurfaceClass}`}
+				className={`fixed top-0 inset-x-0 z-50 border-0 transition-[background-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${headerSurfaceClass}`}
 			>
-				<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 lg:pr-16 xl:px-10 h-[84px] sm:h-[94px] flex items-center justify-between gap-4 lg:gap-6'>
+				<PageContainer className='h-[84px] sm:h-[94px] lg:h-auto lg:py-[18px] flex items-center justify-between gap-4 lg:gap-6'>
 					<Link
 						href={localizePath('/', locale)}
 						onClick={isMenuOpen ? handleCloseMenu : undefined}
@@ -380,12 +383,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ locale = DEFAULT_LOCALE 
 									<span>{item.label}</span>
 									<span
 										aria-hidden='true'
-										className={`absolute left-0 right-0 -bottom-0.5 h-[2px] origin-left rounded-full transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity ${
+										className={`absolute left-0 right-0 -bottom-0.5 h-[2px] origin-left rounded-full transition-transform duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:duration-[1ms] ${
 											useDarkInkHeader ? 'bg-[#131A33]' : 'bg-[#FCF7F8]'
 										} ${
 											active
-												? 'scale-x-100 opacity-100'
-												: 'scale-x-0 opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-x-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-focus-visible:scale-x-100 group-focus-visible:opacity-100'
+												? '[transform:scaleX(1)]'
+												: '[transform:scaleX(0)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:[transform:scaleX(1)] group-focus-visible:[transform:scaleX(1)]'
 										}`}
 									/>
 								</Link>
@@ -394,7 +397,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ locale = DEFAULT_LOCALE 
 					</nav>
 
 					<div className='flex items-center gap-3'>
-						<div className='hidden lg:flex items-center gap-3 xl:mr-6'>
+						<div className='hidden lg:flex items-center gap-3 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:has-[[data-header-cta]:hover]:[transform:translate3d(-44px,0,0)] has-[[data-header-cta]:focus-visible]:[transform:translate3d(-44px,0,0)]'>
 							<LanguageSwitcher
 								locale={locale}
 								variant={useDarkInkHeader ? 'desktop-light' : 'desktop-dark'}
@@ -416,7 +419,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ locale = DEFAULT_LOCALE 
 							onToggle={handleToggleMenu}
 						/>
 					</div>
-				</div>
+				</PageContainer>
 			</header>
 
 			<AnimatePresence onExitComplete={handleOverlayExitComplete}>

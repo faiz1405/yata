@@ -1,20 +1,22 @@
+/* YATA Admin Custom Components — Clean All-White SaaS Aesthetic */
+
 .iconFrame {
 	width: 34px;
 	height: 34px;
-	border-radius: 10px;
-	background: #fcf7f8;
-	border: 1px solid rgba(19, 26, 51, 0.1);
+	border-radius: 9px;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	box-shadow: 0 2px 6px rgba(19, 26, 51, 0.06);
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 	flex-shrink: 0;
 }
 
 .logoWrap {
 	display: inline-flex;
 	align-items: center;
-	gap: 12px;
+	gap: 11px;
 	user-select: none;
 }
 
@@ -25,20 +27,24 @@
 }
 
 .logoTitle {
-	font-size: 15px;
+	font-size: 14.5px;
 	font-weight: 700;
 	line-height: 1.2;
-	color: #131a33;
+	color: #0f172a;
 	letter-spacing: -0.01em;
 }
 
 .logoSubtitle {
-	font-size: 11px;
+	font-size: 11.5px;
 	font-weight: 500;
 	line-height: 1.3;
-	color: #5b6276;
+	color: #64748b;
 	margin-top: 2px;
 }
+
+/* ==========================================================================
+   TOP HEADER ACTIONS & LOCALE STATUS
+   ========================================================================== */
 
 .headerActions {
 	display: inline-flex;
@@ -46,25 +52,26 @@
 	gap: 8px;
 }
 
-.statusBadge {
+.localeHintBadge {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	height: 32px;
+	height: 36px;
 	padding: 0 12px;
-	border-radius: 9999px;
-	background: #eef8fe;
-	border: 1px solid rgba(37, 99, 154, 0.22);
-	color: #131a33;
-	font-size: 12px;
+	border-radius: 8px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	color: #334155;
+	font-size: 12.5px;
 	font-weight: 600;
+	white-space: nowrap;
 }
 
-.statusDot {
+.localeDot {
 	width: 7px;
 	height: 7px;
 	border-radius: 9999px;
-	background: #25639a;
+	background: #2563eb;
 }
 
 .previewLink {
@@ -72,24 +79,25 @@
 	align-items: center;
 	gap: 6px;
 	min-height: 36px;
-	padding: 0 14px;
-	border-radius: 9999px;
+	padding: 0 13px;
+	border-radius: 8px;
 	background: #ffffff;
-	border: 1px solid rgba(19, 26, 51, 0.14);
-	color: #131a33;
+	border: 1px solid #cbd5e1;
+	color: #1e293b;
 	font-size: 12.5px;
 	font-weight: 600;
 	text-decoration: none;
-	transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .previewLink:hover {
-	background: #f5eff2;
-	border-color: rgba(112, 9, 93, 0.28);
+	background: #f8fafc;
+	border-color: #94a3b8;
+	color: #0f172a;
 }
 
 .previewLink:focus-visible {
-	outline: 2px solid #25639a;
+	outline: 2px solid #2563eb;
 	outline-offset: 2px;
 }
 
@@ -98,11 +106,11 @@
 	align-items: center;
 	gap: 6px;
 	min-height: 36px;
-	padding: 0 13px;
-	border-radius: 9999px;
-	background: #f9eef6;
-	border: 1px solid rgba(112, 9, 93, 0.22);
-	color: #70095d;
+	padding: 0 12px;
+	border-radius: 8px;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	color: #475569;
 	font-size: 12.5px;
 	font-weight: 600;
 	text-decoration: none;
@@ -110,43 +118,50 @@
 }
 
 .logoutLink:hover {
-	background: #70095d;
-	border-color: #70095d;
-	color: #fcf7f8;
+	background: #fef2f2;
+	border-color: #fecaca;
+	color: #dc2626;
 }
 
 .logoutLink:focus-visible {
-	outline: 2px solid #25639a;
+	outline: 2px solid #2563eb;
 	outline-offset: 2px;
 }
 
-/* Sidebar */
+/* ==========================================================================
+   CLEAN WHITE SIDEBAR NAVIGATION
+   ========================================================================== */
+
 .sidebarInner {
 	width: 100%;
 	min-height: 100%;
-	background: #f5eff2;
-	border-right: 1px solid rgba(19, 26, 51, 0.08);
-	padding: 18px 14px 20px;
+	background: #ffffff;
+	padding: 16px 12px 18px;
 	display: flex;
 	flex-direction: column;
-	gap: 22px;
+	gap: 20px;
 	box-sizing: border-box;
 }
 
 .sidebarBrandCard {
 	display: flex;
 	align-items: center;
-	gap: 12px;
-	padding: 12px 13px;
-	border-radius: 16px;
+	gap: 11px;
+	padding: 10px 12px;
+	border-radius: 12px;
 	background: #ffffff;
-	border: 1px solid rgba(19, 26, 51, 0.08);
-	box-shadow: 0 2px 8px rgba(19, 26, 51, 0.04);
+	border: 1px solid #e2e8f0;
 	text-decoration: none;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebarBrandCard:hover {
+	background: #f8fafc;
+	border-color: #cbd5e1;
 }
 
 .sidebarBrandCard:focus-visible {
-	outline: 2px solid #25639a;
+	outline: 2px solid #2563eb;
 	outline-offset: 2px;
 }
 
@@ -160,7 +175,7 @@
 .navGroup {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 3px;
 }
 
 .navGroupTitle {
@@ -168,9 +183,9 @@
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
-	color: #5b6276;
+	color: #64748b;
 	padding: 0 12px;
-	margin-bottom: 2px;
+	margin-bottom: 4px;
 }
 
 .navList {
@@ -179,82 +194,84 @@
 	padding: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 3px;
+	gap: 2px;
 }
 
 .navLink {
+	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 11px;
-	min-height: 40px;
-	padding: 8px 12px;
-	border-radius: 12px;
+	gap: 10px;
+	min-height: 38px;
+	padding: 7px 12px;
+	border-radius: 9px;
 	font-size: 13.5px;
 	font-weight: 500;
-	color: #31374d;
+	color: #475569;
 	text-decoration: none;
-	transition: background-color 0.15s ease, color 0.15s ease;
+	transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .navLink:hover {
-	background: rgba(19, 26, 51, 0.06);
-	color: #131a33;
+	background: #f8fafc;
+	color: #0f172a;
 }
 
 .navLink:focus-visible {
-	outline: 2px solid #25639a;
+	outline: 2px solid #2563eb;
 	outline-offset: 1px;
 }
 
 .navLinkActive {
-	background: #131a33;
-	color: #fcf7f8;
+	background: #eff6ff;
+	color: #1d4ed8;
 	font-weight: 600;
-	box-shadow: 0 2px 6px rgba(19, 26, 51, 0.14);
 }
 
 .navLinkActive:hover {
-	background: #1d2647;
-	color: #fcf7f8;
+	background: #dbeafe;
+	color: #1d4ed8;
 }
 
 .navIcon {
 	width: 17px;
 	height: 17px;
 	flex-shrink: 0;
+	opacity: 0.88;
 }
 
 .sidebarFooter {
-	padding-top: 12px;
-	border-top: 1px solid rgba(19, 26, 51, 0.08);
+	padding-top: 14px;
+	border-top: 1px solid #e2e8f0;
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 6px;
 }
 
 .sidebarSiteLink {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	min-height: 40px;
-	padding: 8px 12px;
-	border-radius: 12px;
-	background: #ffffff;
-	border: 1px solid rgba(19, 26, 51, 0.1);
+	min-height: 38px;
+	padding: 7px 12px;
+	border-radius: 9px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
 	font-size: 13px;
 	font-weight: 600;
-	color: #131a33;
+	color: #1e293b;
 	text-decoration: none;
-	transition: background-color 0.15s ease, border-color 0.15s ease;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .sidebarSiteLink:hover {
-	background: #eef8fe;
-	border-color: rgba(37, 99, 154, 0.25);
+	background: #eff6ff;
+	border-color: #bfdbfe;
+	color: #1d4ed8;
 }
 
 .sidebarSiteLink:focus-visible {
-	outline: 2px solid #25639a;
+	outline: 2px solid #2563eb;
 	outline-offset: 2px;
 }
 
@@ -262,92 +279,330 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	min-height: 40px;
-	padding: 8px 12px;
-	border-radius: 12px;
+	min-height: 38px;
+	padding: 7px 12px;
+	border-radius: 9px;
 	background: #ffffff;
-	border: 1px solid rgba(112, 9, 93, 0.18);
+	border: 1px solid #e2e8f0;
 	font-size: 13px;
 	font-weight: 600;
-	color: #70095d;
+	color: #64748b;
 	text-decoration: none;
 	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .sidebarLogoutLink:hover {
-	background: #70095d;
-	border-color: #70095d;
-	color: #fcf7f8;
+	background: #fef2f2;
+	border-color: #fecaca;
+	color: #dc2626;
 }
 
 .sidebarLogoutLink:focus-visible {
-	outline: 2px solid #25639a;
+	outline: 2px solid #2563eb;
 	outline-offset: 2px;
 }
 
-/* Dashboard View */
+/* ==========================================================================
+   FULLSCREEN SPLIT 2-COLUMN LOGIN COMPONENTS
+   ========================================================================== */
+
+.loginShowcase {
+	position: relative;
+	overflow: hidden;
+	background-color: #f8fafc;
+	background-image:
+		radial-gradient(circle at 18% 22%, rgba(37, 99, 235, 0.08), transparent 52%),
+		radial-gradient(#e2e8f0 1px, transparent 1px);
+	background-size: auto, 22px 22px;
+	border-bottom: 1px solid #e2e8f0;
+	padding: 28px 24px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 32px;
+}
+
+@keyframes loginPatternEnter {
+	from {
+		opacity: 0;
+		transform: scale(0.95);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes loginPatternFadeOnly {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes loginRibbonDrift {
+	0% {
+		transform: translate3d(0, 0, 0) rotate(0deg);
+	}
+	100% {
+		transform: translate3d(-12px, -14px, 0) rotate(-1.8deg);
+	}
+}
+
+@keyframes loginSparkleFloat {
+	0% {
+		transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+	}
+	100% {
+		transform: translate3d(0, -8px, 0) rotate(10deg) scale(1.04);
+	}
+}
+
+.loginPatternRibbonLayer {
+	position: absolute;
+	right: -130px;
+	bottom: -150px;
+	width: 580px;
+	pointer-events: none;
+	user-select: none;
+	will-change: transform, opacity;
+	animation: loginPatternEnter 580ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.loginPatternRibbon {
+	display: block;
+	width: 100%;
+	height: auto;
+	color: #2563eb;
+	opacity: 0.08;
+	will-change: transform;
+	animation: loginRibbonDrift 14s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate;
+}
+
+.loginPatternSparkleLayer {
+	position: absolute;
+	top: 56px;
+	right: 48px;
+	width: 72px;
+	height: 72px;
+	pointer-events: none;
+	user-select: none;
+	will-change: transform, opacity;
+	animation: loginPatternEnter 520ms cubic-bezier(0.23, 1, 0.32, 1) 80ms both;
+}
+
+.loginPatternSparkle {
+	display: block;
+	width: 100%;
+	height: 100%;
+	color: #3b82f6;
+	opacity: 0.12;
+	will-change: transform;
+	animation: loginSparkleFloat 9s cubic-bezier(0.77, 0, 0.175, 1) 80ms infinite alternate;
+}
+
+@media (min-width: 900px) {
+	.loginShowcase {
+		border-bottom: none;
+		border-right: 1px solid #e2e8f0;
+		padding: 44px 56px;
+		min-height: 100vh;
+	}
+
+	.loginPatternRibbonLayer {
+		right: -160px;
+		bottom: -180px;
+		width: 720px;
+	}
+
+	.loginPatternSparkleLayer {
+		top: 64px;
+		right: 64px;
+		width: 84px;
+		height: 84px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.loginPatternRibbonLayer,
+	.loginPatternSparkleLayer {
+		animation-name: loginPatternFadeOnly;
+		animation-delay: 0ms;
+	}
+
+	.loginPatternRibbon,
+	.loginPatternSparkle {
+		animation: none;
+	}
+}
+
+.loginShowcaseHead {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+}
+
+.loginShowcaseBody {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	max-width: 430px;
+}
+
+.loginShowcaseTitle {
+	margin: 0;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.25;
+	letter-spacing: -0.025em;
+	color: #0f172a;
+}
+
+@media (min-width: 1100px) {
+	.loginShowcaseTitle {
+		font-size: 32px;
+	}
+}
+
+.loginShowcaseDesc {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.65;
+	color: #64748b;
+}
+
+.loginShowcaseFoot {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+}
+
+.loginBackSiteLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 13.5px;
+	font-weight: 600;
+	color: #475569;
+	text-decoration: none;
+	transition: color 0.15s ease;
+}
+
+.loginBackSiteLink:hover {
+	color: #2563eb;
+}
+
+.loginFormHeader {
+	padding: 32px 24px 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.loginFormTitle {
+	margin: 0;
+	font-size: 24px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	color: #0f172a;
+}
+
+.loginFormSubtitle {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.5;
+	color: #64748b;
+}
+
+.loginFormFooter {
+	padding: 16px 24px 36px;
+}
+
+.loginHelpCaption {
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: #94a3b8;
+}
+
+@media (min-width: 900px) {
+	.loginFormHeader {
+		padding: 0 32px 22px;
+	}
+
+	.loginFormFooter {
+		padding: 18px 32px 0;
+	}
+}
+
+/* ==========================================================================
+   CLEAN ALL-WHITE DASHBOARD WORKSPACE
+   ========================================================================== */
+
 .dashboardContainer {
-	max-width: 1280px;
+	max-width: 1240px;
 	width: 100%;
 	margin: 0 auto;
-	padding: 28px 24px 56px;
+	padding: 28px 28px 56px;
 	display: flex;
 	flex-direction: column;
 	gap: 24px;
 }
 
 .heroBanner {
-	position: relative;
-	overflow: hidden;
-	border-radius: 22px;
-	padding: 28px 30px;
-	background: linear-gradient(125deg, #131a33 0%, #3d144a 55%, #70095d 100%);
-	color: #fcf7f8;
+	border-radius: 16px;
+	padding: 26px 28px;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-end;
+	align-items: center;
 	justify-content: space-between;
 	gap: 20px;
-	box-shadow: 0 12px 30px rgba(19, 26, 51, 0.12);
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
 
 .heroMeta {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
-	max-width: 620px;
-	position: relative;
-	z-index: 1;
+	gap: 6px;
+	max-width: 640px;
 }
 
 .heroDateBadge {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
+	gap: 6px;
 	align-self: flex-start;
-	padding: 5px 12px;
-	border-radius: 9999px;
-	background: rgba(160, 226, 250, 0.16);
-	border: 1px solid rgba(160, 226, 250, 0.36);
-	color: #a0e2fa;
+	padding: 4px 10px;
+	border-radius: 6px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	color: #475569;
 	font-size: 12px;
 	font-weight: 600;
 }
 
 .heroTitle {
-	margin: 0;
-	font-size: 28px;
+	margin: 2px 0 0;
+	font-size: 26px;
 	font-weight: 700;
-	line-height: 1.2;
+	line-height: 1.25;
 	letter-spacing: -0.02em;
-	color: #fcf7f8;
+	color: #0f172a;
 }
 
 .heroSubtitle {
 	margin: 0;
 	font-size: 14px;
 	line-height: 1.55;
-	color: rgba(252, 247, 248, 0.86);
+	color: #64748b;
 }
 
 .heroActions {
@@ -355,85 +610,132 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 10px;
-	position: relative;
-	z-index: 1;
 }
 
 .btnPrimary {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	min-height: 44px;
-	padding: 0 20px;
-	border-radius: 9999px;
-	background: #a0e2fa;
-	color: #131a33;
+	min-height: 40px;
+	padding: 0 18px;
+	border-radius: 9px;
+	background: #2563eb;
+	color: #ffffff;
 	font-size: 13.5px;
-	font-weight: 700;
-	border: none;
+	font-weight: 600;
+	border: 1px solid #2563eb;
 	text-decoration: none;
 	cursor: pointer;
-	transition: background-color 0.15s ease, transform 0.12s ease;
+	box-shadow: 0 1px 2px rgba(37, 99, 235, 0.18);
+	transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btnPrimary:hover {
-	background: #fcf7f8;
-}
-
-.btnPrimary:active {
-	transform: scale(0.98);
+	background: #1d4ed8;
+	border-color: #1d4ed8;
 }
 
 .btnSecondary {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	min-height: 44px;
-	padding: 0 18px;
-	border-radius: 9999px;
-	background: rgba(255, 255, 255, 0.12);
-	border: 1px solid rgba(252, 247, 248, 0.28);
-	color: #fcf7f8;
+	min-height: 40px;
+	padding: 0 16px;
+	border-radius: 9px;
+	background: #ffffff;
+	border: 1px solid #cbd5e1;
+	color: #1e293b;
 	font-size: 13.5px;
 	font-weight: 600;
 	text-decoration: none;
 	cursor: pointer;
-	transition: background-color 0.15s ease, transform 0.12s ease;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btnSecondary:hover {
-	background: rgba(255, 255, 255, 0.2);
+	background: #f8fafc;
+	border-color: #94a3b8;
 }
 
+/* Bilingual Workflow Guide Strip on Dashboard */
+.workflowBar {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 12px;
+	padding: 16px 18px;
+	border-radius: 14px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+}
+
+.workflowStep {
+	display: flex;
+	align-items: flex-start;
+	gap: 11px;
+}
+
+.workflowStepNum {
+	width: 24px;
+	height: 24px;
+	border-radius: 9999px;
+	background: #eff6ff;
+	border: 1px solid #bfdbfe;
+	color: #1d4ed8;
+	font-size: 12px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	margin-top: 1px;
+}
+
+.workflowStepText {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.workflowStepTitle {
+	font-size: 13px;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.workflowStepDesc {
+	font-size: 12px;
+	line-height: 1.45;
+	color: #64748b;
+}
+
+/* Stats Grid */
 .statsGrid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-	gap: 16px;
+	gap: 14px;
 }
 
 .statCard {
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	gap: 14px;
-	padding: 20px;
-	border-radius: 18px;
+	gap: 12px;
+	padding: 18px 20px;
+	border-radius: 14px;
 	background: #ffffff;
-	border: 1px solid rgba(19, 26, 51, 0.08);
+	border: 1px solid #e2e8f0;
 	text-decoration: none;
-	color: #131a33;
-	box-shadow: 0 2px 8px rgba(19, 26, 51, 0.03);
-	transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+	color: #0f172a;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .statCard:hover {
-	border-color: rgba(112, 9, 93, 0.28);
-	box-shadow: 0 8px 20px rgba(19, 26, 51, 0.06);
-	transform: translateY(-1px);
+	border-color: #93c5fd;
+	box-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.12);
 }
 
 .statCard:focus-visible {
-	outline: 2px solid #25639a;
+	outline: 2px solid #2563eb;
 	outline-offset: 2px;
 }
 
@@ -447,52 +749,56 @@
 .statLabel {
 	font-size: 13px;
 	font-weight: 600;
-	color: #5b6276;
+	color: #475569;
 }
 
 .statBadge {
-	font-size: 11px;
-	font-weight: 700;
+	font-size: 11.5px;
+	font-weight: 600;
 	padding: 3px 9px;
 	border-radius: 9999px;
-	background: #eef8fe;
-	color: #25639a;
+	background: #eff6ff;
+	color: #1d4ed8;
 }
 
-.statBadgePlum {
-	background: #f9eef6;
-	color: #70095d;
+.statBadgeWarning {
+	background: #fffbeb;
+	color: #b45309;
+}
+
+.statBadgeSuccess {
+	background: #ecfdf5;
+	color: #047857;
 }
 
 .statValue {
-	font-size: 32px;
-	font-weight: 800;
+	font-size: 30px;
+	font-weight: 700;
 	line-height: 1;
 	letter-spacing: -0.02em;
 	font-variant-numeric: tabular-nums;
-	color: #131a33;
+	color: #0f172a;
 }
 
 .statFoot {
 	font-size: 12px;
-	color: #5b6276;
+	color: #64748b;
 }
 
 .contentGrid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-	gap: 20px;
+	grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+	gap: 18px;
 }
 
 .panelCard {
 	background: #ffffff;
-	border: 1px solid rgba(19, 26, 51, 0.08);
-	border-radius: 20px;
+	border: 1px solid #e2e8f0;
+	border-radius: 16px;
 	padding: 22px;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	box-shadow: 0 2px 10px rgba(19, 26, 51, 0.03);
 }
 
 .panelHeader {
@@ -504,15 +810,15 @@
 
 .panelTitle {
 	margin: 0;
-	font-size: 17px;
+	font-size: 16px;
 	font-weight: 700;
-	color: #131a33;
+	color: #0f172a;
 }
 
 .panelLink {
 	font-size: 12.5px;
 	font-weight: 600;
-	color: #25639a;
+	color: #2563eb;
 	text-decoration: none;
 }
 
@@ -522,16 +828,16 @@
 
 .progressTrack {
 	width: 100%;
-	height: 8px;
+	height: 7px;
 	border-radius: 9999px;
-	background: #f2ecf0;
+	background: #f1f5f9;
 	overflow: hidden;
 }
 
 .progressFill {
 	height: 100%;
 	border-radius: 9999px;
-	background: linear-gradient(90deg, #70095d 0%, #25639a 100%);
+	background: #2563eb;
 	transition: width 0.25s ease;
 }
 
@@ -550,17 +856,17 @@
 	justify-content: space-between;
 	gap: 12px;
 	padding: 12px 14px;
-	border-radius: 14px;
-	background: #fcf7f8;
-	border: 1px solid rgba(19, 26, 51, 0.06);
+	border-radius: 10px;
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
 	text-decoration: none;
-	color: #131a33;
+	color: #0f172a;
 	transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .itemRow:hover {
-	background: #f5eff2;
-	border-color: rgba(112, 9, 93, 0.22);
+	background: #f8fafc;
+	border-color: #cbd5e1;
 }
 
 .itemRowMeta {
@@ -573,7 +879,7 @@
 .itemRowTitle {
 	font-size: 13.5px;
 	font-weight: 600;
-	color: #131a33;
+	color: #0f172a;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -581,7 +887,7 @@
 
 .itemRowSub {
 	font-size: 12px;
-	color: #5b6276;
+	color: #64748b;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -600,13 +906,15 @@
 }
 
 .checkDone {
-	background: #131a33;
-	color: #a0e2fa;
+	background: #ecfdf5;
+	color: #047857;
+	border: 1px solid #a7f3d0;
 }
 
 .checkPending {
-	border: 1.5px dashed rgba(19, 26, 51, 0.28);
-	color: #5b6276;
+	background: #f8fafc;
+	border: 1px dashed #cbd5e1;
+	color: #64748b;
 }
 
 .seedRow {
@@ -616,26 +924,26 @@
 	justify-content: space-between;
 	gap: 12px;
 	padding: 12px 14px;
-	border-radius: 14px;
-	background: #eef8fe;
-	border: 1px solid rgba(37, 99, 154, 0.2);
+	border-radius: 10px;
+	background: #eff6ff;
+	border: 1px solid #bfdbfe;
 }
 
 .seedButton {
-	min-height: 38px;
-	padding: 0 16px;
-	border-radius: 9999px;
+	min-height: 36px;
+	padding: 0 14px;
+	border-radius: 8px;
 	border: none;
-	background: #25639a;
-	color: #fcf7f8;
+	background: #2563eb;
+	color: #ffffff;
 	font-size: 12.5px;
-	font-weight: 700;
+	font-weight: 600;
 	cursor: pointer;
 	transition: background-color 0.15s ease;
 }
 
 .seedButton:hover:not(:disabled) {
-	background: #131a33;
+	background: #1d4ed8;
 }
 
 .seedButton:disabled {
@@ -643,12 +951,89 @@
 	cursor: not-allowed;
 }
 
+/* ==========================================================================
+   FORM LOCALE GUIDE BANNER (AdminLocaleBanner.tsx)
+   ========================================================================== */
+
+.localeBanner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px;
+	margin-bottom: 20px;
+	border-radius: 12px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+}
+
+.localeBannerActiveEn {
+	background: #eff6ff;
+	border-color: #bfdbfe;
+}
+
+.localeBannerLeft {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+}
+
+.localePill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 26px;
+	padding: 0 10px;
+	border-radius: 6px;
+	background: #0f172a;
+	color: #ffffff;
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	flex-shrink: 0;
+}
+
+.localePillEn {
+	background: #2563eb;
+}
+
+.localeBannerText {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.localeBannerTitle {
+	font-size: 13px;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.localeBannerSub {
+	font-size: 12px;
+	color: #64748b;
+}
+
+.inboxNoticeBanner {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 16px;
+	margin-bottom: 20px;
+	border-radius: 10px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	font-size: 12.5px;
+	color: #475569;
+}
+
 @media (max-width: 768px) {
 	.dashboardContainer {
-		padding: 18px 14px 40px;
+		padding: 18px 16px 40px;
 	}
 	.heroBanner {
-		padding: 22px 18px;
+		padding: 20px 18px;
 	}
 	.heroTitle {
 		font-size: 22px;

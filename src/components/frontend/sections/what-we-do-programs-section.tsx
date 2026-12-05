@@ -10,6 +10,7 @@ import {
 	StaggerItem,
 	StaggerList,
 } from '@/components/frontend/motion/editorial-reveal'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 
 interface SparkleBulletIconProps {
 	color: string
@@ -94,16 +95,22 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 						isSky ? 'bg-[#A0E2FA] text-[#131A33]' : 'bg-[#70095D] text-[#FCF7F8]'
 					}`}
 				>
-					{/* Default State Layer */}
+					{/* Layer 1: Default Photo + Bottom-Right Sparkle (Fades Out In Place) */}
 					<div
-						aria-hidden={isTouchPreview || undefined}
-						className={`pointer-events-none select-none min-w-0 flex flex-col justify-between h-full p-[8px] pb-5 md:p-[14px] md:pb-6 transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+						aria-hidden='true'
+						className={`pointer-events-none select-none absolute inset-0 z-0 transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
 							isTouchPreview
 								? 'opacity-0'
 								: 'opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0'
 						}`}
 					>
-						<div className='relative w-full h-[246px] min-[390px]:h-[254px] md:h-[314px] xl:h-[322px] rounded-[12px] overflow-hidden bg-[#131A33]/10'>
+						<div
+							className={`absolute inset-x-[8px] top-[8px] md:inset-x-[14px] md:top-[14px] h-[246px] min-[390px]:h-[254px] md:h-[314px] xl:h-[322px] rounded-[12px] overflow-hidden bg-[#131A33]/10 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
+								isTouchPreview
+									? '[transform:scale(0.97)]'
+									: '[transform:scale(1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:[transform:scale(0.97)]'
+							}`}
+						>
 							<Image
 								src={card.image}
 								alt={card.imageAlt}
@@ -113,76 +120,87 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 							/>
 						</div>
 
-						<div className='min-w-0 pt-4 md:pt-5 px-3 sm:px-4 flex items-end justify-between gap-4'>
-							<h3 className='min-w-0 font-dm-sans font-medium text-[24px] min-[390px]:text-[28px] md:text-[30px] xl:text-[34px] leading-[1.18] tracking-[-0.01em]'>
+						<div className='absolute inset-x-5 bottom-5 md:inset-x-7 md:bottom-7 xl:inset-x-8 xl:bottom-7 flex items-start justify-between gap-3 md:gap-4'>
+							<span className='invisible min-w-0 font-dm-sans font-medium text-[24px] min-[390px]:text-[28px] md:text-[30px] xl:text-[34px] leading-[1.15] tracking-[-0.01em]'>
 								<span className='block'>{card.titleLines[0]}</span>
 								<span className='block'>{card.titleLines[1]}</span>
-							</h3>
-
+							</span>
 							<img
 								src={card.badgeSrc}
 								alt=''
-								aria-hidden='true'
 								width={40}
 								height={40}
-								className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px] shrink-0 self-start mt-1'
+								className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px] shrink-0 mt-0.5'
 							/>
 						</div>
 					</div>
 
-					{/* Hover / Tap Variant2 Navy Overlay Layer */}
+					{/* Layer 2: Navy Backdrop Overlay */}
+					<div
+						aria-hidden='true'
+						className={`pointer-events-none absolute inset-0 z-10 bg-[#131A33] transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+							isTouchPreview
+								? 'opacity-100'
+								: 'opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100'
+						}`}
+					/>
+
+					{/* Layer 3: Stationary Hover Details + Top-Right Sparkle (Fades In Place) */}
 					<div
 						id={panelId}
 						aria-hidden={!isTouchPreview}
 						data-lenis-prevent={isTouchPreview ? '' : undefined}
-						onKeyDown={handleButtonKeyDown}
-						className={`absolute inset-0 min-w-0 bg-[#131A33] text-[#FCF7F8] p-5 md:p-7 xl:px-8 xl:py-7 flex flex-col justify-between overflow-y-auto transition-opacity duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+						onKeyDown={isTouchPreview ? handleButtonKeyDown : undefined}
+						className={`absolute inset-0 min-w-0 p-5 md:p-7 xl:px-8 xl:py-7 flex flex-col overflow-hidden transition-opacity duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] ${
 							isTouchPreview
-								? 'pointer-events-auto z-30 opacity-100'
-								: 'pointer-events-none select-none opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100'
+								? 'z-30 pointer-events-auto opacity-100'
+								: 'z-10 pointer-events-none select-none opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100'
 						}`}
 					>
-						<div className='min-w-0 flex flex-col gap-3 md:gap-5'>
-							<div className='min-w-0 flex items-start justify-between gap-3 md:gap-4'>
-								<p className='min-w-0 font-dm-sans font-medium text-[24px] min-[390px]:text-[26px] md:text-[30px] xl:text-[34px] leading-[1.15] tracking-[-0.01em] text-[#FCF7F8]'>
-									<span className='block'>{card.titleLines[0]}</span>
-									<span className='block'>{card.titleLines[1]}</span>
-								</p>
+						<div className='min-w-0 shrink-0 flex items-start justify-between gap-3 md:gap-4'>
+							<div
+								aria-hidden='true'
+								className='invisible select-none min-w-0 font-dm-sans font-medium text-[24px] min-[390px]:text-[28px] md:text-[30px] xl:text-[34px] leading-[1.15] tracking-[-0.01em]'
+							>
+								<span className='block'>{card.titleLines[0]}</span>
+								<span className='block'>{card.titleLines[1]}</span>
+							</div>
 
-								{isTouchPreview ? (
-									<button
-										type='button'
-										onClick={handleCloseWithFocus}
-										aria-label={`${dict.whatWeDo.programCloseAriaPrefix} ${titleFull}`}
-										className='inline-flex items-center justify-center min-h-11 min-w-11 -m-1.5 rounded-full shrink-0 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] active:scale-95 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]'
-									>
-										<img
-											src={card.badgeSrc}
-											alt=''
-											aria-hidden='true'
-											width={40}
-											height={40}
-											className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px]'
-										/>
-									</button>
-								) : (
+							{isTouchPreview ? (
+								<button
+									type='button'
+									onClick={handleCloseWithFocus}
+									aria-label={`${dict.whatWeDo.programCloseAriaPrefix} ${titleFull}`}
+									className='inline-flex items-center justify-center min-h-11 min-w-11 -m-1.5 rounded-full shrink-0 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A0E2FA] active:scale-95 transition-[scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]'
+								>
 									<img
 										src={card.badgeSrc}
 										alt=''
 										aria-hidden='true'
 										width={40}
 										height={40}
-										className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px] shrink-0 mt-0.5'
+										className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px]'
 									/>
-								)}
-							</div>
+								</button>
+							) : (
+								<img
+									src={card.badgeSrc}
+									alt=''
+									aria-hidden='true'
+									width={40}
+									height={40}
+									className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px] shrink-0 mt-0.5'
+								/>
+							)}
+						</div>
 
-							<p className='font-dm-sans font-normal text-[14px] min-[390px]:text-[15px] md:text-[17px] leading-[21px] md:leading-[25px] text-[#FCF7F8]/95 text-pretty max-w-[360px]'>
+						<div className='flex-1 min-h-0 overflow-y-auto no-scrollbar pt-4 md:pt-6 text-[#FCF7F8]'>
+							<p className='font-dm-sans font-normal text-[14px] min-[390px]:text-[15px] md:text-[17px] leading-[21px] md:leading-[25px] text-[#FCF7F8]/95 text-pretty max-w-[360px] md:min-h-[75px]'>
 								{card.description}
 							</p>
 
 							{card.bullets && card.bullets.length > 0 && (
-								<ul className='flex flex-col gap-1 md:gap-1.5 pt-0.5'>
+								<ul className='mt-6 md:mt-9 flex flex-col gap-1.5 md:gap-2'>
 									{card.bullets.map((item) => (
 										<li
 											key={item}
@@ -195,6 +213,38 @@ const WhatWeDoProgramCard: React.FC<WhatWeDoProgramCardProps> = ({
 								</ul>
 							)}
 						</div>
+					</div>
+
+					{/* Layer 4: Sliding Single Title Only (Bottom-Left -> Top-Left) */}
+					<div
+						className={`pointer-events-none relative z-40 grid size-full min-h-[363px] md:min-h-[476px] xl:h-[492px] p-5 md:p-7 xl:px-8 xl:py-7 transition-[grid-template-rows] duration-[280ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+							isTouchPreview
+								? '[grid-template-rows:0fr_auto_1fr]'
+								: '[grid-template-rows:1fr_auto_0fr] [@media(hover:hover)_and_(pointer:fine)]:group-hover:[grid-template-rows:0fr_auto_1fr]'
+						}`}
+					>
+						<div aria-hidden='true' className='min-h-0' />
+
+						<div className='min-w-0 flex items-start justify-between gap-3 md:gap-4'>
+							<h3
+								className={`min-w-0 font-dm-sans font-medium text-[24px] min-[390px]:text-[28px] md:text-[30px] xl:text-[34px] leading-[1.15] tracking-[-0.01em] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+									isSky
+										? isTouchPreview
+											? 'text-[#FCF7F8]'
+											: 'text-[#131A33] [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-[#FCF7F8]'
+										: 'text-[#FCF7F8]'
+								}`}
+							>
+								<span className='block'>{card.titleLines[0]}</span>
+								<span className='block'>{card.titleLines[1]}</span>
+							</h3>
+							<span
+								aria-hidden='true'
+								className='block w-[32px] h-[32px] md:w-[40px] md:h-[40px] shrink-0 mt-0.5'
+							/>
+						</div>
+
+						<div aria-hidden='true' className='min-h-0' />
 					</div>
 				</div>
 
@@ -242,7 +292,7 @@ export const WhatWeDoProgramsSection: React.FC<WhatWeDoProgramsSectionProps> = (
 			aria-labelledby='what-we-do-programs-heading'
 			className='bg-[#FCF7F8] text-[#131A33] pt-10 sm:pt-20 lg:pt-[96px] pb-14 sm:pb-24 lg:pb-[132px]'
 		>
-			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
+			<PageContainer>
 				<EditorialReveal>
 					<h2
 						id='what-we-do-programs-heading'
@@ -291,7 +341,7 @@ export const WhatWeDoProgramsSection: React.FC<WhatWeDoProgramsSectionProps> = (
 						))}
 					</StaggerList>
 				</div>
-			</div>
+			</PageContainer>
 		</section>
 	)
 }

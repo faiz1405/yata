@@ -7,6 +7,7 @@ import {
 	StaggerItem,
 	StaggerList,
 } from '@/components/frontend/motion/editorial-reveal'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 
 export interface AboutMissionSectionProps {
 	locale?: Locale
@@ -19,17 +20,18 @@ export const AboutMissionSection: React.FC<AboutMissionSectionProps> = ({
 	return (
 		<section
 			aria-labelledby='about-mission-heading'
-			className='bg-[#FCF7F8] px-4 sm:px-5 pt-10 sm:pt-12 lg:pt-[40px] pb-12 lg:pb-[48px]'
+			className='bg-[#FCF7F8] pt-10 sm:pt-12 lg:pt-[40px] pb-12 lg:pb-[48px]'
 		>
-			<div className='max-w-[1472px] mx-auto lg:relative lg:rounded-[25px] lg:overflow-hidden lg:min-h-[776px] lg:flex lg:flex-col lg:justify-end lg:bg-[#0E2841]'>
-				<div className='relative rounded-[25px] overflow-hidden min-h-[420px] sm:min-h-[480px] flex flex-col justify-end lg:block lg:static lg:min-h-0 lg:overflow-visible bg-[#0E2841] lg:bg-transparent'>
-					<Image
-						src='/images/about/mission-composite.png'
-						alt={dict.about.missionImageAlt}
-						fill
-						sizes='(min-width: 1512px) 1472px, 96vw'
-						className='object-cover object-[30%_center] lg:object-center'
-					/>
+			<PageContainer>
+				<div className='lg:relative lg:rounded-[25px] lg:overflow-hidden lg:min-h-[776px] lg:flex lg:flex-col lg:justify-end lg:bg-[#0E2841]'>
+					<div className='relative rounded-[25px] overflow-hidden min-h-[420px] sm:min-h-[480px] flex flex-col justify-end lg:block lg:static lg:min-h-0 lg:overflow-visible bg-[#0E2841] lg:bg-transparent'>
+						<Image
+							src='/images/about/mission-composite.png'
+							alt={dict.about.missionImageAlt}
+							fill
+							sizes='(min-width: 1512px) 1432px, 95vw'
+							className='object-cover object-[30%_center] lg:object-center'
+						/>
 
 					<div
 						aria-hidden='true'
@@ -99,7 +101,8 @@ export const AboutMissionSection: React.FC<AboutMissionSectionProps> = ({
 						</StaggerItem>
 					))}
 				</StaggerList>
-			</div>
+				</div>
+			</PageContainer>
 		</section>
 	)
 }

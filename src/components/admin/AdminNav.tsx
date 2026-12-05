@@ -1,11 +1,12 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useConfig, useNav } from '@payloadcms/ui'
 import { formatAdminURL } from 'payload/shared'
 import { AdminIcon } from './AdminIcon'
+import { AdminLivePreviewResizer } from './AdminLivePreviewResizer'
 import styles from './yata-admin.module.css'
 
 interface NavItemConfig {
@@ -21,9 +22,10 @@ interface NavGroupConfig {
 
 const NAV_GROUPS: NavGroupConfig[] = [
 	{
+		groupTitle: 'Ruang Kerja',
 		items: [
 			{
-				title: 'Dasbor',
+				title: 'Dasbor Utama',
 				href: '/admin',
 				icon: (
 					<svg
@@ -43,7 +45,32 @@ const NAV_GROUPS: NavGroupConfig[] = [
 		],
 	},
 	{
-		groupTitle: 'Konten Publik',
+		groupTitle: 'Halaman Utama',
+		items: [
+			{
+				title: 'Beranda',
+				href: '/admin/globals/home-page',
+				icon: (
+					<svg
+						className={styles.navIcon}
+						viewBox='0 0 24 24'
+						fill='none'
+						stroke='currentColor'
+						strokeWidth={1.9}
+						strokeLinecap='round'
+						strokeLinejoin='round'
+						aria-hidden='true'
+					>
+						<rect x='3' y='3' width='18' height='18' rx='2.5' />
+						<path d='M3 9h18' />
+						<path d='M9 21V9' />
+					</svg>
+				),
+			},
+		],
+	},
+	{
+		groupTitle: 'Konten Website',
 		items: [
 			{
 				title: 'Kabar & Inspirasi',
@@ -109,7 +136,7 @@ const NAV_GROUPS: NavGroupConfig[] = [
 				),
 			},
 			{
-				title: 'Media & Foto',
+				title: 'Galeri Media',
 				href: '/admin/collections/media',
 				icon: (
 					<svg
@@ -131,7 +158,7 @@ const NAV_GROUPS: NavGroupConfig[] = [
 		],
 	},
 	{
-		groupTitle: 'Interaksi & Situs',
+		groupTitle: 'Kotak Masuk & Sistem',
 		items: [
 			{
 				title: 'Pesan Kontak',
@@ -172,7 +199,7 @@ const NAV_GROUPS: NavGroupConfig[] = [
 				),
 			},
 			{
-				title: 'Users',
+				title: 'Akun Admin',
 				href: '/admin/collections/users',
 				icon: (
 					<svg
@@ -196,7 +223,50 @@ const NAV_GROUPS: NavGroupConfig[] = [
 export const AdminNav: React.FC = () => {
 	const pathname = usePathname()
 	const { config } = useConfig()
-	const { hydrated, navOpen, navRef, shouldAnimate } = useNav()
+	const { hydrated, navOpen, setNavOpen, navRef, shouldAnimate } = useNav()
+	const navOpenRef = useRef(navOpen)
+	const wasOpenBeforePreviewRef = useRef(false)
+	const isLivePreviewActiveRef = useRef(false)
+
+	useEffect(() => {
+		navOpenRef.current = navOpen
+	}, [navOpen])
+
+	useEffect(() => {
+		const syncLivePreviewSidebar = () => {
+			const isActive = Boolean(
+				document.querySelector('.live-preview-window--is-live-previewing')
+			)
+			if (isActive === isLivePreviewActiveRef.current) {
+				return
+			}
+
+			isLivePreviewActiveRef.current = isActive
+
+			if (isActive) {
+				const isDomOpen = Boolean(document.querySelector('aside.nav--nav-open'))
+				wasOpenBeforePreviewRef.current = navOpenRef.current || isDomOpen
+				setNavOpen(false)
+			} else if (wasOpenBeforePreviewRef.current) {
+				wasOpenBeforePreviewRef.current = false
+				setNavOpen(true)
+			}
+		}
+
+		syncLivePreviewSidebar()
+
+		const observer = new MutationObserver(syncLivePreviewSidebar)
+		observer.observe(document.body, {
+			subtree: true,
+			childList: true,
+			attributes: true,
+			attributeFilter: ['class'],
+		})
+
+		return () => {
+			observer.disconnect()
+		}
+	}, [setNavOpen])
 
 	const logoutHref = formatAdminURL({
 		adminRoute: config.routes.admin,
@@ -220,97 +290,100 @@ export const AdminNav: React.FC = () => {
 	}
 
 	return (
-		<aside
-			className={asideClasses}
-			inert={!navOpen ? true : undefined}
-			aria-hidden={!navOpen || undefined}
-			aria-label='Panel Navigasi YATA CMS'
-		>
-			<div className='nav__scroll' ref={navRef}>
-				<div className={styles.sidebarInner}>
-					<Link href='/admin' className={styles.sidebarBrandCard}>
-						<AdminIcon />
-						<div className={styles.logoTextWrap}>
-							<span className={styles.logoTitle}>YATA CMS</span>
-							<span className={styles.logoSubtitle}>Panel Konten Resmi</span>
-						</div>
-					</Link>
-
-					<nav
-						className={styles.navScroll}
-						aria-label='Navigasi koleksi dan pengaturan YATA'
-					>
-						{NAV_GROUPS.map((group, groupIndex) => (
-							<div
-								key={group.groupTitle || `group-${groupIndex}`}
-								className={styles.navGroup}
-							>
-								{group.groupTitle && (
-									<span className={styles.navGroupTitle}>{group.groupTitle}</span>
-								)}
-
-								<ul className={styles.navList}>
-									{group.items.map((item) => {
-										const active = isItemActive(item.href)
-										return (
-											<li key={item.href}>
-												<Link
-													href={item.href}
-													tabIndex={0}
-													aria-current={active ? 'page' : undefined}
-													className={`${styles.navLink} ${
-														active ? styles.navLinkActive : ''
-													}`}
-												>
-													{item.icon}
-													<span>{item.title}</span>
-												</Link>
-											</li>
-										)
-									})}
-								</ul>
+		<>
+			<aside
+				className={asideClasses}
+				inert={!navOpen ? true : undefined}
+				aria-hidden={!navOpen || undefined}
+				aria-label='Panel Navigasi YATA CMS'
+			>
+				<div className='nav__scroll' ref={navRef}>
+					<div className={styles.sidebarInner}>
+						<Link href='/admin' className={styles.sidebarBrandCard}>
+							<AdminIcon />
+							<div className={styles.logoTextWrap}>
+								<span className={styles.logoTitle}>YATA CMS</span>
+								<span className={styles.logoSubtitle}>Ruang Kerja Konten</span>
 							</div>
-						))}
-					</nav>
-
-					<div className={styles.sidebarFooter}>
-						<Link
-							href='/'
-							target='_blank'
-							rel='noopener noreferrer'
-							className={styles.sidebarSiteLink}
-						>
-							<span>Buka Situs Publik</span>
-							<span aria-hidden='true'>↗</span>
 						</Link>
 
-						<Link
-							href={logoutHref}
-							prefetch={false}
-							aria-label='Keluar Akun dari Sidebar'
-							className={styles.sidebarLogoutLink}
+						<nav
+							className={styles.navScroll}
+							aria-label='Navigasi koleksi dan pengaturan YATA'
 						>
-							<span>Keluar Akun</span>
-							<svg
-								width={15}
-								height={15}
-								viewBox='0 0 24 24'
-								fill='none'
-								stroke='currentColor'
-								strokeWidth={2}
-								strokeLinecap='round'
-								strokeLinejoin='round'
-								aria-hidden='true'
+							{NAV_GROUPS.map((group, groupIndex) => (
+								<div
+									key={group.groupTitle || `group-${groupIndex}`}
+									className={styles.navGroup}
+								>
+									{group.groupTitle && (
+										<span className={styles.navGroupTitle}>{group.groupTitle}</span>
+									)}
+
+									<ul className={styles.navList}>
+										{group.items.map((item) => {
+											const active = isItemActive(item.href)
+											return (
+												<li key={item.href}>
+													<Link
+														href={item.href}
+														tabIndex={0}
+														aria-current={active ? 'page' : undefined}
+														className={`${styles.navLink} ${
+															active ? styles.navLinkActive : ''
+														}`}
+													>
+														{item.icon}
+														<span>{item.title}</span>
+													</Link>
+												</li>
+											)
+										})}
+									</ul>
+								</div>
+							))}
+						</nav>
+
+						<div className={styles.sidebarFooter}>
+							<Link
+								href='/'
+								target='_blank'
+								rel='noopener noreferrer'
+								className={styles.sidebarSiteLink}
 							>
-								<path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4' />
-								<polyline points='16 17 21 12 16 7' />
-								<line x1='21' y1='12' x2='9' y2='12' />
-							</svg>
-						</Link>
+								<span>Buka Website Publik</span>
+								<span aria-hidden='true'>↗</span>
+							</Link>
+
+							<Link
+								href={logoutHref}
+								prefetch={false}
+								aria-label='Keluar Akun dari Sidebar'
+								className={styles.sidebarLogoutLink}
+							>
+								<span>Keluar Akun</span>
+								<svg
+									width={15}
+									height={15}
+									viewBox='0 0 24 24'
+									fill='none'
+									stroke='currentColor'
+									strokeWidth={2}
+									strokeLinecap='round'
+									strokeLinejoin='round'
+									aria-hidden='true'
+								>
+									<path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4' />
+									<polyline points='16 17 21 12 16 7' />
+									<line x1='21' y1='12' x2='9' y2='12' />
+								</svg>
+							</Link>
+						</div>
 					</div>
 				</div>
-			</div>
-		</aside>
+			</aside>
+			<AdminLivePreviewResizer />
+		</>
 	)
 }
 

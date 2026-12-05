@@ -1,4 +1,4 @@
-import type { Access } from 'payload'
+import type { Access, TextFieldSingleValidation } from 'payload'
 
 export const allowPublicRead: Access = () => true
 
@@ -13,6 +13,26 @@ export const isPublishedOrAdmin: Access = ({ req: { user } }) => {
 		status: {
 			equals: 'published',
 		},
+	}
+}
+
+/** Allow omitting auto-generated fields (e.g., slug, imageAlt) when the source title field is provided. */
+export const createFallbackTextValidation = (
+	fallbackField: string,
+	errorMessage: string,
+): TextFieldSingleValidation => {
+	return (value, { data }) => {
+		if (typeof value === 'string' && value.trim()) {
+			return true
+		}
+
+		const source = data as Record<string, unknown> | undefined
+		const fallbackValue = source?.[fallbackField]
+		if (typeof fallbackValue === 'string' && fallbackValue.trim()) {
+			return true
+		}
+
+		return errorMessage
 	}
 }
 

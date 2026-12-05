@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/get-dictionary'
 import { EditorialReveal } from '@/components/frontend/motion/editorial-reveal'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 
 export interface AboutHistorySectionProps {
 	locale?: Locale
@@ -17,7 +18,7 @@ export const AboutHistorySection: React.FC<AboutHistorySectionProps> = ({
 			aria-labelledby='about-history-heading'
 			className='bg-[#FCF7F8] text-[#131A33] py-14 sm:py-20 lg:pt-[95px] lg:pb-[96px]'
 		>
-			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
+			<PageContainer>
 				<EditorialReveal>
 					<div className='grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-6 items-start'>
 						<div className='lg:col-span-3'>
@@ -69,7 +70,7 @@ export const AboutHistorySection: React.FC<AboutHistorySectionProps> = ({
 						</div>
 					</div>
 				</EditorialReveal>
-			</div>
+			</PageContainer>
 		</section>
 	)
 }

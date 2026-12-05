@@ -39,6 +39,7 @@ export interface YataDictionary {
 		aboutImageAlt: string
 		aboutParagraph1: string
 		aboutParagraph2: string
+		aboutParagraph3: string
 		aboutCta: string
 		programsHeading: string
 		programsCta: string

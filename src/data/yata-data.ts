@@ -48,9 +48,30 @@ export interface HomeProgramCardItem {
 	titleLines: [string, string]
 	description: string
 	image: string
+	imageMobile?: string
 	imageAlt: string
 	tiltDirection: 'left' | 'right'
 	imagePositionClass?: string
+}
+
+export interface HomePageContentData {
+	heroHeading: string
+	heroDescription: string
+	heroImageDesktop: string
+	heroImageMobile?: string
+	heroImageAlt: string
+	aboutHeading: string
+	aboutParagraphs: string[]
+	aboutImageDesktop: string
+	aboutImageWidth?: number
+	aboutImageHeight?: number
+	aboutImageMobile?: string
+	aboutImageMobileWidth?: number
+	aboutImageMobileHeight?: number
+	aboutImageAlt: string
+	programsHeading: string
+	programCards: HomeProgramCardItem[]
+	newsHeading: string
 }
 
 export interface SiteSettingsData {

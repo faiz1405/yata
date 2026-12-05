@@ -1,6 +1,12 @@
 import type { CollectionConfig } from 'payload'
+import { buildPreviewUrl, resolveLocalizedPreviewPath } from '@/lib/preview'
 import { safeRevalidatePaths } from '@/lib/revalidate'
-import { allowPublicRead, isAdminUser, slugifyText } from './access'
+import {
+	allowPublicRead,
+	createFallbackTextValidation,
+	isAdminUser,
+	slugifyText,
+} from './access'
 
 export const Programs: CollectionConfig = {
 	slug: 'programs',
@@ -9,9 +15,16 @@ export const Programs: CollectionConfig = {
 		plural: 'Program Kami',
 	},
 	admin: {
-		group: 'Konten Publik',
+		group: 'Konten Website',
 		useAsTitle: 'titleLine1',
+		description: 'Kelola kartu pilar program yang tampil di halaman Upaya Kami (/what-we-do).',
 		defaultColumns: ['titleLine1', 'titleLine2', 'row', 'tone', 'sortOrder'],
+		preview: (_doc, { locale }) =>
+			buildPreviewUrl(resolveLocalizedPreviewPath('/what-we-do', locale)),
+		livePreview: {
+			url: ({ locale }) =>
+				buildPreviewUrl(resolveLocalizedPreviewPath('/what-we-do', locale?.code)),
+		},
 	},
 	access: {
 		read: allowPublicRead,
@@ -23,23 +36,36 @@ export const Programs: CollectionConfig = {
 		beforeValidate: [
 			({ data }) => {
 				if (!data) return data
-				if (typeof data.slug === 'string') {
+
+				const combinedTitle = [data.titleLine1, data.titleLine2]
+					.filter((part): part is string => typeof part === 'string' && Boolean(part.trim()))
+					.join(' ')
+
+				if (!data.slug && combinedTitle) {
+					data.slug = slugifyText(combinedTitle)
+				}
+				if (typeof data.slug === 'string' && data.slug.trim()) {
 					data.slug = slugifyText(data.slug)
 				}
+
+				if (!data.imageAlt && combinedTitle) {
+					data.imageAlt = combinedTitle
+				}
+
 				return data
 			},
 		],
 		afterChange: [
 			({ doc, req: { context } }) => {
 				if (context?.disableRevalidate) return doc
-				safeRevalidatePaths(['/', '/what-we-do'])
+				safeRevalidatePaths(['/what-we-do', '/en/what-we-do'])
 				return doc
 			},
 		],
 		afterDelete: [
 			({ doc, req: { context } }) => {
 				if (context?.disableRevalidate) return doc
-				safeRevalidatePaths(['/', '/what-we-do'])
+				safeRevalidatePaths(['/what-we-do', '/en/what-we-do'])
 				return doc
 			},
 		],
@@ -47,151 +73,204 @@ export const Programs: CollectionConfig = {
 	defaultSort: 'sortOrder',
 	fields: [
 		{
-			name: 'slug',
-			type: 'text',
-			label: 'Slug Program',
-			required: true,
-			unique: true,
-			index: true,
+			name: 'localeGuide',
+			type: 'ui',
 			admin: {
-				position: 'sidebar',
+				components: {
+					Field: '/components/admin/AdminLocaleBanner',
+				},
 			},
 		},
 		{
+			type: 'tabs',
+			tabs: [
+				{
+					label: '1. Informasi Program',
+					description: 'Isi judul dua baris, penjelasan singkat, dan rincian kegiatan program.',
+					fields: [
+						{
+							type: 'row',
+							fields: [
+								{
+									name: 'titleLine1',
+									type: 'text',
+									label: 'Judul Kartu — Baris Pertama',
+									required: true,
+									localized: true,
+									admin: {
+										placeholder: 'Contoh: Edukasi & Pendampingan',
+										description: 'Baris atas pada judul kartu program (2–3 kata).',
+									},
+								},
+								{
+									name: 'titleLine2',
+									type: 'text',
+									label: 'Judul Kartu — Baris Kedua',
+									required: true,
+									localized: true,
+									admin: {
+										placeholder: 'Contoh: Orang Tua & Keluarga',
+										description: 'Baris bawah kelanjutan judul agar tampilan kartu tetap proporsional.',
+									},
+								},
+							],
+						},
+						{
+							name: 'description',
+							type: 'textarea',
+							label: 'Penjelasan Singkat Program',
+							required: true,
+							localized: true,
+							admin: {
+								placeholder:
+									'Jelaskan tujuan utama program dan siapa yang terbantu oleh kegiatan ini...',
+								description: 'Ditampilkan pada pengantar dan detail kartu halaman Upaya Kami.',
+							},
+						},
+						{
+							name: 'bullets',
+							type: 'array',
+							label: 'Daftar Kegiatan Utama',
+							labels: {
+								singular: 'Butir Kegiatan',
+								plural: 'Daftar Kegiatan',
+							},
+							localized: true,
+							admin: {
+								description:
+									'Tambahkan 3–5 poin konkret kegiatan yang dijalankan dalam program ini.',
+							},
+							fields: [
+								{
+									name: 'text',
+									type: 'text',
+									label: 'Rincian Kegiatan',
+									required: true,
+									admin: {
+										placeholder: 'Contoh: Sesi lokakarya praktis pengasuhan positif bagi orang tua',
+									},
+								},
+							],
+						},
+					],
+				},
+				{
+					label: '2. Foto & Gaya Kartu',
+					description: 'Unggah dokumentasi foto program dan atur warna kartu pada halaman publik.',
+					fields: [
+						{
+							name: 'programImage',
+							type: 'upload',
+							relationTo: 'media',
+							label: 'Foto Kartu Halaman Upaya Kami',
+							admin: {
+								description: 'Foto dokumentasi program pada halaman Upaya Kami.',
+							},
+						},
+						{
+							name: 'imageAlt',
+							type: 'text',
+							label: 'Keterangan Foto (Alt Text)',
+							required: true,
+							localized: true,
+							validate: createFallbackTextValidation(
+								'titleLine1',
+								'Isi keterangan foto atau lengkapi judul program terlebih dahulu.',
+							),
+							admin: {
+								placeholder: 'Contoh: Sesi pendampingan orang tua bersama fasilitator YATA',
+								description:
+									'Jika dibiarkan kosong saat membuat baru, otomatis terisi dari judul program.',
+							},
+						},
+						{
+							type: 'collapsible',
+							label: 'Pengaturan Gaya Kartu & Posisi Baris',
+							admin: {
+								initCollapsed: false,
+								description:
+									'Pengaturan aksen visual kartu pada halaman Upaya Kami (nilai bawaan sudah optimal).',
+							},
+							fields: [
+								{
+									type: 'row',
+									fields: [
+										{
+											name: 'row',
+											type: 'select',
+											label: 'Posisi Baris Halaman Upaya Kami',
+											required: true,
+											defaultValue: '1',
+											options: [
+												{ label: 'Baris Atas (Grid 3 Kartu)', value: '1' },
+												{ label: 'Baris Bawah (Grid 2 Kartu)', value: '2' },
+											],
+										},
+										{
+											name: 'tone',
+											type: 'select',
+											label: 'Warna Aksen Kartu',
+											required: true,
+											defaultValue: 'sky',
+											options: [
+												{ label: 'Biru Cerah (Sky)', value: 'sky' },
+												{ label: 'Ungu Tua (Plum)', value: 'plum' },
+											],
+										},
+										{
+											name: 'tilt',
+											type: 'select',
+											label: 'Arah Aksen Kartu (Desktop)',
+											required: true,
+											defaultValue: 'left',
+											options: [
+												{ label: 'Condong Halus Kiri', value: 'left' },
+												{ label: 'Condong Halus Kanan', value: 'right' },
+											],
+										},
+									],
+								},
+							],
+						},
+						{
+							name: 'fallbackProgramImage',
+							type: 'text',
+							admin: {
+								hidden: true,
+							},
+						},
+					],
+				},
+			],
+		},
+		// Sidebar Kanan
+		{
 			name: 'sortOrder',
 			type: 'number',
-			label: 'Urutan Tampil',
+			label: 'Nomor Urut Tampil',
 			required: true,
 			defaultValue: 1,
 			admin: {
 				position: 'sidebar',
+				description: 'Angka lebih kecil tampil lebih awal (1, 2, 3, dst).',
 			},
 		},
 		{
-			name: 'showOnHomepage',
-			type: 'checkbox',
-			label: 'Tampilkan di Beranda',
-			defaultValue: true,
+			name: 'slug',
+			type: 'text',
+			label: 'Kode URL (Slug)',
+			required: true,
+			unique: true,
+			index: true,
+			validate: createFallbackTextValidation(
+				'titleLine1',
+				'Isi kode URL (slug) atau lengkapi judul program terlebih dahulu.',
+			),
 			admin: {
 				position: 'sidebar',
+				placeholder: 'otomatis-dari-judul',
+				description: 'Otomatis terisi dari judul program jika dikosongkan.',
 			},
-		},
-		{
-			type: 'row',
-			fields: [
-				{
-					name: 'titleLine1',
-					type: 'text',
-					label: 'Judul Baris 1',
-					required: true,
-					localized: true,
-				},
-				{
-					name: 'titleLine2',
-					type: 'text',
-					label: 'Judul Baris 2',
-					required: true,
-					localized: true,
-				},
-			],
-		},
-		{
-			type: 'row',
-			fields: [
-				{
-					name: 'tone',
-					type: 'select',
-					label: 'Tema Warna Kartu',
-					required: true,
-					defaultValue: 'sky',
-					options: [
-						{ label: 'Sky (#A0E2FA)', value: 'sky' },
-						{ label: 'Plum (#70095D)', value: 'plum' },
-					],
-				},
-				{
-					name: 'tilt',
-					type: 'select',
-					label: 'Kemiringan Desktop',
-					required: true,
-					defaultValue: 'left',
-					options: [
-						{ label: 'Miring Kiri', value: 'left' },
-						{ label: 'Miring Kanan', value: 'right' },
-					],
-				},
-				{
-					name: 'row',
-					type: 'select',
-					label: 'Baris Layout Upaya Kami',
-					required: true,
-					defaultValue: '1',
-					options: [
-						{ label: 'Baris 1 (3 Kartu)', value: '1' },
-						{ label: 'Baris 2 (2 Kartu)', value: '2' },
-					],
-				},
-			],
-		},
-		{
-			name: 'description',
-			type: 'textarea',
-			label: 'Deskripsi Singkat Program',
-			required: true,
-			localized: true,
-		},
-		{
-			name: 'bullets',
-			type: 'array',
-			label: 'Poin Rincian (Halaman Upaya Kami)',
-			localized: true,
-			fields: [
-				{
-					name: 'text',
-					type: 'text',
-					label: 'Poin',
-					required: true,
-				},
-			],
-		},
-		{
-			type: 'row',
-			fields: [
-				{
-					name: 'homepageImage',
-					type: 'upload',
-					relationTo: 'media',
-					label: 'Foto Kartu Beranda (Upload CMS)',
-				},
-				{
-					name: 'programImage',
-					type: 'upload',
-					relationTo: 'media',
-					label: 'Foto Kartu Upaya Kami (Upload CMS)',
-				},
-			],
-		},
-		{
-			type: 'row',
-			fields: [
-				{
-					name: 'fallbackHomeImage',
-					type: 'text',
-					label: 'Path Gambar Beranda Bawaan',
-				},
-				{
-					name: 'fallbackProgramImage',
-					type: 'text',
-					label: 'Path Gambar Upaya Kami Bawaan',
-				},
-			],
-		},
-		{
-			name: 'imageAlt',
-			type: 'text',
-			label: 'Deskripsi Alt Foto Program',
-			required: true,
-			localized: true,
 		},
 	],
 }
