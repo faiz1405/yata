@@ -14,7 +14,9 @@ import { SmoothScrollProvider } from '@/components/frontend/motion/smooth-scroll
 import { ReadingProgressBar } from '@/components/frontend/motion/reading-progress-bar'
 import { SiteHeader } from '@/components/frontend/layout/site-header'
 import { SiteFooter } from '@/components/frontend/layout/site-footer'
+import { LivePreviewListener } from '@/components/frontend/layout/live-preview-listener'
 import { JsonLd } from '@/components/frontend/ui/json-ld'
+import { isDraftModeEnabled } from '@/lib/payload-queries'
 import {
 	buildOrganizationGraph,
 	DEFAULT_OG_IMAGE,
@@ -105,6 +107,7 @@ const LocaleRootLayout: React.FC<LocaleLayoutProps> = async ({
 
 	const locale: Locale = rawLocale
 	const dict = getDictionary(locale)
+	const draftEnabled = await isDraftModeEnabled()
 
 	return (
 		<html lang={locale} className={`${signika.variable} ${dmSans.variable}`}>
@@ -126,6 +129,7 @@ const LocaleRootLayout: React.FC<LocaleLayoutProps> = async ({
 						</main>
 						<SiteFooter locale={locale} />
 					</SmoothScrollProvider>
+					<LivePreviewListener isDraftMode={draftEnabled} locale={locale} />
 				</MotionProvider>
 			</body>
 		</html>

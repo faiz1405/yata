@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/get-dictionary'
 import { DEFAULT_SITE_SETTINGS, type SiteSettingsData } from '@/data/yata-data'
 import { EditorialReveal } from '@/components/frontend/motion/editorial-reveal'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
 export interface JbcPartnerSectionProps {
@@ -22,7 +23,7 @@ export const JbcPartnerSection: React.FC<JbcPartnerSectionProps> = ({
 			aria-labelledby='jbc-partner-heading'
 			className='bg-[#FCF7F8] text-[#131A33] py-14 sm:py-20 lg:pt-[62px] lg:pb-[114px]'
 		>
-			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
+			<PageContainer>
 				<EditorialReveal>
 					<div className='grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-stretch'>
 						<div className='lg:col-span-5 min-w-0 flex flex-col justify-between gap-6 sm:gap-8 lg:gap-10 max-w-[464px]'>
@@ -83,7 +84,7 @@ export const JbcPartnerSection: React.FC<JbcPartnerSectionProps> = ({
 						/>
 					</div>
 				</EditorialReveal>
-			</div>
+			</PageContainer>
 		</section>
 	)
 }

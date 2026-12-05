@@ -1,4 +1,7 @@
 import type { Payload } from 'payload'
+import type { HomePage, Media } from '@/payload-types'
+import { EN_DICTIONARY } from '@/i18n/dictionaries/en'
+import { ID_DICTIONARY } from '@/i18n/dictionaries/id'
 import {
 	ABOUT_TEAM_MEMBERS,
 	DEFAULT_SITE_SETTINGS,
@@ -18,7 +21,16 @@ export interface SeedResult {
 	programsCreated: number
 	teamMembersCreated: number
 	storiesCreated: number
+	homePageInitialized: boolean
 	siteSettingsInitialized: boolean
+}
+
+const resolveRelationId = (
+	media: number | Media | null | undefined
+): number | null | undefined => {
+	if (typeof media === 'number') return media
+	if (media && typeof media === 'object' && typeof media.id === 'number') return media.id
+	return media === null ? null : undefined
 }
 
 export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> => {
@@ -26,6 +38,7 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 		programsCreated: 0,
 		teamMembersCreated: 0,
 		storiesCreated: 0,
+		homePageInitialized: false,
 		siteSettingsInitialized: false,
 	}
 
@@ -39,9 +52,7 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 	if (existingPrograms.totalDocs === 0) {
 		for (let index = 0; index < WHAT_WE_DO_CARDS.length; index += 1) {
 			const card = WHAT_WE_DO_CARDS[index]
-			const homeCard = HOME_PROGRAM_CARDS.find((item) => item.slug === card.slug)
 			const cardEn = WHAT_WE_DO_CARDS_EN.find((item) => item.slug === card.slug)
-			const homeCardEn = HOME_PROGRAM_CARDS_EN.find((item) => item.slug === card.slug)
 
 			const created = await payload.create({
 				collection: 'programs',
@@ -50,15 +61,13 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 				data: {
 					slug: card.slug,
 					sortOrder: index + 1,
-					showOnHomepage: true,
-					titleLine1: homeCard?.titleLines[0] ?? card.titleLines[0],
-					titleLine2: homeCard?.titleLines[1] ?? card.titleLines[1],
+					titleLine1: card.titleLines[0],
+					titleLine2: card.titleLines[1],
 					tone: card.tone,
 					tilt: card.tilt,
 					row: String(card.row) as '1' | '2',
 					description: card.description,
 					bullets: card.bullets?.map((text) => ({ text })) ?? [],
-					fallbackHomeImage: homeCard?.image ?? card.image,
 					fallbackProgramImage: card.image,
 					imageAlt: card.imageAlt,
 				},
@@ -71,8 +80,8 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 					locale: 'en',
 					context: { disableRevalidate: true },
 					data: {
-						titleLine1: homeCardEn?.titleLines[0] ?? cardEn.titleLines[0],
-						titleLine2: homeCardEn?.titleLines[1] ?? cardEn.titleLines[1],
+						titleLine1: cardEn.titleLines[0],
+						titleLine2: cardEn.titleLines[1],
 						description: cardEn.description,
 						bullets: cardEn.bullets?.map((text) => ({ text })) ?? [],
 						imageAlt: cardEn.imageAlt,
@@ -86,7 +95,6 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 		for (const doc of existingPrograms.docs) {
 			if (doc.description) continue
 			const cardEn = WHAT_WE_DO_CARDS_EN.find((item) => item.slug === doc.slug)
-			const homeCardEn = HOME_PROGRAM_CARDS_EN.find((item) => item.slug === doc.slug)
 			if (!cardEn) continue
 
 			await payload.update({
@@ -95,8 +103,8 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 				locale: 'en',
 				context: { disableRevalidate: true },
 				data: {
-					titleLine1: homeCardEn?.titleLines[0] ?? cardEn.titleLines[0],
-					titleLine2: homeCardEn?.titleLines[1] ?? cardEn.titleLines[1],
+					titleLine1: cardEn.titleLines[0],
+					titleLine2: cardEn.titleLines[1],
 					description: cardEn.description,
 					bullets: cardEn.bullets?.map((text) => ({ text })) ?? [],
 					imageAlt: cardEn.imageAlt,
@@ -241,6 +249,102 @@ export const seedYataDatabase = async (payload: Payload): Promise<SeedResult> =>
 				},
 			})
 		}
+	}
+
+	const currentHomeId = await payload.findGlobal({
+		slug: 'home-page',
+		locale: 'id',
+		fallbackLocale: false,
+	})
+	const existingIdCards = currentHomeId.programCards ?? []
+	const idHomeData: Partial<HomePage> = {}
+
+	if (!currentHomeId.heroHeading) idHomeData.heroHeading = ID_DICTIONARY.home.heroHeading
+	if (!currentHomeId.heroDescription) idHomeData.heroDescription = ID_DICTIONARY.home.heroDescription
+	if (!currentHomeId.heroImageAlt) idHomeData.heroImageAlt = ID_DICTIONARY.home.heroImageAlt
+	if (!currentHomeId.aboutHeading) idHomeData.aboutHeading = ID_DICTIONARY.home.aboutHeading
+	if (!currentHomeId.aboutDescription) {
+		idHomeData.aboutDescription = `${ID_DICTIONARY.home.aboutParagraph1}\n\n${ID_DICTIONARY.home.aboutParagraph2}\n\n${ID_DICTIONARY.home.aboutParagraph3}`
+	}
+	if (!currentHomeId.aboutImageAlt) idHomeData.aboutImageAlt = ID_DICTIONARY.home.aboutImageAlt
+	if (!currentHomeId.programsHeading) idHomeData.programsHeading = ID_DICTIONARY.home.programsHeading
+	if (!currentHomeId.newsHeading) idHomeData.newsHeading = ID_DICTIONARY.home.newsHeading
+	if (existingIdCards.length === 0) {
+		idHomeData.programCards = HOME_PROGRAM_CARDS.map((card, index) => ({
+			titleLine1: card.titleLines[0],
+			titleLine2: card.titleLines[1],
+			description: card.description,
+			tiltDirection: index % 2 === 0 ? 'left' : 'right',
+			imageAlt: card.imageAlt,
+			fallbackSlug: card.slug,
+			fallbackImagePath: card.image,
+		}))
+	}
+
+	if (!currentHomeId.updatedAt || Object.keys(idHomeData).length > 0) {
+		await payload.updateGlobal({
+			slug: 'home-page',
+			locale: 'id',
+			context: { disableRevalidate: true },
+			data: idHomeData,
+		})
+		result.homePageInitialized = true
+	}
+
+	const currentHomeEn = await payload.findGlobal({
+		slug: 'home-page',
+		locale: 'en',
+		fallbackLocale: false,
+	})
+	const enHomeData: Partial<HomePage> = {}
+
+	if (!currentHomeEn.heroHeading) enHomeData.heroHeading = EN_DICTIONARY.home.heroHeading
+	if (!currentHomeEn.heroDescription) enHomeData.heroDescription = EN_DICTIONARY.home.heroDescription
+	if (!currentHomeEn.heroImageAlt) enHomeData.heroImageAlt = EN_DICTIONARY.home.heroImageAlt
+	if (!currentHomeEn.aboutHeading) enHomeData.aboutHeading = EN_DICTIONARY.home.aboutHeading
+	if (!currentHomeEn.aboutDescription) {
+		enHomeData.aboutDescription = `${EN_DICTIONARY.home.aboutParagraph1}\n\n${EN_DICTIONARY.home.aboutParagraph2}\n\n${EN_DICTIONARY.home.aboutParagraph3}`
+	}
+	if (!currentHomeEn.aboutImageAlt) enHomeData.aboutImageAlt = EN_DICTIONARY.home.aboutImageAlt
+	if (!currentHomeEn.programsHeading) enHomeData.programsHeading = EN_DICTIONARY.home.programsHeading
+	if (!currentHomeEn.newsHeading) enHomeData.newsHeading = EN_DICTIONARY.home.newsHeading
+
+	const existingEnCards = currentHomeEn.programCards ?? []
+	if (existingEnCards.length > 0) {
+		let hasMissingEnCardFields = false
+		const mappedEnCards = existingEnCards.map((row) => {
+			const matchEn = HOME_PROGRAM_CARDS_EN.find((item) => item.slug === row.fallbackSlug)
+			const needsEnFill = !row.titleLine1 && Boolean(matchEn)
+			if (needsEnFill) {
+				hasMissingEnCardFields = true
+			}
+
+			return {
+				id: row.id ?? undefined,
+				image: resolveRelationId(row.image),
+				imageMobile: resolveRelationId(row.imageMobile),
+				tiltDirection: row.tiltDirection,
+				fallbackSlug: row.fallbackSlug,
+				fallbackImagePath: row.fallbackImagePath,
+				titleLine1: row.titleLine1 || matchEn?.titleLines[0] || undefined,
+				titleLine2: row.titleLine2 || matchEn?.titleLines[1] || undefined,
+				description: row.description || matchEn?.description || undefined,
+				imageAlt: row.imageAlt || matchEn?.imageAlt || undefined,
+			}
+		})
+
+		if (hasMissingEnCardFields) {
+			enHomeData.programCards = mappedEnCards
+		}
+	}
+
+	if (Object.keys(enHomeData).length > 0) {
+		await payload.updateGlobal({
+			slug: 'home-page',
+			locale: 'en',
+			context: { disableRevalidate: true },
+			data: enHomeData,
+		})
 	}
 
 	const currentSettingsId = await payload.findGlobal({

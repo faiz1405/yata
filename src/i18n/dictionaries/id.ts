@@ -43,9 +43,11 @@ export const ID_DICTIONARY: YataDictionary = {
 		aboutImageAlt:
 			'Pendamping bersama anak sedang bermain dan belajar di ruang aktivitas Yayasan Aswana Tumbuh Ananda',
 		aboutParagraph1:
-			'Kami percaya bahwa setiap anak memiliki hak untuk tumbuh, berkembang, belajar, dan diterima sebagai dirinya sendiri. Kesejahteraan anak tidak dapat dipisahkan dari kesejahteraan dan kesiapan keluarganya.',
+			'Melalui berbagi pengetahuan dan membangun kesadaran, kami mendorong terciptanya lingkungan yang lebih inklusif serta memperluas kesempatan dan dukungan bagi anak dan keluarga. Kesejahteraan anak dan keluarga menjadi prioritas kami, karena bagaimana kita mendukung mereka hari ini turut membentuk dunia yang akan kita jalani bersama di masa depan.',
 		aboutParagraph2:
-			'Karena itu, kami berkomitmen untuk memberikan edukasi, pendampingan, pemberdayaan keluarga, serta membangun awareness di masyarakat agar anak dan keluarganya mendapatkan lingkungan yang lebih memahami, mendukung, dan inklusif.',
+			'Kami memastikan pengalaman dan perspektif anak, keluarga, serta komunitas menjadi landasan utama dalam setiap upaya kami. Untuk memperkuat pendekatan ini, kami memadukan perspektif tersebut dengan keahlian, penelitian, dan praktik terbaik.',
+		aboutParagraph3:
+			'Berawal dari langkah-langkah kecil, kami percaya bahwa setiap upaya hari ini turut membentuk masa depan yang lebih bermakna bagi semua.',
 		aboutCta: 'Baca Selengkapnya',
 		programsHeading: 'Program Kami',
 		programsCta: 'Pelajari Lebih Lanjut',

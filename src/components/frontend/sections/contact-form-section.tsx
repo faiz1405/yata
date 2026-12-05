@@ -138,7 +138,7 @@ export const ContactFormSection: React.FC<ContactFormSectionProps> = ({
 				</div>
 			</div>
 
-			<div className='relative z-10 max-w-[746px] mx-auto w-full px-5'>
+			<div className='relative z-10 max-w-[746px] mx-auto w-full px-5 sm:px-8 lg:px-10'>
 				<EditorialReveal>
 					<h2
 						id='contact-form-heading'

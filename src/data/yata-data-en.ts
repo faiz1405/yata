@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/config'
+import { getDictionary } from '@/i18n/get-dictionary'
 import {
 	ABOUT_TEAM_MEMBERS,
 	DEFAULT_SITE_SETTINGS,
@@ -6,6 +7,7 @@ import {
 	NEWS_STORIES,
 	WHAT_WE_DO_CARDS,
 	type AboutTeamMember,
+	type HomePageContentData,
 	type HomeProgramCardItem,
 	type SiteSettingsData,
 	type StoryItem,
@@ -205,4 +207,28 @@ export const getFallbackSiteSettings = (locale: Locale): SiteSettingsData => {
 
 export const getFallbackNewsStories = (locale: Locale): StoryItem[] => {
 	return locale === 'en' ? NEWS_STORIES_EN : NEWS_STORIES
+}
+
+export const getFallbackHomePageContent = (locale: Locale): HomePageContentData => {
+	const dict = getDictionary(locale)
+
+	return {
+		heroHeading: dict.home.heroHeading,
+		heroDescription: dict.home.heroDescription,
+		heroImageDesktop: '/images/home/hero-kv.png',
+		heroImageAlt: dict.home.heroImageAlt,
+		aboutHeading: dict.home.aboutHeading,
+		aboutParagraphs: [
+			dict.home.aboutParagraph1,
+			dict.home.aboutParagraph2,
+			dict.home.aboutParagraph3,
+		],
+		aboutImageDesktop: '/images/home/about-photo.png',
+		aboutImageWidth: 736,
+		aboutImageHeight: 981,
+		aboutImageAlt: dict.home.aboutImageAlt,
+		programsHeading: dict.home.programsHeading,
+		programCards: getFallbackHomePrograms(locale),
+		newsHeading: dict.home.newsHeading,
+	}
 }

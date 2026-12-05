@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import { SlideUpButtonLabel } from '@/components/frontend/ui/slide-up-button-label'
 
 export type YataPillButtonVariant = 'plum' | 'sky-navy' | 'sky-light' | 'navy' | 'sky'
 export type YataPillButtonSize = 'sm' | 'md' | 'lg'
@@ -80,7 +81,7 @@ const SparkleIcon: React.FC = () => (
 		width={22}
 		height={22}
 		fill='none'
-		className='block w-[22px] h-[22px] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:rotate-12 motion-reduce:transform-none'
+		className='block w-[22px] h-[22px]'
 	>
 		<path
 			d='M10.9284 0H11.0604C11.1745 0.0797935 11.2749 0.100052 11.3301 0.227433C11.4161 0.426213 11.4468 0.633872 11.4939 0.843854L11.6595 1.56659L11.9402 2.77105C12.0301 3.15336 12.1104 3.524 12.2357 3.90215C12.6651 5.19899 13.3678 6.35 14.291 7.35485C14.5558 7.64312 14.8595 7.89265 15.1567 8.14577C16.1462 8.94568 17.2934 9.53862 18.519 9.88197C18.8574 9.97675 19.1987 10.0458 19.5367 10.1236L20.7602 10.407L21.3293 10.5366C21.4926 10.5722 21.8172 10.611 21.9238 10.7477C22.0233 10.8751 22.0258 11.1166 21.9287 11.2452C21.8808 11.3128 21.7788 11.3612 21.699 11.3825C21.3771 11.455 21.0481 11.5317 20.7268 11.6035L19.4539 11.8969C18.6729 12.0785 17.9908 12.2442 17.249 12.5733C15.1547 13.5025 13.4681 15.181 12.5485 17.2778C12.0979 18.3052 11.8786 19.4789 11.6274 20.5751L11.4831 21.2101C11.4416 21.3965 11.4071 21.5984 11.3321 21.7749C11.2803 21.8969 11.1632 21.9311 11.0645 22H10.9264C10.8609 21.946 10.7165 21.9553 10.6531 21.8048C10.5723 21.6132 10.5393 21.3968 10.4947 21.1943L10.328 20.465L10.0435 19.2631C9.94996 18.8661 9.8581 18.4233 9.7223 18.0385C9.49443 17.3927 9.14942 16.6574 8.78582 16.0786C7.65374 14.2798 5.9305 12.9296 3.91096 12.259C3.38366 12.0866 2.88687 11.9792 2.34794 11.8562L0.478309 11.4314C0.222023 11.3726 0.135002 11.3628 0 11.148V10.8478C0.0527 10.7647 0.118154 10.6688 0.219592 10.642C2.15142 10.1305 4.15094 9.94631 5.86438 8.81928C6.5002 8.40106 7.2577 7.85693 7.75271 7.25237C7.78575 7.21203 7.83297 7.16803 7.86774 7.13039C8.71423 6.21395 9.33931 5.07326 9.74349 3.89742C9.8631 3.54912 9.93611 3.18968 10.0221 2.83289L10.4461 1.0229C10.5044 0.772448 10.5623 0.364999 10.6908 0.133519C10.7198 0.0813021 10.8657 0.0389021 10.9284 0Z'
@@ -122,11 +123,11 @@ export const YataPillButton: React.FC<YataPillButtonProps> = ({
 			<span
 				className={`inline-flex items-center justify-center min-h-11 px-7 rounded-[25px] font-signika font-normal leading-none whitespace-nowrap transition-[background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${textSizeClass} ${styles.surfaceBg} ${styles.textColor} ${surfaceClassName} ${resolvedPillWidth}`}
 			>
-				{label}
+				<SlideUpButtonLabel label={label} />
 			</span>
 			<span
 				aria-hidden='true'
-				className={`relative inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0 transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 motion-reduce:transform-none ${styles.surfaceBg} ${styles.textColor} ${surfaceClassName}`}
+				className={`relative inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0 transition-[background-color,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${styles.surfaceBg} ${styles.textColor} ${surfaceClassName}`}
 			>
 				<SparkleIcon />
 			</span>

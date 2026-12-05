@@ -4,6 +4,7 @@ const BYPASS_PREFIXES = [
 	'/admin',
 	'/api',
 	'/my-route',
+	'/preview',
 	'/_next',
 	'/images',
 	'/media',
@@ -49,6 +50,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
 	matcher: [
-		'/((?!admin|api|my-route|_next/static|_next/image|images|media|favicon\\.svg|favicon\\.ico|icon\\.svg|robots\\.txt|sitemap\\.xml).*)',
+		'/((?!admin|api|my-route|preview|_next/static|_next/image|images|media|favicon\\.svg|favicon\\.ico|icon\\.svg|robots\\.txt|sitemap\\.xml).*)',
 	],
 }

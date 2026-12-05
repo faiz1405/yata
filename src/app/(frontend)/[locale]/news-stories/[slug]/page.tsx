@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { yataLexicalConverters } from '@/lib/lexical-converters'
 import {
 	DEFAULT_LOCALE,
 	isLocale,
@@ -17,6 +18,7 @@ import {
 	type StoryCategory,
 } from '@/data/yata-data'
 import { HeroEntrance } from '@/components/frontend/motion/editorial-reveal'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 import { JsonLd } from '@/components/frontend/ui/json-ld'
 import { getPublishedStories, getStoryBySlugFromCms } from '@/lib/payload-queries'
@@ -234,7 +236,7 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 					</div>
 				</div>
 
-				<div className='relative z-10 max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 pt-[124px] sm:pt-[127px] pb-4 sm:pb-12 lg:pb-[35px] min-h-[743px] sm:min-h-0 lg:min-h-[816px] flex flex-col justify-between lg:justify-end'>
+				<PageContainer className='relative z-10 pt-[124px] sm:pt-[127px] pb-4 sm:pb-12 lg:pb-[35px] min-h-[743px] sm:min-h-0 lg:min-h-[816px] flex flex-col justify-between lg:justify-end'>
 					<div className='flex-1 lg:flex-none flex flex-col justify-between gap-7 sm:gap-8 lg:grid lg:grid-cols-12 lg:gap-12 lg:items-stretch'>
 						<HeroEntrance
 							delay={0.12}
@@ -296,10 +298,10 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 							</HeroEntrance>
 						</div>
 					</div>
-				</div>
+				</PageContainer>
 			</header>
 
-			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 pt-14 sm:pt-16 lg:pt-[40px] pb-16 sm:pb-24 lg:pb-[128px]'>
+			<PageContainer className='pt-14 sm:pt-16 lg:pt-[40px] pb-16 sm:pb-24 lg:pb-[128px]'>
 				<div className='grid grid-cols-1 lg:grid-cols-12 gap-11 lg:gap-8 items-start'>
 					<aside
 						aria-label={dict.news.backAsideAriaLabel}
@@ -318,11 +320,12 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 					<div className='lg:col-span-6 lg:col-start-4 min-w-0 w-full max-w-[706px] lg:pt-[56px] flex flex-col gap-11 sm:gap-16'>
 						{hasLexicalContent && story.lexicalContent ? (
 							<>
-								<div className='font-dm-sans text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#131A33] flex flex-col gap-5 [&_h2]:font-signika [&_h2]:font-normal [&_h2]:text-[32px] [&_h2]:sm:text-[36px] [&_h2]:leading-[1.2] [&_h2]:text-[#70095D] [&_h2]:pt-6 [&_h3]:font-dm-sans [&_h3]:font-semibold [&_h3]:text-[18px] [&_h3]:sm:text-[24px] [&_h3]:text-[#131A33]/75 [&_h3]:pt-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:font-semibold [&_a]:text-[#25639A] [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-[#70095D] [&_strong]:font-bold'>
+								<div className='font-dm-sans text-[16px] sm:text-[18px] leading-[24px] sm:leading-[26px] text-[#131A33] flex flex-col gap-5 [&_h2]:font-signika [&_h2]:font-normal [&_h2]:text-[32px] [&_h2]:sm:text-[36px] [&_h2]:leading-[1.2] [&_h2]:text-[#70095D] [&_h2]:pt-6 [&_h3]:font-dm-sans [&_h3]:font-semibold [&_h3]:text-[18px] [&_h3]:sm:text-[24px] [&_h3]:text-[#131A33]/75 [&_h3]:pt-3 [&_h4]:font-dm-sans [&_h4]:font-semibold [&_h4]:text-[17px] [&_h4]:sm:text-[20px] [&_h4]:text-[#131A33] [&_h4]:pt-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li.list-item-checkbox]:flex [&_li.list-item-checkbox]:items-start [&_li.list-item-checkbox]:gap-2.5 [&_blockquote]:border-l-4 [&_blockquote]:border-[#9C3B7E] [&_blockquote]:bg-[#FCE7F3]/35 [&_blockquote]:px-5 [&_blockquote]:py-3.5 [&_blockquote]:rounded-r-[14px] [&_blockquote]:italic [&_blockquote]:text-[#131A33]/90 [&_hr]:border-t [&_hr]:border-[#131A33]/20 [&_hr]:my-3 [&_picture]:block [&_img]:w-full [&_img]:h-auto [&_img]:rounded-[20px] [&_img]:my-2 [&_.lexical-table-container]:overflow-x-auto [&_.lexical-table]:w-full [&_.lexical-table]:border-collapse [&_.lexical-table_th]:bg-[#131A33]/5 [&_.lexical-table_th]:font-semibold [&_.lexical-table_th]:text-left [&_.lexical-table_td]:border [&_.lexical-table_td]:border-[#131A33]/20 [&_.lexical-table_th]:border [&_.lexical-table_th]:border-[#131A33]/20 [&_.lexical-table_th]:px-3.5 [&_.lexical-table_th]:py-2.5 [&_.lexical-table_td]:px-3.5 [&_.lexical-table_td]:py-2.5 [&_a]:font-semibold [&_a]:text-[#25639A] [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:text-[#70095D] [&_strong]:font-bold'>
 									<RichText
 										data={
 											story.lexicalContent as Parameters<typeof RichText>[0]['data']
 										}
+										converters={yataLexicalConverters}
 									/>
 								</div>
 
@@ -479,7 +482,7 @@ const StoryDetailPage: React.FC<StoryDetailPageProps> = async ({ params }) => {
 						)}
 					</div>
 				</div>
-			</div>
+			</PageContainer>
 		</article>
 	)
 }

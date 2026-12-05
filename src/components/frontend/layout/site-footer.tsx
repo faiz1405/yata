@@ -10,6 +10,7 @@ import {
 	type Locale,
 } from '@/i18n/config'
 import { getDictionary } from '@/i18n/get-dictionary'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 import { YataLogo } from '@/components/frontend/ui/yata-logo'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
@@ -75,7 +76,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ locale = DEFAULT_LOCALE 
 				</div>
 			</div>
 
-			<div className='relative z-10 max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 pt-[60px] sm:pt-[72px] pb-9 sm:pb-7 min-h-[615px] lg:min-h-[412px] flex flex-col justify-between gap-12 lg:gap-14'>
+			<PageContainer className='relative z-10 pt-[60px] sm:pt-[72px] pb-9 sm:pb-7 min-h-[615px] lg:min-h-[412px] flex flex-col justify-between gap-12 lg:gap-14'>
 				<div className='grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start'>
 					<div className='lg:col-span-8'>
 						<h2 className='font-signika font-light text-[42px] min-[390px]:text-[48px] sm:text-5xl lg:text-[64px] xl:text-[72px] leading-[1.08] tracking-[-0.01em] text-[#A0E2FA] sm:text-[#7FD7F7]'>
@@ -158,7 +159,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ locale = DEFAULT_LOCALE 
 						{dict.common.copyright}
 					</p>
 				</div>
-			</div>
+			</PageContainer>
 		</footer>
 	)
 }

@@ -42,9 +42,11 @@ export const EN_DICTIONARY: YataDictionary = {
 		aboutImageAlt:
 			'A companion playing and learning alongside a child inside the Yayasan Aswana Tumbuh Ananda activity room',
 		aboutParagraph1:
-			'We believe every child has the right to grow, learn, develop, and be accepted for who they are. A child’s well-being is inseparable from the well-being and readiness of their family.',
+			'By sharing knowledge and raising awareness, we foster more inclusive environments while expanding opportunities and support for children and families. Their well-being is our priority, because how we support them today shapes the world we will share tomorrow.',
 		aboutParagraph2:
-			'That is why we are committed to providing education, guidance, and family empowerment while building public awareness so children and their families experience a more understanding, supportive, and inclusive environment.',
+			'We ensure that the lived experiences and perspectives of children, families, and communities remain the foundation of everything we do. To strengthen this approach, we combine those perspectives with expertise, research, and best practices.',
+		aboutParagraph3:
+			'Starting with small steps, we believe every effort made today helps build a more meaningful future for everyone.',
 		aboutCta: 'Read More',
 		programsHeading: 'Our Programs',
 		programsCta: 'Learn More',

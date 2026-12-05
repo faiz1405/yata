@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/get-dictionary'
 import { EditorialReveal } from '@/components/frontend/motion/editorial-reveal'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
 export interface WhatWeDoMerchandiseSectionProps {
@@ -17,9 +18,10 @@ export const WhatWeDoMerchandiseSection: React.FC<WhatWeDoMerchandiseSectionProp
 	return (
 		<section
 			aria-labelledby='what-we-do-merchandise-heading'
-			className='bg-[#FCF7F8] px-5 pb-14 sm:pb-16 lg:pb-[40px]'
+			className='bg-[#FCF7F8] pb-14 sm:pb-16 lg:pb-[40px]'
 		>
-			<EditorialReveal className='w-full max-w-[353px] sm:max-w-[440px] lg:max-w-[1472px] mx-auto'>
+			<PageContainer>
+				<EditorialReveal className='w-full max-w-[353px] sm:max-w-[440px] lg:max-w-none mx-auto'>
 				<div className='group/merch relative rounded-[25px] overflow-hidden bg-[#9C3B7E] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-[#5398D3] transition-colors duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] h-[353px] sm:h-[380px] lg:h-auto lg:min-h-[375px]'>
 					{/* Decorative Swirl Ribbon & Sparkle Layers (Default Plum <-> Hover Sky) */}
 					<div
@@ -114,16 +116,17 @@ export const WhatWeDoMerchandiseSection: React.FC<WhatWeDoMerchandiseSectionProp
 				</div>
 			</EditorialReveal>
 
-			<div className='lg:hidden mt-5 w-full max-w-[353px] sm:max-w-[440px] mx-auto flex justify-center'>
-				<YataPillButton
-					href={merchandiseHref}
-					label={dict.whatWeDo.merchandiseCta}
-					variant='sky-navy'
-					size='md'
-					fullWidthOnMobile
-					ariaLabel={dict.whatWeDo.merchandiseCtaAriaLabel}
-				/>
-			</div>
+				<div className='lg:hidden mt-5 w-full max-w-[353px] sm:max-w-[440px] mx-auto flex justify-center'>
+					<YataPillButton
+						href={merchandiseHref}
+						label={dict.whatWeDo.merchandiseCta}
+						variant='sky-navy'
+						size='md'
+						fullWidthOnMobile
+						ariaLabel={dict.whatWeDo.merchandiseCtaAriaLabel}
+					/>
+				</div>
+			</PageContainer>
 		</section>
 	)
 }

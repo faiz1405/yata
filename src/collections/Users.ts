@@ -8,7 +8,8 @@ export const Users: CollectionConfig = {
 	},
 	admin: {
 		useAsTitle: 'email',
-		group: 'Interaksi & Situs',
+		group: 'Kotak Masuk & Sistem',
+		description: 'Kelola akun anggota tim yang memiliki akses masuk ke dalam YATA CMS.',
 		defaultColumns: ['email', 'name', 'createdAt'],
 	},
 	auth: true,
@@ -16,7 +17,11 @@ export const Users: CollectionConfig = {
 		{
 			name: 'name',
 			type: 'text',
-			label: 'Nama Lengkap',
+			label: 'Nama Tampilan Admin',
+			admin: {
+				placeholder: 'Contoh: Rina Putri (Tim Redaksi)',
+				description: 'Ditampilkan sebagai sapaan pada halaman Dasbor Utama.',
+			},
 		},
 	],
 }

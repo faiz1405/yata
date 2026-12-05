@@ -8,9 +8,11 @@ export const ContactSubmissions: CollectionConfig = {
 		plural: 'Pesan Kontak',
 	},
 	admin: {
-		group: 'Interaksi & Situs',
+		group: 'Kotak Masuk & Sistem',
 		useAsTitle: 'subject',
-		defaultColumns: ['name', 'subject', 'inquiryType', 'status', 'createdAt'],
+		description:
+			'Kotak masuk pesan dari halaman Hubungi Kami (pertanyaan umum, kolaborasi, sponsor, relawan, dan merchandise).',
+		defaultColumns: ['subject', 'name', 'inquiryType', 'status', 'createdAt'],
 		listSearchableFields: ['name', 'email', 'subject', 'phone'],
 	},
 	access: {
@@ -24,6 +26,15 @@ export const ContactSubmissions: CollectionConfig = {
 	defaultSort: '-createdAt',
 	fields: [
 		{
+			name: 'inboxGuide',
+			type: 'ui',
+			admin: {
+				components: {
+					Field: '/components/admin/AdminInboxBanner',
+				},
+			},
+		},
+		{
 			type: 'row',
 			fields: [
 				{
@@ -31,12 +42,18 @@ export const ContactSubmissions: CollectionConfig = {
 					type: 'text',
 					label: 'Nama Pengirim',
 					required: true,
+					admin: {
+						readOnly: true,
+					},
 				},
 				{
 					name: 'email',
 					type: 'email',
 					label: 'Alamat Email',
 					required: true,
+					admin: {
+						readOnly: true,
+					},
 				},
 			],
 		},
@@ -46,39 +63,32 @@ export const ContactSubmissions: CollectionConfig = {
 				{
 					name: 'phone',
 					type: 'text',
-					label: 'No. HP / WhatsApp',
+					label: 'Nomor Telepon / WhatsApp',
 					required: true,
+					admin: {
+						readOnly: true,
+					},
 				},
 				{
 					name: 'subject',
 					type: 'text',
-					label: 'Subjek Pesan',
+					label: 'Subjek / Topik Pesan',
 					required: true,
+					admin: {
+						readOnly: true,
+					},
 				},
 			],
 		},
 		{
 			name: 'question',
 			type: 'textarea',
-			label: 'Pertanyaan / Pesan',
-		},
-		{
-			name: 'inquiryType',
-			type: 'select',
-			label: 'Kategori Pesan',
-			required: true,
-			defaultValue: 'general',
-			options: [
-				{ label: 'Umum', value: 'general' },
-				{ label: 'Kolaborasi & Kemitraan', value: 'collab' },
-				{ label: 'Dukungan & Sponsor', value: 'sponsor' },
-				{ label: 'Bergabung & Relawan', value: 'join' },
-				{ label: 'Pemesanan Merchandise', value: 'merchandise' },
-			],
+			label: 'Isi Pesan Lengkap',
 			admin: {
-				position: 'sidebar',
+				readOnly: true,
 			},
 		},
+		// Panel Tindak Lanjut Admin di Sebelah Kanan
 		{
 			name: 'status',
 			type: 'select',
@@ -92,19 +102,7 @@ export const ContactSubmissions: CollectionConfig = {
 			],
 			admin: {
 				position: 'sidebar',
-			},
-		},
-		{
-			name: 'locale',
-			type: 'select',
-			label: 'Bahasa Formulir',
-			defaultValue: 'id',
-			options: [
-				{ label: 'Bahasa Indonesia (ID)', value: 'id' },
-				{ label: 'English (EN)', value: 'en' },
-			],
-			admin: {
-				position: 'sidebar',
+				description: 'Perbarui status setelah pesan dibalas melalui email atau WhatsApp.',
 			},
 		},
 		{
@@ -113,6 +111,40 @@ export const ContactSubmissions: CollectionConfig = {
 			label: 'Catatan Internal Tim YATA',
 			admin: {
 				position: 'sidebar',
+				placeholder: 'Contoh: Sudah dihubungi via WhatsApp oleh Ibu Rina pada 4 Des...',
+				description: 'Hanya terlihat oleh admin di dalam CMS (tidak tampil ke publik).',
+			},
+		},
+		{
+			name: 'inquiryType',
+			type: 'select',
+			label: 'Jalur Formulir',
+			required: true,
+			defaultValue: 'general',
+			options: [
+				{ label: 'Pertanyaan Umum', value: 'general' },
+				{ label: 'Kolaborasi & Kemitraan', value: 'collab' },
+				{ label: 'Dukungan & Sponsor', value: 'sponsor' },
+				{ label: 'Bergabung & Relawan', value: 'join' },
+				{ label: 'Pemesanan Merchandise', value: 'merchandise' },
+			],
+			admin: {
+				position: 'sidebar',
+				readOnly: true,
+			},
+		},
+		{
+			name: 'locale',
+			type: 'select',
+			label: 'Bahasa Pengirim',
+			defaultValue: 'id',
+			options: [
+				{ label: 'Bahasa Indonesia (ID)', value: 'id' },
+				{ label: 'English (EN)', value: 'en' },
+			],
+			admin: {
+				position: 'sidebar',
+				readOnly: true,
 			},
 		},
 	],

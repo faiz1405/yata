@@ -4,12 +4,13 @@ import { allowPublicRead, isAdminUser } from './access'
 export const Media: CollectionConfig = {
 	slug: 'media',
 	labels: {
-		singular: 'Media',
-		plural: 'Media & Foto',
+		singular: 'Foto & Media',
+		plural: 'Galeri Media',
 	},
 	admin: {
-		group: 'Konten Publik',
+		group: 'Konten Website',
 		useAsTitle: 'alt',
+		description: 'Pustaka seluruh foto sampul artikel, dokumentasi program, dan potret pengurus.',
 		defaultColumns: ['filename', 'alt', 'updatedAt'],
 	},
 	access: {
@@ -26,9 +27,14 @@ export const Media: CollectionConfig = {
 		{
 			name: 'alt',
 			type: 'text',
-			label: 'Teks Alternatif (Alt Text)',
+			label: 'Deskripsi Singkat Gambar (Alt Text)',
 			required: true,
 			localized: true,
+			admin: {
+				placeholder: 'Contoh: Kegiatan lokakarya orang tua dan guru di aula YATA',
+				description:
+					'Jelaskan secara singkat apa yang tampak di foto untuk aksesibilitas dan mesin pencari.',
+			},
 		},
 	],
 }

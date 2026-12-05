@@ -8,18 +8,22 @@ import {
 	StaggerList,
 } from '@/components/frontend/motion/editorial-reveal'
 import { YataNewsCard } from '@/components/frontend/ui/yata-news-card'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
 export interface HomeNewsSectionProps {
 	stories: StoryItem[]
 	locale?: Locale
+	heading?: string
 }
 
 export const HomeNewsSection: React.FC<HomeNewsSectionProps> = ({
 	stories,
 	locale = DEFAULT_LOCALE,
+	heading,
 }) => {
 	const dict = getDictionary(locale)
+	const sectionHeading = heading?.trim() || dict.home.newsHeading
 	const visibleStories = stories.slice(0, 3)
 
 	return (
@@ -40,7 +44,7 @@ export const HomeNewsSection: React.FC<HomeNewsSectionProps> = ({
 				/>
 			</div>
 
-			<div className='relative z-10 max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10 flex flex-col items-center'>
+			<PageContainer className='relative z-10 flex flex-col items-center'>
 				<EditorialReveal className='flex flex-col items-center text-center'>
 					<span className='inline-flex items-center justify-center h-[32px] lg:h-[35px] px-[18px] lg:px-5 rounded-[20px] bg-[#131A33] border-[1.25px] border-[#131A33] font-signika font-light text-[14px] lg:text-[16px] leading-none text-[#FCF7F8]'>
 						{dict.home.newsBadge}
@@ -50,7 +54,7 @@ export const HomeNewsSection: React.FC<HomeNewsSectionProps> = ({
 						id='home-news-heading'
 						className='mt-7 sm:mt-12 lg:mt-[72px] font-signika font-light text-[44px] min-[390px]:text-[52px] sm:text-[60px] xl:text-[80px] leading-[1.08] max-w-[354px] sm:max-w-none text-[#131A33]'
 					>
-						{dict.home.newsHeading}
+						{sectionHeading}
 					</h2>
 				</EditorialReveal>
 
@@ -77,7 +81,7 @@ export const HomeNewsSection: React.FC<HomeNewsSectionProps> = ({
 						fullWidthOnMobile
 					/>
 				</EditorialReveal>
-			</div>
+			</PageContainer>
 		</section>
 	)
 }

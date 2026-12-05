@@ -7,7 +7,12 @@ import { HomeHeroSection } from '@/components/frontend/sections/home-hero-sectio
 import { HomeAboutSection } from '@/components/frontend/sections/home-about-section'
 import { HomeProgramSection } from '@/components/frontend/sections/home-program-section'
 import { HomeNewsSection } from '@/components/frontend/sections/home-news-section'
-import { getHomePrograms, getPublishedStories } from '@/lib/payload-queries'
+import { HomeLivePreview } from '@/components/frontend/sections/home-live-preview'
+import {
+	getHomePageContent,
+	getPublishedStories,
+	isDraftModeEnabled,
+} from '@/lib/payload-queries'
 import { buildPageMetadata } from '@/lib/seo'
 
 export interface HomePageProps {
@@ -20,15 +25,16 @@ export const generateMetadata = async ({
 	const { locale: rawLocale } = await params
 	const locale: Locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE
 	const dict = getDictionary(locale)
+	const homeContent = await getHomePageContent(locale)
 
 	return buildPageMetadata({
 		title: dict.metadata.homeTitle,
 		absoluteTitle: true,
-		description: dict.metadata.homeDescription,
+		description: homeContent.heroDescription || dict.metadata.homeDescription,
 		path: '/',
 		locale,
-		ogImage: '/images/home/hero-kv.png',
-		ogImageAlt: dict.metadata.homeOgAlt,
+		ogImage: homeContent.heroImageDesktop,
+		ogImageAlt: homeContent.heroImageAlt || dict.metadata.homeOgAlt,
 	})
 }
 
@@ -39,20 +45,39 @@ const HomePage: React.FC<HomePageProps> = async ({ params }) => {
 	}
 
 	const locale: Locale = rawLocale
-	const [programs, stories] = await Promise.all([
-		getHomePrograms(locale),
+	const [homeContent, stories, isDraftMode] = await Promise.all([
+		getHomePageContent(locale),
 		getPublishedStories(locale),
+		isDraftModeEnabled(),
 	])
 	const featuredHomeStories = stories.slice(0, 3)
 
+	if (isDraftMode) {
+		return (
+			<HomeLivePreview
+				initialContent={homeContent}
+				stories={featuredHomeStories}
+				locale={locale}
+			/>
+		)
+	}
+
 	return (
 		<>
-			<HomeHeroSection locale={locale} />
-			<HomeAboutSection locale={locale} />
+			<HomeHeroSection locale={locale} content={homeContent} />
+			<HomeAboutSection locale={locale} content={homeContent} />
 
 			<div className='relative overflow-hidden bg-[#FCF7F8]'>
-				<HomeProgramSection cards={programs} locale={locale} />
-				<HomeNewsSection stories={featuredHomeStories} locale={locale} />
+				<HomeProgramSection
+					cards={homeContent.programCards}
+					locale={locale}
+					heading={homeContent.programsHeading}
+				/>
+				<HomeNewsSection
+					stories={featuredHomeStories}
+					locale={locale}
+					heading={homeContent.newsHeading}
+				/>
 			</div>
 		</>
 	)

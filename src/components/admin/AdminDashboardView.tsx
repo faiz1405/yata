@@ -35,6 +35,7 @@ export const AdminDashboardView: React.FC = async () => {
 		mediaCount: 0,
 		submissionsCount: 0,
 		newSubmissionsCount: 0,
+		hasHomePage: false,
 		hasSiteSettings: false,
 	}
 	let recentSubmissions: DashboardSubmissionItem[] = []
@@ -66,6 +67,7 @@ export const AdminDashboardView: React.FC = async () => {
 			submissionsTotal,
 			submissionsNew,
 			recentContacts,
+			homePage,
 			siteSettings,
 		] = await Promise.all([
 			payload.count({ collection: 'stories', user, overrideAccess: false }),
@@ -98,6 +100,12 @@ export const AdminDashboardView: React.FC = async () => {
 				depth: 0,
 			}),
 			payload.findGlobal({
+				slug: 'home-page',
+				user,
+				overrideAccess: false,
+				depth: 0,
+			}),
+			payload.findGlobal({
 				slug: 'site-settings',
 				user,
 				overrideAccess: false,
@@ -112,6 +120,12 @@ export const AdminDashboardView: React.FC = async () => {
 		stats.mediaCount = mediaTotal.totalDocs
 		stats.submissionsCount = submissionsTotal.totalDocs
 		stats.newSubmissionsCount = submissionsNew.totalDocs
+		stats.hasHomePage = Boolean(
+			homePage.updatedAt &&
+				(homePage.heroHeading ||
+					homePage.heroImage ||
+					(homePage.programCards?.length ?? 0) > 0)
+		)
 		stats.hasSiteSettings = Boolean(siteSettings.contactEmail)
 
 		recentSubmissions = recentContacts.docs.map((item) => ({

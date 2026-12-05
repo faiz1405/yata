@@ -9,6 +9,7 @@ import {
 	StaggerItem,
 	StaggerList,
 } from '@/components/frontend/motion/editorial-reveal'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 import { YataNewsCard } from '@/components/frontend/ui/yata-news-card'
 
 export type NewsFilterTab = 'all' | 'articles' | 'events'
@@ -110,7 +111,7 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({
 			aria-labelledby='news-stories-browser-heading'
 			className='bg-[#FCF7F8] text-[#131A33] pt-10 sm:pt-20 lg:pt-[95px] pb-12 sm:pb-24 lg:pb-[88px]'
 		>
-			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
+			<PageContainer>
 				<h2 id='news-stories-browser-heading' className='sr-only'>
 					{dict.news.browserSrHeading}
 				</h2>
@@ -222,7 +223,7 @@ export const NewsStoriesBrowser: React.FC<NewsStoriesBrowserProps> = ({
 						})}
 					</nav>
 				)}
-			</div>
+			</PageContainer>
 		</section>
 	)
 }

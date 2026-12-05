@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { useConfig } from '@payloadcms/ui'
+import { useConfig, useLocale } from '@payloadcms/ui'
 import { formatAdminURL } from 'payload/shared'
 import styles from './yata-admin.module.css'
 
@@ -14,6 +14,10 @@ export const AdminHeaderLocale: React.FC<AdminHeaderLocaleProps> = ({
 	className = '',
 }) => {
 	const { config } = useConfig()
+	const locale = useLocale()
+	const activeCode = locale?.code === 'en' ? 'en' : 'id'
+	const previewHref = activeCode === 'en' ? '/en' : '/'
+
 	const logoutHref = formatAdminURL({
 		adminRoute: config.routes.admin,
 		path: config.admin.routes.logout,
@@ -22,14 +26,14 @@ export const AdminHeaderLocale: React.FC<AdminHeaderLocaleProps> = ({
 	return (
 		<div className={`${styles.headerActions} ${className}`}>
 			<Link
-				href='/'
+				href={previewHref}
 				target='_blank'
 				rel='noopener noreferrer'
 				tabIndex={0}
 				aria-label='Pratinjau situs YATA di tab baru'
 				className={styles.previewLink}
 			>
-				<span>Lihat Situs</span>
+				<span>Lihat Website ({activeCode.toUpperCase()})</span>
 				<svg
 					width={13}
 					height={13}

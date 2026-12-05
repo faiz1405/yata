@@ -9,6 +9,7 @@ import {
 	StaggerItem,
 	StaggerList,
 } from '@/components/frontend/motion/editorial-reveal'
+import { PageContainer } from '@/components/frontend/ui/page-container'
 import { YataScrollArrowButton } from '@/components/frontend/ui/yata-scroll-arrow-button'
 
 export interface AboutValuesSectionProps {
@@ -40,7 +41,7 @@ export const AboutValuesSection: React.FC<AboutValuesSectionProps> = ({
 			aria-labelledby='about-values-heading'
 			className='relative bg-[#131A33] text-[#FCF7F8] py-14 sm:py-20 lg:pt-[72px] lg:pb-[104px] overflow-x-clip'
 		>
-			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
+			<PageContainer>
 				<EditorialReveal className='flex flex-col sm:flex-row sm:items-end justify-between gap-6'>
 					<h2
 						id='about-values-heading'
@@ -49,7 +50,7 @@ export const AboutValuesSection: React.FC<AboutValuesSectionProps> = ({
 						{dict.about.valuesHeading}
 					</h2>
 
-					<div className='hidden sm:flex flex-col items-end gap-3'>
+					<div className='hidden sm:flex flex-col items-center gap-3'>
 						<YataScrollArrowButton
 							onClick={handleScrollNext}
 							ariaLabel={dict.about.valuesScrollAriaLabel}
@@ -59,13 +60,13 @@ export const AboutValuesSection: React.FC<AboutValuesSectionProps> = ({
 						</span>
 					</div>
 				</EditorialReveal>
-			</div>
+			</PageContainer>
 
 			<div
 				ref={railRef}
-				className='mt-6 sm:mt-10 lg:mt-[54px] overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-pl-5 sm:scroll-pl-8 xl:scroll-pl-10'
+				className='mt-6 sm:mt-10 lg:mt-[54px] overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-pl-5 sm:scroll-pl-8 lg:scroll-pl-10'
 			>
-				<div className='max-w-[1432px] mx-auto px-5 sm:px-8 xl:px-10'>
+				<PageContainer>
 					<StaggerList
 						as='ul'
 						staggerDelay={0.05}
@@ -111,7 +112,7 @@ export const AboutValuesSection: React.FC<AboutValuesSectionProps> = ({
 							)
 						})}
 					</StaggerList>
-				</div>
+				</PageContainer>
 			</div>
 
 			<div className='mt-2 flex sm:hidden flex-col items-center gap-3 px-5'>

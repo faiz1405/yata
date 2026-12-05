@@ -10,18 +10,25 @@ import {
 	StaggerItem,
 	StaggerList,
 } from '@/components/frontend/motion/editorial-reveal'
+import {
+	PAGE_CONTAINER_CLASS,
+	PageContainer,
+} from '@/components/frontend/ui/page-container'
 import { YataPillButton } from '@/components/frontend/ui/yata-pill-button'
 
 export interface HomeProgramSectionProps {
 	cards?: HomeProgramCardItem[]
 	locale?: Locale
+	heading?: string
 }
 
 export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
 	cards = HOME_PROGRAM_CARDS,
 	locale = DEFAULT_LOCALE,
+	heading,
 }) => {
 	const dict = getDictionary(locale)
+	const sectionHeading = heading?.trim() || dict.home.programsHeading
 	const [previewSlug, setPreviewSlug] = useState<string | null>(null)
 
 	const handleToggleCardPreview = (slug: string) => {
@@ -42,14 +49,14 @@ export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
 			aria-labelledby='home-programs-heading'
 			className='relative z-20 pt-16 sm:pt-24 lg:pt-[114px] pb-14 md:pb-0'
 		>
-			<div className='max-w-[1432px] mx-auto w-full px-5 sm:px-8 xl:px-10'>
+			<PageContainer>
 				<div className='flex flex-col md:flex-row md:items-center justify-between gap-6'>
 					<EditorialReveal>
 						<h2
 							id='home-programs-heading'
 							className='font-signika font-light text-[46px] min-[390px]:text-[52px] sm:text-[64px] xl:text-[80px] leading-[1.05] text-center md:text-left text-[#131A33]'
 						>
-							{dict.home.programsHeading}
+							{sectionHeading}
 						</h2>
 					</EditorialReveal>
 
@@ -62,10 +69,10 @@ export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
 						/>
 					</EditorialReveal>
 				</div>
-			</div>
+			</PageContainer>
 
-			<div className='mt-10 sm:mt-8 md:overflow-x-auto no-scrollbar md:snap-x md:snap-mandatory md:scroll-pl-8 xl:scroll-pl-10'>
-				<div className='max-w-[1432px] mx-auto px-6 md:px-8 xl:px-10'>
+			<div className='mt-10 sm:mt-8 md:overflow-x-auto no-scrollbar md:snap-x md:snap-mandatory md:scroll-pl-8 lg:scroll-pl-10'>
+				<PageContainer>
 					<StaggerList
 						staggerDelay={0.055}
 						className='flex flex-col items-center gap-12 pt-2 pb-4 md:flex-row md:items-start md:gap-10 lg:gap-[42px] md:pt-10 md:pb-14 md:pr-10 md:w-max'
@@ -97,13 +104,32 @@ export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
 											} active:scale-[0.98]`}
 										>
 											<div className='relative size-full rounded-[16px] overflow-hidden'>
-												<Image
-													src={card.image}
-													alt={card.imageAlt}
-													fill
-													sizes='(min-width: 1024px) 424px, (min-width: 768px) 360px, 342px'
-													className={`object-cover pointer-events-none select-none ${card.imagePositionClass ?? 'object-center'}`}
-												/>
+												{card.imageMobile && card.imageMobile !== card.image ? (
+													<>
+														<Image
+															src={card.imageMobile}
+															alt={card.imageAlt}
+															fill
+															sizes='342px'
+															className={`md:hidden object-cover pointer-events-none select-none ${card.imagePositionClass ?? 'object-center'}`}
+														/>
+														<Image
+															src={card.image}
+															alt={card.imageAlt}
+															fill
+															sizes='(min-width: 1024px) 424px, 360px'
+															className={`hidden md:block object-cover pointer-events-none select-none ${card.imagePositionClass ?? 'object-center'}`}
+														/>
+													</>
+												) : (
+													<Image
+														src={card.image}
+														alt={card.imageAlt}
+														fill
+														sizes='(min-width: 1024px) 424px, (min-width: 768px) 360px, 342px'
+														className={`object-cover pointer-events-none select-none ${card.imagePositionClass ?? 'object-center'}`}
+													/>
+												)}
 												<div
 													aria-hidden='true'
 													className='pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-black/15 to-black/55'
@@ -154,36 +180,35 @@ export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
 													/>
 												</span>
 
-												<div
-													aria-hidden={isPreviewOpen || undefined}
-													className={`pointer-events-none min-w-0 absolute inset-x-5 sm:inset-x-6 md:inset-x-8 bottom-6 md:bottom-8 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
-														isPreviewOpen
-															? 'opacity-0 -translate-y-2'
-															: 'opacity-100 translate-y-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-2'
-													}`}
-												>
+												<div className='pointer-events-none min-w-0 absolute inset-x-5 sm:inset-x-6 md:inset-x-8 bottom-6 md:bottom-8'>
 													<h3 className='font-dm-sans font-medium text-[28px] min-[390px]:text-[32px] lg:text-[36px] leading-[1.24] text-[#FCF7F8]'>
 														<span className='block'>{card.titleLines[0]}</span>
-														<span className='block'>{card.titleLines[1]}</span>
+														{card.titleLines[1] && (
+															<span className='block'>{card.titleLines[1]}</span>
+														)}
 													</h3>
-												</div>
 
-												<div
-													id={panelId}
-													aria-hidden={!isPreviewOpen}
-													className={`pointer-events-none min-w-0 absolute inset-x-5 sm:inset-x-6 md:inset-x-8 bottom-6 md:bottom-10 flex flex-col gap-3 md:gap-4 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
-														isPreviewOpen
-															? 'opacity-100 translate-y-0'
-															: 'opacity-0 translate-y-2 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0'
-													}`}
-												>
-													<p className='font-dm-sans font-medium text-[28px] min-[390px]:text-[32px] lg:text-[36px] leading-[1.24] text-[#FCF7F8]'>
-														<span className='block'>{card.titleLines[0]}</span>
-														<span className='block'>{card.titleLines[1]}</span>
-													</p>
-													<p className='font-dm-sans font-normal text-[16px] lg:text-[18px] leading-[24px] lg:leading-[26px] text-[#FCF7F8] text-pretty'>
-														{card.description}
-													</p>
+													<div
+														id={panelId}
+														aria-hidden={!isPreviewOpen}
+														className={`grid transition-[grid-template-rows,opacity] duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity ${
+															isPreviewOpen
+																? 'grid-rows-[1fr] opacity-100'
+																: 'grid-rows-[0fr] opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:grid-rows-[1fr] [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100'
+														}`}
+													>
+														<div className='overflow-hidden'>
+															<p
+																className={`pt-3 md:pt-4 font-dm-sans font-normal text-[16px] lg:text-[18px] leading-[24px] lg:leading-[26px] text-[#FCF7F8] text-pretty transition-transform duration-[260ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transform-none ${
+																	isPreviewOpen
+																		? '[transform:translate3d(0,0,0)]'
+																		: '[transform:translate3d(0,10px,0)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:[transform:translate3d(0,0,0)]'
+																}`}
+															>
+																{card.description}
+															</p>
+														</div>
+													</div>
 												</div>
 											</div>
 
@@ -203,12 +228,12 @@ export const HomeProgramSection: React.FC<HomeProgramSectionProps> = ({
 							)
 						})}
 					</StaggerList>
-				</div>
+				</PageContainer>
 			</div>
 
 			<EditorialReveal
 				delay={0.08}
-				className='max-w-[1432px] mx-auto w-full px-5 mt-8 md:hidden flex justify-center'
+				className={`${PAGE_CONTAINER_CLASS} mt-8 md:hidden flex justify-center`}
 			>
 				<YataPillButton
 					href={localizePath('/what-we-do', locale)}

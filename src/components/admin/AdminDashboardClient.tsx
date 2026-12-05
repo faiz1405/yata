@@ -23,6 +23,7 @@ export interface DashboardStats {
 	mediaCount: number
 	submissionsCount: number
 	newSubmissionsCount: number
+	hasHomePage: boolean
 	hasSiteSettings: boolean
 }
 
@@ -42,7 +43,7 @@ const INQUIRY_TYPE_LABELS: Record<string, string> = {
 }
 
 const STATUS_LABELS: Record<string, string> = {
-	baru: 'Baru',
+	baru: 'Baru Masuk',
 	diproses: 'Diproses',
 	selesai: 'Selesai',
 }
@@ -58,34 +59,45 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 	const [seedMessage, setSeedMessage] = useState<string>('')
 
 	const needsInitialSeed =
-		stats.storiesCount === 0 || stats.programsCount === 0 || stats.teamMembersCount === 0
+		stats.storiesCount === 0 ||
+		stats.programsCount === 0 ||
+		stats.teamMembersCount === 0 ||
+		!stats.hasHomePage
 
 	const readinessChecklist = [
 		{
+			id: 'home-page',
+			title: 'Konten Halaman Beranda',
+			description:
+				'Banner Hero (desktop & mobile), Tentang Kami, Kartu Program Beranda, serta judul Kabar.',
+			href: '/admin/globals/home-page',
+			isDone: stats.hasHomePage,
+		},
+		{
 			id: 'programs',
-			title: 'Program Utama YATA (5 Pilar)',
-			description: `${stats.programsCount} program aktif di Beranda & Upaya Kami.`,
+			title: 'Daftar Program (Upaya Kami)',
+			description: `${stats.programsCount} program aktif untuk halaman Upaya Kami.`,
 			href: '/admin/collections/programs',
-			isDone: stats.programsCount >= 5,
+			isDone: stats.programsCount >= 1,
 		},
 		{
 			id: 'stories',
 			title: 'Publikasi Kabar & Inspirasi',
-			description: `${stats.publishedStoriesCount} artikel tayang di halaman berita.`,
+			description: `${stats.publishedStoriesCount} artikel/podcast tayang untuk pembaca.`,
 			href: '/admin/collections/stories',
 			isDone: stats.publishedStoriesCount > 0,
 		},
 		{
 			id: 'team',
 			title: 'Susunan Pengurus Yayasan',
-			description: `${stats.teamMembersCount} anggota tercatat di halaman Tentang Kami.`,
+			description: `${stats.teamMembersCount} pengurus ditampilkan pada halaman Tentang Kami.`,
 			href: '/admin/collections/team-members',
 			isDone: stats.teamMembersCount > 0,
 		},
 		{
 			id: 'settings',
 			title: 'Informasi Kontak & Mitra JBC',
-			description: 'Alamat operasional Kemang, telepon, email, dan deskripsi mitra.',
+			description: 'Alamat operasional Kemang, telepon, email, serta profil mitra JBC.',
 			href: '/admin/globals/site-settings',
 			isDone: stats.hasSiteSettings,
 		},
@@ -107,6 +119,16 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 		})
 	}
 
+	const resolveStatusBadgeClass = (status: string): string => {
+		if (status === 'baru') {
+			return `${styles.statBadge} ${styles.statBadgeWarning}`
+		}
+		if (status === 'selesai') {
+			return `${styles.statBadge} ${styles.statBadgeSuccess}`
+		}
+		return styles.statBadge
+	}
+
 	return (
 		<div className={styles.dashboardContainer}>
 			<section aria-labelledby='yata-dashboard-greeting' className={styles.heroBanner}>
@@ -116,21 +138,55 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 						Halo, {adminDisplayName}
 					</h1>
 					<p className={styles.heroSubtitle}>
-						Kelola artikel Kabar &amp; Inspirasi, program yayasan, susunan pengurus, serta
-						pesan masuk dari masyarakat di satu ruang editorial terpadu.
+						Selamat datang di ruang kerja YATA CMS. Pilih menu di samping atau gunakan
+						pintasan di bawah untuk memperbarui konten website dengan cepat.
 					</p>
 				</div>
 
 				<div className={styles.heroActions}>
 					<Link href='/admin/collections/stories/create' className={styles.btnPrimary}>
-						<span>+ Tulis Kabar Baru</span>
+						<span>+ Tulis Artikel Baru</span>
 					</Link>
 					<Link
 						href='/admin/collections/contact-submissions'
 						className={styles.btnSecondary}
 					>
-						<span>Pesan Masuk ({stats.newSubmissionsCount})</span>
+						<span>Kotak Masuk ({stats.newSubmissionsCount} Baru)</span>
 					</Link>
+				</div>
+			</section>
+
+			<section aria-label='Panduan Singkat Pengisian Konten' className={styles.workflowBar}>
+				<div className={styles.workflowStep}>
+					<span className={styles.workflowStepNum}>1</span>
+					<div className={styles.workflowStepText}>
+						<span className={styles.workflowStepTitle}>Isi Bahasa Indonesia Dulu</span>
+						<span className={styles.workflowStepDesc}>
+							Tulis dan simpan konten utama dalam mode <strong>Indonesia (ID)</strong>.
+						</span>
+					</div>
+				</div>
+
+				<div className={styles.workflowStep}>
+					<span className={styles.workflowStepNum}>2</span>
+					<div className={styles.workflowStepText}>
+						<span className={styles.workflowStepTitle}>Tambahkan Versi Inggris (Opsional)</span>
+						<span className={styles.workflowStepDesc}>
+							Klik tombol bahasa di kanan atas ke <strong>English</strong>. Jika dikosongkan,
+							website otomatis menampilkan versi Indonesia.
+						</span>
+					</div>
+				</div>
+
+				<div className={styles.workflowStep}>
+					<span className={styles.workflowStepNum}>3</span>
+					<div className={styles.workflowStepText}>
+						<span className={styles.workflowStepTitle}>Cek Tampilan Langsung</span>
+						<span className={styles.workflowStepDesc}>
+							Klik tombol <strong>Lihat Website</strong> di pojok kanan atas untuk memeriksa
+							hasil publikasi.
+						</span>
+					</div>
 				</div>
 			</section>
 
@@ -138,30 +194,30 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 				<Link href='/admin/collections/stories' className={styles.statCard}>
 					<div className={styles.statTop}>
 						<span className={styles.statLabel}>Kabar &amp; Inspirasi</span>
-						<span className={styles.statBadge}>
+						<span className={`${styles.statBadge} ${styles.statBadgeSuccess}`}>
 							{stats.publishedStoriesCount} tayang
 						</span>
 					</div>
 					<span className={styles.statValue}>{stats.storiesCount}</span>
-					<span className={styles.statFoot}>Artikel, cerita keluarga &amp; podcast</span>
+					<span className={styles.statFoot}>Artikel edukasi, liputan &amp; podcast</span>
 				</Link>
 
 				<Link href='/admin/collections/programs' className={styles.statCard}>
 					<div className={styles.statTop}>
-						<span className={styles.statLabel}>Program YATA</span>
+						<span className={styles.statLabel}>Program Kami</span>
 						<span className={styles.statBadge}>Aktif</span>
 					</div>
 					<span className={styles.statValue}>{stats.programsCount}</span>
-					<span className={styles.statFoot}>Kartu interaktif Beranda &amp; Upaya Kami</span>
+					<span className={styles.statFoot}>Program pendampingan di Beranda &amp; Upaya Kami</span>
 				</Link>
 
 				<Link href='/admin/collections/team-members' className={styles.statCard}>
 					<div className={styles.statTop}>
 						<span className={styles.statLabel}>Pengurus &amp; Media</span>
-						<span className={styles.statBadge}>{stats.mediaCount} aset</span>
+						<span className={styles.statBadge}>{stats.mediaCount} foto</span>
 					</div>
 					<span className={styles.statValue}>{stats.teamMembersCount}</span>
-					<span className={styles.statFoot}>Anggota yayasan &amp; galeri media</span>
+					<span className={styles.statFoot}>Profil pengurus yayasan &amp; pustaka foto</span>
 				</Link>
 
 				<Link
@@ -170,12 +226,16 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 				>
 					<div className={styles.statTop}>
 						<span className={styles.statLabel}>Pesan Kontak</span>
-						<span className={`${styles.statBadge} ${styles.statBadgePlum}`}>
+						<span
+							className={`${styles.statBadge} ${
+								stats.newSubmissionsCount > 0 ? styles.statBadgeWarning : ''
+							}`}
+						>
 							{stats.newSubmissionsCount} baru
 						</span>
 					</div>
 					<span className={styles.statValue}>{stats.submissionsCount}</span>
-					<span className={styles.statFoot}>Kolaborasi, donasi &amp; merchandise</span>
+					<span className={styles.statFoot}>Pertanyaan umum, kolaborasi &amp; relawan</span>
 				</Link>
 			</section>
 
@@ -183,10 +243,10 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 				<section aria-labelledby='readiness-heading' className={styles.panelCard}>
 					<div className={styles.panelHeader}>
 						<h2 id='readiness-heading' className={styles.panelTitle}>
-							Kesiapan Konten CMS
+							Kelengkapan Modul Konten
 						</h2>
 						<span className={styles.statBadge}>
-							{completedCount}/{readinessChecklist.length} ({progressPercent}%)
+							{completedCount}/{readinessChecklist.length} Siap ({progressPercent}%)
 						</span>
 					</div>
 
@@ -208,10 +268,10 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 						<div className={styles.seedRow}>
 							<div className={styles.itemRowMeta}>
 								<span className={styles.itemRowTitle}>
-									Beberapa koleksi CMS masih kosong
+									Beberapa koleksi konten masih kosong
 								</span>
 								<span className={styles.itemRowSub}>
-									Muat otomatis data bawaan YATA agar bisa langsung diedit di admin.
+									Muat otomatis konten bawaan YATA (ID &amp; EN) agar siap langsung disunting.
 								</span>
 							</div>
 							<button
@@ -220,7 +280,7 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 								disabled={isPending}
 								className={styles.seedButton}
 							>
-								{isPending ? 'Memuat Data...' : 'Isi Data Awal YATA'}
+								{isPending ? 'Memuat Data...' : 'Muat Data Bawaan'}
 							</button>
 						</div>
 					)}
@@ -262,7 +322,7 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 							href='/admin/collections/contact-submissions'
 							className={styles.panelLink}
 						>
-							Lihat Semua →
+							Buka Semua Pesan →
 						</Link>
 					</div>
 
@@ -271,11 +331,11 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 							<div className={styles.itemRowMeta}>
 								<span className={styles.itemRowTitle}>Belum ada pesan masuk</span>
 								<span className={styles.itemRowSub}>
-									Kiriman dari formulir Hubungi Kami akan langsung tampil di sini.
+									Pesan dari halaman Hubungi Kami akan otomatis tercatat di sini.
 								</span>
 							</div>
 							<Link href='/contact' target='_blank' className={styles.panelLink}>
-								Buka Form ↗
+								Lihat Form ↗
 							</Link>
 						</div>
 					) : (
@@ -294,11 +354,7 @@ export const AdminDashboardClient: React.FC<AdminDashboardClientProps> = ({
 												{item.createdAtLabel}
 											</span>
 										</div>
-										<span
-											className={`${styles.statBadge} ${
-												item.status === 'baru' ? styles.statBadgePlum : ''
-											}`}
-										>
+										<span className={resolveStatusBadgeClass(item.status)}>
 											{STATUS_LABELS[item.status] || item.status}
 										</span>
 									</Link>
